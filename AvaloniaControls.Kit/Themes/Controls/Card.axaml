@@ -1,0 +1,375 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls"
+                    xmlns:prim="clr-namespace:AvaloniaControls.Kit.Primitives">
+
+    <!-- Chevron used by the expandable header. Kept as its own theme so the card template stays
+         readable and so consumers can restyle just the chevron. -->
+    <ControlTheme x:Key="KitCardChevronTheme" TargetType="Button">
+        <Setter Property="Width" Value="28" />
+        <Setter Property="Height" Value="28" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusSm}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.2" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="ChevronRoot"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <Path Data="M 0,0 L 5,5 L 10,0"
+                          Stroke="{DynamicResource KitBrushForegroundMuted}"
+                          StrokeThickness="1.8"
+                          StrokeLineCap="Round"
+                          StrokeJoin="Round"
+                          HorizontalAlignment="Center"
+                          VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#ChevronRoot">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:Card}" TargetType="kit:Card">
+        <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusLg}" />
+        <Setter Property="Padding" Value="{DynamicResource KitCardPadding}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="VerticalContentAlignment" Value="Top" />
+        <Setter Property="ClipToBounds" Value="False" />
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <!-- Focus and selection rings sit outside the surface so they read on every
+                         variant, including the filled one. -->
+                    <Border Name="PART_Ring"
+                            Margin="-3"
+                            BorderThickness="2"
+                            BorderBrush="Transparent"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+
+                    <Border Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                                <BoxShadowsTransition Property="BoxShadow" Duration="0:0:0.2" />
+                            </Transitions>
+                        </Border.Transitions>
+
+                        <Panel>
+                            <!-- real content -->
+                            <DockPanel Name="PART_Body" LastChildFill="True">
+
+                                <!-- Media is docked first so it bleeds to the card edges, outside
+                                     the padding that the body block applies to itself. -->
+                                <ContentPresenter Name="PART_Media"
+                                                  DockPanel.Dock="Top"
+                                                  IsVisible="False"
+                                                  Content="{TemplateBinding Media}"
+                                                  ContentTemplate="{TemplateBinding MediaTemplate}"
+                                                  HorizontalContentAlignment="Stretch"
+                                                  VerticalContentAlignment="Stretch" />
+
+                                <StackPanel Name="PART_Stack" Margin="{TemplateBinding Padding}" Spacing="12">
+
+                                    <!-- header -->
+                                    <Grid Name="PART_Header"
+                                          IsVisible="False"
+                                          ColumnDefinitions="Auto,*,Auto"
+                                          ColumnSpacing="12">
+                                        <ContentPresenter Name="PART_Icon"
+                                                          Grid.Column="0"
+                                                          IsVisible="False"
+                                                          VerticalAlignment="Top"
+                                                          Content="{TemplateBinding Icon}"
+                                                          ContentTemplate="{TemplateBinding IconTemplate}" />
+
+                                        <ContentPresenter Name="PART_HeaderContent"
+                                                          Grid.Column="1"
+                                                          IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                          Content="{TemplateBinding Header}"
+                                                          ContentTemplate="{TemplateBinding HeaderTemplate}" />
+
+                                        <StackPanel Name="PART_TitleBlock"
+                                                    Grid.Column="1"
+                                                    Spacing="2"
+                                                    IsVisible="{TemplateBinding Header, Converter={x:Static ObjectConverters.IsNull}}">
+                                            <TextBlock Name="PART_Title"
+                                                       Text="{TemplateBinding Title}"
+                                                       IsVisible="{TemplateBinding Title, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                       FontSize="{DynamicResource KitFontSizeLg}"
+                                                       FontWeight="SemiBold"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource KitBrushForeground}" />
+                                            <TextBlock Name="PART_Subtitle"
+                                                       Text="{TemplateBinding Subtitle}"
+                                                       IsVisible="{TemplateBinding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                                       FontSize="{DynamicResource KitFontSizeSm}"
+                                                       TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource KitBrushForegroundMuted}" />
+                                        </StackPanel>
+
+                                        <Button Name="PART_ExpandToggle"
+                                                Grid.Column="2"
+                                                IsVisible="False"
+                                                Theme="{StaticResource KitCardChevronTheme}"
+                                                VerticalAlignment="Top" />
+                                    </Grid>
+
+                                    <!-- body -->
+                                    <ContentPresenter Name="PART_ContentPresenter"
+                                                      Content="{TemplateBinding Content}"
+                                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                      VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}" />
+
+                                    <ContentPresenter Name="PART_Empty"
+                                                      IsVisible="False"
+                                                      Content="{TemplateBinding EmptyContent}"
+                                                      HorizontalContentAlignment="Center" />
+
+                                    <!-- expandable region -->
+                                    <Border Name="PART_ExpandHost"
+                                            IsVisible="False"
+                                            ClipToBounds="True">
+                                        <Border.Transitions>
+                                            <Transitions>
+                                                <DoubleTransition Property="Height" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                                            </Transitions>
+                                        </Border.Transitions>
+                                        <StackPanel Spacing="12">
+                                            <Border Height="1" Background="{DynamicResource KitBrushOutline}" />
+                                            <ContentPresenter Content="{TemplateBinding ExpandedContent}"
+                                                              ContentTemplate="{TemplateBinding ExpandedContentTemplate}" />
+                                        </StackPanel>
+                                    </Border>
+
+                                    <!-- footer -->
+                                    <StackPanel Name="PART_Footer" IsVisible="False" Spacing="12">
+                                        <Border Height="1" Background="{DynamicResource KitBrushOutline}" />
+                                        <ContentPresenter Content="{TemplateBinding Footer}"
+                                                          ContentTemplate="{TemplateBinding FooterTemplate}" />
+                                    </StackPanel>
+
+                                    <!-- actions -->
+                                    <ContentPresenter Name="PART_Actions"
+                                                      IsVisible="False"
+                                                      Content="{TemplateBinding Actions}"
+                                                      HorizontalAlignment="Right" />
+                                </StackPanel>
+                            </DockPanel>
+
+                            <!-- loading skeleton -->
+                            <!-- Mirrors the slot layout above rather than showing a generic block,
+                                 so the card does not visibly jump when the content arrives. -->
+                            <StackPanel Name="PART_Skeleton"
+                                        IsVisible="False"
+                                        Margin="{TemplateBinding Padding}"
+                                        Spacing="12">
+                                <prim:Skeleton Height="18" Width="180" HorizontalAlignment="Left" />
+                                <prim:Skeleton Height="12" Width="120" HorizontalAlignment="Left" />
+                                <prim:Skeleton Height="10" />
+                                <prim:Skeleton Height="10" />
+                                <prim:Skeleton Height="10" Width="220" HorizontalAlignment="Left" />
+                            </StackPanel>
+
+                            <!-- busy overlay -->
+                            <Border Name="PART_BusyOverlay"
+                                    IsVisible="False"
+                                    Background="{DynamicResource KitBrushScrim}">
+                                <!-- The indicator sits on its own chip. A bare ring and label over
+                                     dimmed body text is legible in a mock-up and unreadable over
+                                     real content. -->
+                                <Border HorizontalAlignment="Center"
+                                        VerticalAlignment="Center"
+                                        Background="{DynamicResource KitBrushSurfaceRaised}"
+                                        CornerRadius="{DynamicResource KitRadiusPill}"
+                                        BoxShadow="{DynamicResource KitShadow2}"
+                                        Padding="14,8">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <prim:ProgressRing Diameter="18" StrokeThickness="2.5" />
+                                        <ContentPresenter Content="{TemplateBinding BusyContent}"
+                                                          IsVisible="{TemplateBinding BusyContent, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                          VerticalAlignment="Center"
+                                                          Foreground="{DynamicResource KitBrushForegroundMuted}" />
+                                    </StackPanel>
+                                </Border>
+                            </Border>
+                        </Panel>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- slot visibility -->
+        <Style Selector="^:has-media /template/ ContentPresenter#PART_Media">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-header /template/ Grid#PART_Header">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:expandable /template/ Grid#PART_Header">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-icon /template/ ContentPresenter#PART_Icon">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-footer /template/ StackPanel#PART_Footer">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-actions /template/ ContentPresenter#PART_Actions">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:expandable /template/ Button#PART_ExpandToggle">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:empty /template/ ContentPresenter#PART_Empty">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- media placement -->
+        <Style Selector="^:media-bottom /template/ ContentPresenter#PART_Media">
+            <Setter Property="DockPanel.Dock" Value="Bottom" />
+        </Style>
+        <Style Selector="^:media-left /template/ ContentPresenter#PART_Media">
+            <Setter Property="DockPanel.Dock" Value="Left" />
+            <Setter Property="Width" Value="{Binding $parent[kit:Card].MediaSize}" />
+        </Style>
+        <Style Selector="^:media-right /template/ ContentPresenter#PART_Media">
+            <Setter Property="DockPanel.Dock" Value="Right" />
+            <Setter Property="Width" Value="{Binding $parent[kit:Card].MediaSize}" />
+        </Style>
+        <Style Selector="^:media-top /template/ ContentPresenter#PART_Media">
+            <Setter Property="Height" Value="{Binding $parent[kit:Card].MediaSize}" />
+        </Style>
+        <Style Selector="^:media-bottom /template/ ContentPresenter#PART_Media">
+            <Setter Property="Height" Value="{Binding $parent[kit:Card].MediaSize}" />
+        </Style>
+
+        <!-- actions alignment -->
+        <Style Selector="^[ActionsAlignment=Start] /template/ ContentPresenter#PART_Actions">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="^[ActionsAlignment=Center] /template/ ContentPresenter#PART_Actions">
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="^[ActionsAlignment=Stretch] /template/ ContentPresenter#PART_Actions">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+        </Style>
+
+        <!-- surface variants -->
+        <Style Selector="^:elevated /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:elev-0 /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow0}" />
+        </Style>
+        <Style Selector="^:elev-1 /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow1}" />
+        </Style>
+        <Style Selector="^:elev-2 /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow2}" />
+        </Style>
+        <Style Selector="^:elev-3 /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow3}" />
+        </Style>
+        <Style Selector="^:elev-4 /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow4}" />
+        </Style>
+
+        <Style Selector="^:outlined /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow0}" />
+        </Style>
+
+        <Style Selector="^:filled /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow0}" />
+        </Style>
+
+        <!-- interaction -->
+        <Style Selector="^:clickable, ^:selectable">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+
+        <!-- Hover lifts an elevated card a step and tints the flat variants. Hover is never the
+             only affordance: the pointer cursor and the focus ring carry the same signal on
+             touch and keyboard. -->
+        <Style Selector="^:clickable:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceSunken}" />
+        </Style>
+        <Style Selector="^:selectable:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceSunken}" />
+        </Style>
+        <Style Selector="^:elevated:clickable:pointerover /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow3}" />
+        </Style>
+        <Style Selector="^:elevated:clickable:pressed /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow1}" />
+        </Style>
+        <Style Selector="^:outlined:clickable:pointerover /template/ Border#PART_Root">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
+        </Style>
+
+        <Style Selector="^:selected /template/ Border#PART_Ring">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushSelectionRing}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+        </Style>
+
+        <Style Selector="^:focus-visible /template/ Border#PART_Ring">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+
+        <!-- states -->
+        <Style Selector="^:loading /template/ DockPanel#PART_Body">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:loading /template/ StackPanel#PART_Skeleton">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:busy /template/ Border#PART_BusyOverlay">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <Style Selector="^:empty /template/ ContentPresenter#PART_Empty">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundSubtle}" />
+        </Style>
+
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.6" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+
+        <!-- expand chevron rotation -->
+        <Style Selector="^:expanded /template/ Button#PART_ExpandToggle">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+
+    </ControlTheme>
+
+</ResourceDictionary>

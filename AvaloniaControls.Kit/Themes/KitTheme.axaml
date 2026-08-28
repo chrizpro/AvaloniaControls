@@ -13,6 +13,7 @@
 
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Primitives.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Button.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Card.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

@@ -25,7 +25,7 @@ public class RenderSnapshots
     [InlineData("Dark")]
     public void Buttons(string variant)
     {
-        Capture($"buttons-{variant.ToLowerInvariant()}", variant, Row(
+        SnapshotHarness.Capture($"buttons-{variant.ToLowerInvariant()}", variant, 900, 320, Row(
             Line(
                 new KitButton { Content = "Filled", Variant = ButtonVariant.Filled },
                 new KitButton { Content = "Tonal", Variant = ButtonVariant.Tonal },
@@ -80,34 +80,4 @@ public class RenderSnapshots
         return panel;
     }
 
-    private static void Capture(string name, string themeVariant, Control content)
-    {
-        var window = new Window
-        {
-            SystemDecorations = SystemDecorations.None,
-            Width = 900,
-            Height = 320,
-            RequestedThemeVariant = themeVariant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light,
-            Content = content,
-        };
-
-        window.Show();
-
-        // Resolve the surface token the same way a real app would, once the window is attached and
-        // the theme variant is settled.
-        if (window.TryGetResource("KitBrushSurface", window.ActualThemeVariant, out var surface))
-        {
-            window.Background = (IBrush?)surface;
-        }
-
-        Avalonia.Threading.Dispatcher.UIThread.RunJobs();
-
-        var frame = window.CaptureRenderedFrame();
-        var dir = Path.Combine(RepoRoot(), "artifacts", "snapshots");
-        Directory.CreateDirectory(dir);
-        frame!.Save(Path.Combine(dir, name + ".png"));
-    }
-
-    private static string RepoRoot([CallerFilePath] string? path = null) =>
-        Path.GetFullPath(Path.Combine(Path.GetDirectoryName(path)!, ".."));
 }

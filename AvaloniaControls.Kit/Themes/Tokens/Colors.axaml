@@ -47,9 +47,9 @@
             <SolidColorBrush x:Key="KitBrushDangerText" Color="#FFB93636" />
 
             <!-- Neutral interaction overlays, layered over whatever surface is beneath. -->
-            <SolidColorBrush x:Key="KitBrushHover" Color="#FF16161D" Opacity="0.05" />
-            <SolidColorBrush x:Key="KitBrushPressed" Color="#FF16161D" Opacity="0.10" />
-            <SolidColorBrush x:Key="KitBrushScrim" Color="#FFFAFAFC" Opacity="0.72" />
+            <SolidColorBrush x:Key="KitBrushHover" Color="#0D16161D" />
+            <SolidColorBrush x:Key="KitBrushPressed" Color="#1A16161D" />
+            <SolidColorBrush x:Key="KitBrushScrim" Color="#D6FAFAFC" />
 
             <!-- States -->
             <SolidColorBrush x:Key="KitBrushFocusRing" Color="#FF7D6DE6" />
@@ -103,9 +103,9 @@
             <SolidColorBrush x:Key="KitBrushDangerSubtle" Color="#FF3A1E1E" />
             <SolidColorBrush x:Key="KitBrushDangerText" Color="#FFE58585" />
 
-            <SolidColorBrush x:Key="KitBrushHover" Color="#FFFFFFFF" Opacity="0.07" />
-            <SolidColorBrush x:Key="KitBrushPressed" Color="#FFFFFFFF" Opacity="0.13" />
-            <SolidColorBrush x:Key="KitBrushScrim" Color="#FF0E0E13" Opacity="0.72" />
+            <SolidColorBrush x:Key="KitBrushHover" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="KitBrushPressed" Color="#21FFFFFF" />
+            <SolidColorBrush x:Key="KitBrushScrim" Color="#D60E0E13" />
 
             <SolidColorBrush x:Key="KitBrushFocusRing" Color="#FF9E92F0" />
             <SolidColorBrush x:Key="KitBrushSelectionRing" Color="#FF7D6DE6" />
