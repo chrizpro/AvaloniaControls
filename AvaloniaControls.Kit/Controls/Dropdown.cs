@@ -117,7 +117,7 @@ public class Dropdown : ComboBox
 
     /// <summary>
     /// Swaps the chevron for a progress ring and stops the field accepting input, for while the
-    /// item source is being fetched. It does not touch <see cref="InputElement.IsEnabled"/>, so the
+    /// item source is being fetched. It does not touch <c>IsEnabled</c>, so the
     /// caller keeps control of that.
     /// </summary>
     public bool IsLoading

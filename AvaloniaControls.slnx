@@ -8,4 +8,6 @@
     <Deploy />
   </Project>
   <Project Path="AvaloniaControls/AvaloniaControls.csproj" />
+  <Project Path="AvaloniaControls.Kit/AvaloniaControls.Kit.csproj" />
+  <Project Path="AvaloniaControls.Kit.Tests/AvaloniaControls.Kit.Tests.csproj" />
 </Solution>

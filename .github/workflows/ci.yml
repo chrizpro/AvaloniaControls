@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Source Link needs the full history to resolve commit information.
+          fetch-depth: 0
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      # Only the library and its tests: the mobile heads need workloads that add several minutes to
+      # every run and prove nothing the library build does not already cover.
+      - run: dotnet restore AvaloniaControls.Kit/AvaloniaControls.Kit.csproj
+      - run: dotnet build AvaloniaControls.Kit/AvaloniaControls.Kit.csproj -c Release --no-restore
+      - run: dotnet test AvaloniaControls.Kit.Tests/AvaloniaControls.Kit.Tests.csproj -c Release
+
+      - name: Pack
+        run: dotnet pack AvaloniaControls.Kit/AvaloniaControls.Kit.csproj -c Release -o artifacts/packages
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages
+          path: artifacts/packages/*
+
+      - name: Upload rendered snapshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: snapshots
+          path: artifacts/snapshots/*

@@ -14,8 +14,19 @@ sealed class Program
 
     // Avalonia configuration, don't remove; also used by visual designer.
     public static AppBuilder BuildAvaloniaApp()
-        => AppBuilder.Configure<App>()
+    {
+        var builder = AppBuilder.Configure<App>()
             .UsePlatformDetect()
             .WithInterFont()
             .LogToTrace();
+
+#if DEBUG
+        // The developer tools live on the desktop head: they need a windowing platform, and the
+        // package cannot be referenced from the shared project without breaking the WebAssembly
+        // build.
+        builder = builder.AfterSetup(b => (b.Instance as Application)?.AttachDeveloperTools());
+#endif
+
+        return builder;
+    }
 }

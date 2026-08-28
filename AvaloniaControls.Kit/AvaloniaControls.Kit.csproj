@@ -7,8 +7,18 @@
     </PropertyGroup>
 
     <PropertyGroup>
+        <!-- Opts this project into the packaging item group in Directory.Build.props. The
+             properties below cannot live there: MSBuild evaluates every property before the ones a
+             project file sets are visible, so a condition on this flag would never match. Item
+             groups are evaluated later and do see it. -->
         <PackAsKitNuGet>true</PackAsKitNuGet>
         <IsPackable>true</IsPackable>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
         <PackageId>AvaloniaControls.Kit</PackageId>
         <Title>AvaloniaControls.Kit</Title>
         <Description>

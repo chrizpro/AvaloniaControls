@@ -13,6 +13,12 @@
 
     <ItemGroup>
         <PackageReference Include="Avalonia.Desktop"/>
+        <!-- Desktop only: the developer tools need a windowing platform, and including the package
+             in the shared project breaks the WebAssembly head's Debug build. -->
+        <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
+            <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
+            <PrivateAssets Condition="'$(Configuration)' != 'Debug'">All</PrivateAssets>
+        </PackageReference>
     </ItemGroup>
 
     <ItemGroup>
