@@ -1,0 +1,294 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:docs="using:AvaloniaControls.Docs"
+        x:Class="AvaloniaControls.Docs.DocsTheme">
+
+    <Styles.Resources>
+        <!-- The site's own tokens sit on top of the library's, so the documentation is itself an
+             example of building against the token layer rather than against hard-coded colours. -->
+        <FontFamily x:Key="DocsCodeFont">Cascadia Code,Cascadia Mono,Consolas,JetBrains Mono,Menlo,DejaVu Sans Mono,monospace</FontFamily>
+
+        <ControlTheme x:Key="{x:Type docs:PropRow}" TargetType="docs:PropRow">
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <StackPanel Spacing="6">
+                        <StackPanel Spacing="1">
+                            <TextBlock Text="{TemplateBinding Label}"
+                                       FontFamily="{StaticResource DocsCodeFont}"
+                                       FontSize="12"
+                                       Foreground="{DynamicResource KitBrushPrimaryText}" />
+                            <TextBlock Text="{TemplateBinding Hint}"
+                                       IsVisible="{TemplateBinding Hint, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       FontSize="11"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                        </StackPanel>
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          HorizontalContentAlignment="Stretch" />
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+
+        <ControlTheme x:Key="{x:Type docs:ApiRow}" TargetType="docs:ApiRow">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{DynamicResource KitBrushOutline}"
+                            BorderThickness="0,1,0,0"
+                            Padding="16,12">
+                        <Grid ColumnDefinitions="180,150,110,*" ColumnSpacing="12">
+                            <TextBlock Grid.Column="0"
+                                       Text="{TemplateBinding Member}"
+                                       FontFamily="{StaticResource DocsCodeFont}"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource KitBrushForeground}" />
+                            <TextBlock Grid.Column="1"
+                                       Text="{TemplateBinding Type}"
+                                       FontFamily="{StaticResource DocsCodeFont}"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource KitBrushPrimaryText}" />
+                            <TextBlock Grid.Column="2"
+                                       Text="{TemplateBinding Default}"
+                                       FontFamily="{StaticResource DocsCodeFont}"
+                                       FontSize="12.5"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                            <TextBlock Grid.Column="3"
+                                       Text="{TemplateBinding Summary}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource KitBrushForegroundMuted}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type docs:ApiTable}" TargetType="docs:ApiTable">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                            BorderBrush="{DynamicResource KitBrushOutline}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource KitRadiusLg}"
+                            ClipToBounds="True">
+                        <StackPanel>
+                            <Grid ColumnDefinitions="180,150,110,*"
+                                  ColumnSpacing="12"
+                                  Margin="16,12"
+                                  >
+                                <TextBlock Grid.Column="0" Text="PROPERTY" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                                <TextBlock Grid.Column="1" Text="TYPE" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                                <TextBlock Grid.Column="2" Text="DEFAULT" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                                <TextBlock Grid.Column="3" Text="DESCRIPTION" FontSize="10" FontWeight="Bold"
+                                           Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                            </Grid>
+                            <ItemsPresenter />
+                        </StackPanel>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+
+        <ControlTheme x:Key="{x:Type docs:TokenSwatchView}" TargetType="docs:TokenSwatchView">
+            <Setter Property="Width" Value="264" />
+            <Setter Property="Margin" Value="0,0,12,12" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                            BorderBrush="{DynamicResource KitBrushOutline}"
+                            BorderThickness="1"
+                            CornerRadius="{DynamicResource KitRadiusMd}"
+                            Padding="12">
+                        <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+                            <!-- Checker plate behind the swatch so the translucent overlay tokens
+                                 read as translucent rather than as a slightly-off solid. -->
+                            <Border Grid.Column="0"
+                                    Width="34" Height="34"
+                                    CornerRadius="{DynamicResource KitRadiusSm}"
+                                    BorderBrush="{DynamicResource KitBrushOutline}"
+                                    BorderThickness="1"
+                                    ClipToBounds="True">
+                                <Panel>
+                                    <Border Background="{DynamicResource KitBrushSurfaceSunken}" />
+                                    <Border Background="{TemplateBinding Swatch}" />
+                                </Panel>
+                            </Border>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center" Spacing="1">
+                                <TextBlock Text="{TemplateBinding TokenKey}"
+                                           FontFamily="{StaticResource DocsCodeFont}"
+                                           FontSize="11.5"
+                                           TextTrimming="CharacterEllipsis"
+                                           Foreground="{DynamicResource KitBrushForeground}" />
+                                <TextBlock Text="{TemplateBinding Description}"
+                                           FontSize="11"
+                                           TextWrapping="Wrap"
+                                           Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+        </ControlTheme>
+
+        <ControlTheme x:Key="DocsCopyButtonTheme" TargetType="Button">
+            <Setter Property="Padding" Value="10,5" />
+            <Setter Property="FontSize" Value="11" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Content" Value="Copy" />
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="CopyRoot"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource KitRadiusSm}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          Foreground="{TemplateBinding Foreground}" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#CopyRoot">
+                <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+            </Style>
+        </ControlTheme>
+
+        <ControlTheme x:Key="{x:Type docs:Playground}" TargetType="docs:Playground">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <StackPanel Spacing="12">
+                        <StackPanel Spacing="4"
+                                    IsVisible="{TemplateBinding Heading, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                            <TextBlock Text="{TemplateBinding Heading}"
+                                       FontSize="18"
+                                       FontWeight="SemiBold"
+                                       Foreground="{DynamicResource KitBrushForeground}" />
+                            <TextBlock Text="{TemplateBinding Description}"
+                                       IsVisible="{TemplateBinding Description, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                       FontSize="13"
+                                       TextWrapping="Wrap"
+                                       Foreground="{DynamicResource KitBrushForegroundMuted}" />
+                        </StackPanel>
+
+                        <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                                BorderBrush="{DynamicResource KitBrushOutline}"
+                                BorderThickness="1"
+                                CornerRadius="{DynamicResource KitRadiusLg}"
+                                ClipToBounds="True">
+                            <Grid Name="PART_Split" ColumnDefinitions="*,Auto,300" RowDefinitions="Auto,Auto">
+
+                                <Border Name="PART_PreviewHost"
+                                        Grid.Row="0" Grid.Column="0"
+                                        MinHeight="200"
+                                        Padding="28"
+                                        Background="{DynamicResource KitBrushSurfaceSunken}">
+                                    <ContentPresenter Content="{TemplateBinding Preview}"
+                                                      HorizontalAlignment="Center"
+                                                      VerticalAlignment="Center" />
+                                </Border>
+
+                                <Border Name="PART_Divider"
+                                        Grid.Row="0" Grid.Column="1"
+                                        Width="1"
+                                        Background="{DynamicResource KitBrushOutline}" />
+
+                                <ScrollViewer Name="PART_OptionsHost"
+                                              Grid.Row="0" Grid.Column="2"
+                                              MaxHeight="380"
+                                              VerticalScrollBarVisibility="Auto"
+                                              HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="20" Spacing="16">
+                                        <TextBlock Text="PROPERTIES"
+                                                   FontSize="10"
+                                                   FontWeight="Bold"
+                                                   Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                                        <ContentPresenter Content="{TemplateBinding Options}"
+                                                          HorizontalContentAlignment="Stretch" />
+                                    </StackPanel>
+                                </ScrollViewer>
+
+                                <Border Name="PART_Code"
+                                        Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
+                                        BorderBrush="{DynamicResource KitBrushOutline}"
+                                        BorderThickness="0,1,0,0"
+                                        Background="{DynamicResource KitBrushSurfaceRaised}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <ScrollViewer Grid.Column="0"
+                                                      HorizontalScrollBarVisibility="Auto"
+                                                      VerticalScrollBarVisibility="Disabled"
+                                                      Padding="20,16">
+                                            <SelectableTextBlock Text="{TemplateBinding Xaml}"
+                                                                 FontFamily="{StaticResource DocsCodeFont}"
+                                                                 FontSize="12.5"
+                                                                 Foreground="{DynamicResource KitBrushForeground}" />
+                                        </ScrollViewer>
+
+                                        <Button Name="PART_CopyButton"
+                                                Grid.Column="1"
+                                                Margin="8,12,12,12"
+                                                VerticalAlignment="Top"
+                                                Theme="{StaticResource DocsCopyButtonTheme}" />
+                                    </Grid>
+                                </Border>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </ControlTemplate>
+            </Setter>
+
+            <Style Selector="^:copied /template/ Button#PART_CopyButton">
+                <Setter Property="Content" Value="Copied" />
+                <Setter Property="Foreground" Value="{DynamicResource KitBrushSuccess}" />
+            </Style>
+        </ControlTheme>
+    </Styles.Resources>
+
+    <!-- Page typography -->
+    <Style Selector="TextBlock.h1">
+        <Setter Property="FontSize" Value="34" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    </Style>
+    <Style Selector="TextBlock.h2">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="0,16,0,0" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    </Style>
+    <Style Selector="TextBlock.lead">
+        <Setter Property="FontSize" Value="16" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+    </Style>
+    <Style Selector="TextBlock.body">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+    </Style>
+    <Style Selector="TextBlock.caption">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundSubtle}" />
+    </Style>
+    <Style Selector="SelectableTextBlock.code">
+        <Setter Property="FontFamily" Value="{StaticResource DocsCodeFont}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    </Style>
+    <Style Selector="TextBlock.code">
+        <Setter Property="FontFamily" Value="{StaticResource DocsCodeFont}" />
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    </Style>
+
+</Styles>

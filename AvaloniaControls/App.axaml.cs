@@ -11,9 +11,6 @@ public partial class App : Application
     public override void Initialize()
     {
         AvaloniaXamlLoader.Load(this);
-#if DEBUG
-        this.AttachDeveloperTools();
-#endif
     }
 
     public override void OnFrameworkInitializationCompleted()
@@ -24,6 +21,12 @@ public partial class App : Application
             {
                 DataContext = new MainViewModel()
             };
+
+#if DEBUG
+            // Attached here rather than in Initialize: the developer tools need a windowing
+            // platform, and Initialize also runs under the headless platform the tests use.
+            this.AttachDeveloperTools();
+#endif
         }
         else if (ApplicationLifetime is ISingleViewApplicationLifetime singleViewPlatform)
         {

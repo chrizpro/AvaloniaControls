@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels"
+             x:Class="AvaloniaControls.Views.Docs.NavRailView"
+             x:DataType="vm:MainViewModel">
+    <UserControl.Resources>
+        <ControlTheme x:Key="NavLinkTheme" TargetType="Button">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="HorizontalContentAlignment" Value="Left" />
+            <Setter Property="Padding" Value="12,8" />
+            <Setter Property="FontSize" Value="14" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Name="NavRoot"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{DynamicResource KitRadiusSm}"
+                            Padding="{TemplateBinding Padding}">
+                        <ContentPresenter Content="{TemplateBinding Content}"
+                                          Foreground="{TemplateBinding Foreground}"
+                                          HorizontalContentAlignment="Left"
+                                          VerticalContentAlignment="Center" />
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:pointerover /template/ Border#NavRoot">
+                <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+            </Style>
+            <Style Selector="^.active /template/ Border#NavRoot">
+                <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+            </Style>
+            <Style Selector="^.active">
+                <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+            </Style>
+        </ControlTheme>
+    </UserControl.Resources>
+
+    <ScrollViewer>
+        <ItemsControl ItemsSource="{Binding Sections}" Margin="12,16">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:NavSection">
+                    <StackPanel Spacing="2" Margin="0,0,0,20">
+                        <TextBlock Text="{Binding Title}"
+                                   FontSize="10"
+                                   FontWeight="Bold"
+                                   Margin="12,0,0,6"
+                                   Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                        <ItemsControl ItemsSource="{Binding Items}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:NavItem">
+                                    <Button Theme="{StaticResource NavLinkTheme}"
+                                            Content="{Binding Title}"
+                                            Classes.active="{Binding IsCurrent}"
+                                            Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).SelectCommand}"
+                                            CommandParameter="{Binding}" />
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </ScrollViewer>
+</UserControl>

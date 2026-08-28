@@ -17,5 +17,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\AvaloniaControls.Kit\AvaloniaControls.Kit.csproj" />
+        <ProjectReference Include="..\AvaloniaControls\AvaloniaControls.csproj" />
     </ItemGroup>
 </Project>

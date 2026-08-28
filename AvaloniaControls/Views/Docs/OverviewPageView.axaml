@@ -1,0 +1,90 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.OverviewPageView"
+             x:DataType="vm:OverviewPageViewModel">
+    <Design.DataContext>
+        <vm:OverviewPageViewModel />
+    </Design.DataContext>
+
+    <StackPanel Spacing="20" MaxWidth="900">
+        <StackPanel Spacing="10">
+            <TextBlock Classes="h1" Text="AvaloniaControls.Kit" />
+            <TextBlock Classes="lead"
+                       Text="A small Avalonia control library built on design tokens, running the same assembly on desktop, Android, iOS and WebAssembly. This site is itself an Avalonia app — what you are clicking is the library, not a screenshot of it." />
+        </StackPanel>
+
+        <WrapPanel>
+            <kit:Card Width="270" Margin="0,0,16,16" Variant="Outlined"
+                      Title="Token-driven"
+                      Subtitle="No literal colours in a template">
+                <TextBlock TextWrapping="Wrap"
+                           Text="Every control resolves its colours, spacing and radii through named resources. Override a handful of brushes and the whole library follows." />
+            </kit:Card>
+            <kit:Card Width="270" Margin="0,0,16,16" Variant="Outlined"
+                      Title="Built on the framework"
+                      Subtitle="Not a reimplementation">
+                <TextBlock TextWrapping="Wrap"
+                           Text="Button derives from Avalonia's Button and Dropdown from ComboBox, so commands, keyboard navigation and virtualization behave exactly as you expect." />
+            </kit:Card>
+            <kit:Card Width="270" Margin="0,0,16,16" Variant="Outlined"
+                      Title="One build, every target"
+                      Subtitle="Including the browser">
+                <TextBlock TextWrapping="Wrap"
+                           Text="The library references only the core Avalonia package, so the same assembly loads under WebAssembly and on mobile without a platform-specific variant." />
+            </kit:Card>
+        </WrapPanel>
+
+        <TextBlock Classes="h2" Text="Install" />
+        <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                BorderBrush="{DynamicResource KitBrushOutline}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource KitRadiusLg}"
+                Padding="20">
+            <SelectableTextBlock Classes="code" Text="dotnet add package AvaloniaControls.Kit" />
+        </Border>
+
+        <TextBlock Classes="h2" Text="Register the theme" />
+        <TextBlock Classes="body"
+                   Text="Add KitTheme to your application styles, after whichever base theme styles the built-in Avalonia controls. The library themes its own controls and leaves everything else to your base theme." />
+        <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                BorderBrush="{DynamicResource KitBrushOutline}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource KitRadiusLg}"
+                Padding="20">
+            <SelectableTextBlock Classes="code">
+                <SelectableTextBlock.Text>
+&lt;Application xmlns="https://github.com/avaloniaui"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"&gt;
+    &lt;Application.Styles&gt;
+        &lt;FluentTheme /&gt;
+        &lt;kit:KitTheme /&gt;
+    &lt;/Application.Styles&gt;
+&lt;/Application&gt;
+                </SelectableTextBlock.Text>
+            </SelectableTextBlock>
+        </Border>
+
+        <TextBlock Classes="h2" Text="Use a control" />
+        <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                BorderBrush="{DynamicResource KitBrushOutline}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource KitRadiusLg}"
+                Padding="20">
+            <SelectableTextBlock Classes="code">
+                <SelectableTextBlock.Text>
+&lt;kit:Card Title="Quarterly report" Subtitle="Updated 2 minutes ago" IsExpandable="True"&gt;
+    &lt;TextBlock Text="Revenue is up 12% on the previous quarter." TextWrapping="Wrap" /&gt;
+    &lt;kit:Card.Actions&gt;
+        &lt;kit:Button Content="Open" Size="Small" /&gt;
+    &lt;/kit:Card.Actions&gt;
+&lt;/kit:Card&gt;
+                </SelectableTextBlock.Text>
+            </SelectableTextBlock>
+        </Border>
+
+        <TextBlock Classes="caption"
+                   Text="One XAML namespace covers the whole library: xmlns:kit=&quot;https://schemas.avaloniacontrols.dev/kit&quot;" />
+    </StackPanel>
+</UserControl>

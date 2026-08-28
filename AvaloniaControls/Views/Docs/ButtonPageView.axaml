@@ -1,0 +1,139 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.ButtonPageView"
+             x:DataType="vm:ButtonPageViewModel">
+    <Design.DataContext>
+        <vm:ButtonPageViewModel />
+    </Design.DataContext>
+
+    <StackPanel Spacing="20">
+        <StackPanel Spacing="8">
+            <TextBlock Classes="h1" Text="Button" />
+            <TextBlock Classes="lead"
+                       Text="Six emphasis variants, three sizes, an icon slot on either side, and a loading state that refuses to fire twice." />
+        </StackPanel>
+
+        <docs:Playground Heading="Playground"
+                         Description="Change any property and the markup below follows."
+                         Xaml="{Binding Xaml}">
+            <docs:Playground.Preview>
+                <kit:Button Content="{Binding Label}"
+                            Variant="{Binding Variant}"
+                            Size="{Binding Size}"
+                            Shape="{Binding Shape}"
+                            Icon="{Binding Icon}"
+                            IconPlacement="{Binding IconPlacement}"
+                            IsLoading="{Binding IsLoading}"
+                            IsFullWidth="{Binding IsFullWidth}"
+                            IsEnabled="{Binding IsEnabled}" />
+            </docs:Playground.Preview>
+
+            <docs:Playground.Options>
+                <StackPanel Spacing="16">
+                    <docs:PropRow Label="Content">
+                        <TextBox Text="{Binding Label}" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="Variant" Hint="How much weight the action carries.">
+                        <ComboBox ItemsSource="{Binding Variants}"
+                                  SelectedItem="{Binding Variant}"
+                                  HorizontalAlignment="Stretch" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="Size">
+                        <ComboBox ItemsSource="{Binding Sizes}"
+                                  SelectedItem="{Binding Size}"
+                                  HorizontalAlignment="Stretch" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="Shape">
+                        <ComboBox ItemsSource="{Binding Shapes}"
+                                  SelectedItem="{Binding Shape}"
+                                  HorizontalAlignment="Stretch" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="Icon">
+                        <CheckBox IsChecked="{Binding ShowIcon}" Content="Show an icon" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="IconPlacement">
+                        <ComboBox ItemsSource="{Binding IconPlacements}"
+                                  SelectedItem="{Binding IconPlacement}"
+                                  IsEnabled="{Binding ShowIcon}"
+                                  HorizontalAlignment="Stretch" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="IsLoading" Hint="Blocks Click and Command while set.">
+                        <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="IsFullWidth">
+                        <CheckBox IsChecked="{Binding IsFullWidth}" Content="Stretch to the parent" />
+                    </docs:PropRow>
+
+                    <docs:PropRow Label="IsEnabled">
+                        <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
+                    </docs:PropRow>
+                </StackPanel>
+            </docs:Playground.Options>
+        </docs:Playground>
+
+        <TextBlock Classes="h2" Text="Variants" />
+        <TextBlock Classes="body"
+                   Text="Emphasis is a hierarchy, not a palette. One filled button per screen area; everything else steps down from there." />
+        <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                BorderBrush="{DynamicResource KitBrushOutline}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource KitRadiusLg}"
+                Padding="24">
+            <StackPanel Spacing="20">
+                <WrapPanel>
+                    <kit:Button Content="Filled" Variant="Filled" Margin="0,0,10,10" />
+                    <kit:Button Content="Tonal" Variant="Tonal" Margin="0,0,10,10" />
+                    <kit:Button Content="Outlined" Variant="Outlined" Margin="0,0,10,10" />
+                    <kit:Button Content="Text" Variant="Text" Margin="0,0,10,10" />
+                    <kit:Button Content="Danger" Variant="Danger" Margin="0,0,10,10" />
+                    <kit:Button Content="Danger outlined" Variant="DangerOutlined" Margin="0,0,10,10" />
+                </WrapPanel>
+
+                <Border Height="1" Background="{DynamicResource KitBrushOutline}" />
+
+                <WrapPanel>
+                    <kit:Button Content="Small" Size="Small" Margin="0,0,10,10" />
+                    <kit:Button Content="Medium" Size="Medium" Margin="0,0,10,10" />
+                    <kit:Button Content="Large" Size="Large" Margin="0,0,10,10" />
+                    <kit:Button Content="Pill" Shape="Pill" Variant="Tonal" Margin="0,0,10,10" />
+                    <kit:Button Content="Square" Shape="Square" Variant="Outlined" Margin="0,0,10,10" />
+                    <kit:Button Icon="★" Variant="Tonal" Margin="0,0,10,10" />
+                    <kit:Button Content="Loading" IsLoading="True" Margin="0,0,10,10" />
+                    <kit:Button Content="Disabled" IsEnabled="False" Margin="0,0,10,10" />
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+
+        <TextBlock Classes="h2" Text="API" />
+        <docs:ApiTable>
+            <docs:ApiRow Member="Variant" Type="ButtonVariant" Default="Filled"
+                         Summary="Filled, Tonal, Outlined, Text, Danger or DangerOutlined." />
+            <docs:ApiRow Member="Size" Type="ControlSize" Default="Medium"
+                         Summary="Small, Medium or Large. Large clears the 44px touch-target floor." />
+            <docs:ApiRow Member="Shape" Type="ButtonShape" Default="Rounded"
+                         Summary="Rounded, Pill or Square corners." />
+            <docs:ApiRow Member="Icon" Type="object?" Default="null"
+                         Summary="Content shown beside the label. A string, a control, or anything your templates handle." />
+            <docs:ApiRow Member="IconTemplate" Type="IDataTemplate?" Default="null"
+                         Summary="Template used to render Icon." />
+            <docs:ApiRow Member="IconPlacement" Type="IconPlacement" Default="Left"
+                         Summary="Which side of the label the icon sits on." />
+            <docs:ApiRow Member="IsLoading" Type="bool" Default="False"
+                         Summary="Shows a progress ring and suppresses both Click and Command." />
+            <docs:ApiRow Member="IsFullWidth" Type="bool" Default="False"
+                         Summary="Stretches the button across its parent." />
+            <docs:ApiRow Member="Command" Type="ICommand?" Default="null"
+                         Summary="Inherited from Avalonia's Button, along with Click, ClickMode, IsDefault and IsCancel." />
+        </docs:ApiTable>
+    </StackPanel>
+</UserControl>
