@@ -485,7 +485,10 @@ public class Card : ContentControl
     /// <inheritdoc />
     protected override void OnKeyDown(KeyEventArgs e)
     {
-        if (!e.Handled && IsInteractive && (e.Key == Key.Enter || e.Key == Key.Space) && IsFocused)
+        // Source rather than IsFocused: a key press that bubbled up from a focused child - a button
+        // in the action strip, a text box in the body - must not activate the card as well.
+        if (!e.Handled && IsInteractive && (e.Key == Key.Enter || e.Key == Key.Space) &&
+            ReferenceEquals(e.Source, this))
         {
             Activate();
             e.Handled = true;
