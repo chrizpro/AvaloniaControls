@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Media;
@@ -8,20 +9,50 @@ using Avalonia.Threading;
 namespace AvaloniaControls.Kit.Tests;
 
 /// <summary>
-/// Renders a control tree to a PNG under <c>artifacts/snapshots</c>. Not an assertion - a way to
-/// review every variant in both theme variants without launching a UI.
+/// Renders a control tree to a PNG. Two destinations, deliberately separate:
+/// <see cref="Capture"/> writes review-only images to <c>artifacts/snapshots</c>, and
+/// <see cref="CaptureFigure"/> writes images the documentation site publishes to
+/// <c>docs/public/snapshots</c>.
 /// </summary>
+/// <remarks>
+/// Published figures are frames painted by the real controls, so a figure on the site cannot show
+/// something the library no longer does - regenerating them is a side effect of running the tests.
+/// </remarks>
 public static class SnapshotHarness
 {
-    public static void Capture(string name, string themeVariant, double width, double height, Control content)
+    /// <summary>Figures are rendered at 2x so they stay sharp on a high-density display.</summary>
+    private const double FigureScale = 2;
+
+    /// <summary>A review image, for looking at a control theme without launching a UI.</summary>
+    public static void Capture(string name, string themeVariant, double width, double height, Control content) =>
+        Render(Path.Combine(RepoRoot(), "artifacts", "snapshots"), name, themeVariant, width, height, content, 1);
+
+    /// <summary>A figure the documentation site embeds.</summary>
+    public static void CaptureFigure(string name, string themeVariant, double width, double height, Control content) =>
+        Render(Path.Combine(RepoRoot(), "docs", "public", "snapshots"), name, themeVariant, width, height, content, FigureScale);
+
+    private static void Render(
+        string directory,
+        string name,
+        string themeVariant,
+        double width,
+        double height,
+        Control content,
+        double scale)
     {
+        // Scaling through a layout transform rather than the platform's DPI: it works the same on
+        // every backend, and the content is measured at its logical size before being drawn larger.
+        var root = scale > 1
+            ? new LayoutTransformControl { LayoutTransform = new ScaleTransform(scale, scale), Child = content }
+            : (Control)content;
+
         var window = new Window
         {
             SystemDecorations = SystemDecorations.None,
-            Width = width,
-            Height = height,
+            Width = width * scale,
+            Height = height * scale,
             RequestedThemeVariant = themeVariant == "Dark" ? ThemeVariant.Dark : ThemeVariant.Light,
-            Content = content,
+            Content = root,
         };
 
         window.Show();
@@ -36,9 +67,8 @@ public static class SnapshotHarness
         Dispatcher.UIThread.RunJobs();
 
         var frame = window.CaptureRenderedFrame();
-        var dir = Path.Combine(RepoRoot(), "artifacts", "snapshots");
-        Directory.CreateDirectory(dir);
-        frame!.Save(Path.Combine(dir, name + ".png"));
+        Directory.CreateDirectory(directory);
+        frame!.Save(Path.Combine(directory, name + ".png"));
     }
 
     private static string RepoRoot([CallerFilePath] string? path = null) =>

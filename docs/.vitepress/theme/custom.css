@@ -1,0 +1,122 @@
+/*
+ * Maps VitePress's own theme variables onto the library's tokens, so the site chrome and the
+ * controls in the figures are the same palette rather than two that happen to look similar.
+ * The token values themselves live in tokens.generated.css and come from the library.
+ */
+
+:root {
+    --vp-c-brand-1: var(--kit-brush-primary-text);
+    --vp-c-brand-2: var(--kit-brush-primary);
+    --vp-c-brand-3: var(--kit-brush-primary);
+    --vp-c-brand-soft: var(--kit-brush-primary-subtle);
+
+    --vp-c-danger-1: var(--kit-brush-danger-text);
+    --vp-c-danger-soft: var(--kit-brush-danger-subtle);
+
+    --vp-button-brand-bg: var(--kit-brush-primary);
+    --vp-button-brand-hover-bg: var(--kit-brush-primary-hover);
+    --vp-button-brand-active-bg: var(--kit-brush-primary-pressed);
+    --vp-button-brand-text: var(--kit-brush-foreground-on-accent);
+    --vp-button-brand-border: transparent;
+
+    --vp-home-hero-name-color: var(--kit-brush-primary);
+}
+
+:root.dark {
+    --vp-c-brand-1: var(--kit-brush-primary-text);
+    --vp-c-brand-2: var(--kit-brush-primary);
+    --vp-c-brand-3: var(--kit-brush-primary);
+    --vp-c-brand-soft: var(--kit-brush-primary-subtle);
+}
+
+/* Token swatches on the theming page. */
+.kit-tokens {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.kit-token {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid var(--vp-c-divider);
+    border-radius: var(--kit-radius-md, 10px);
+    background: var(--vp-c-bg-soft);
+}
+
+.kit-token__swatch {
+    flex: 0 0 auto;
+    width: 34px;
+    height: 34px;
+    border-radius: var(--kit-radius-sm, 6px);
+    border: 1px solid var(--vp-c-divider);
+    /* A checker plate so the translucent overlay tokens read as translucent. */
+    background-image:
+        linear-gradient(45deg, var(--vp-c-bg-alt) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--vp-c-bg-alt) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--vp-c-bg-alt) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--vp-c-bg-alt) 75%);
+    background-size: 10px 10px;
+    background-position: 0 0, 0 5px, 5px -5px, -5px 0;
+    overflow: hidden;
+}
+
+.kit-token__fill {
+    /* A span is inline by default, which collapses a percentage height to nothing. */
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.kit-token__text {
+    min-width: 0;
+}
+
+.kit-token__name {
+    font-family: var(--vp-font-family-mono);
+    font-size: 12px;
+    overflow-wrap: anywhere;
+}
+
+.kit-token__desc {
+    font-size: 11.5px;
+    color: var(--vp-c-text-3);
+}
+
+/* Platform notes. */
+.kit-platforms {
+    display: grid;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+.kit-platform {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 12px;
+    align-items: start;
+    padding: 12px 14px;
+    border-left: 3px solid var(--kit-brush-primary, var(--vp-c-brand-1));
+    border-radius: 0 var(--kit-radius-sm, 6px) var(--kit-radius-sm, 6px) 0;
+    background: var(--vp-c-bg-soft);
+    font-size: 14px;
+}
+
+.kit-platform__name {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--vp-c-text-3);
+    padding-top: 2px;
+}
+
+@media (max-width: 480px) {
+    .kit-platform {
+        grid-template-columns: 1fr;
+        gap: 4px;
+    }
+}

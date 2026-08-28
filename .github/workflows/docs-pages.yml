@@ -26,31 +26,37 @@ jobs:
         with:
           dotnet-version: '10.0.x'
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
       - run: dotnet workload install wasm-tools
 
-      - run: dotnet publish AvaloniaControls.Browser/AvaloniaControls.Browser.csproj -c Release -o publish
+      - run: npm ci
 
-      - name: Prepare the site for a GitHub Pages project URL
-        run: |
-          set -euo pipefail
-          root=publish/wwwroot
+      # Running the tests is not optional here: it is what writes the token stylesheet the site
+      # imports and renders every figure the pages embed.
+      - name: Generate tokens and figures
+        run: dotnet test AvaloniaControls.Kit.Tests/AvaloniaControls.Kit.Tests.csproj -c Release
 
-          # Without this, Pages runs the output through Jekyll, which drops the _framework
-          # directory the whole app lives in.
-          touch "$root/.nojekyll"
+      - name: Publish the playground
+        run: npm run docs:playground
 
-          # The site is served from /<repo>/ rather than from the domain root.
-          sed -i 's|<base href="/" *\/*>|<base href="/${{ github.event.repository.name }}/" />|' "$root/index.html"
-          grep -q '<base href=' "$root/index.html" || \
-            sed -i 's|<head>|<head>\n    <base href="/${{ github.event.repository.name }}/" />|' "$root/index.html"
+      - name: Build the site
+        run: npm run docs:build
+        env:
+          # GitHub Pages serves a project site from /<repo>/.
+          DOCS_BASE: /${{ github.event.repository.name }}/
 
-          # Pages has no SPA fallback; serving the same document for an unknown path keeps deep
-          # links working.
-          cp "$root/index.html" "$root/404.html"
+      - name: Keep Pages from running the output through Jekyll
+        # Jekyll drops directories beginning with an underscore, which is where the entire .NET
+        # runtime lives.
+        run: touch docs/.vitepress/dist/.nojekyll
 
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: publish/wwwroot
+          path: docs/.vitepress/dist
 
   deploy:
     needs: build

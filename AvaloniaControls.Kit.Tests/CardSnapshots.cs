@@ -17,7 +17,7 @@ public class CardSnapshots
     [InlineData("Dark")]
     public void Surfaces(string theme)
     {
-        SnapshotHarness.Capture($"cards-surfaces-{theme.ToLowerInvariant()}", theme, 1000, 380, Grid(
+        SnapshotHarness.CaptureFigure($"cards-surfaces-{theme.ToLowerInvariant()}", theme, 1000, 380, Grid(
             new Card
             {
                 Title = "Elevated",
@@ -84,7 +84,7 @@ public class CardSnapshots
             ExpandedContent = new TextBlock { Text = "Revealed by the chevron.", TextWrapping = TextWrapping.Wrap },
         };
 
-        SnapshotHarness.Capture($"cards-states-{theme.ToLowerInvariant()}", theme, 1000, 300, Grid(
+        SnapshotHarness.CaptureFigure($"cards-states-{theme.ToLowerInvariant()}", theme, 1000, 240, Grid(
             new Card { IsLoading = true, Title = "Loading" },
             new Card
             {

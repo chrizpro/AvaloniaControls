@@ -9,105 +9,69 @@
         <vm:DropdownPageViewModel />
     </Design.DataContext>
 
-    <StackPanel Spacing="20">
-        <StackPanel Spacing="8">
-            <TextBlock Classes="h1" Text="Dropdown" />
-            <TextBlock Classes="lead"
-                       Text="A single-select field with a label, helper and error text, two field treatments, a clear button and a loading state. It derives from Avalonia's ComboBox, so binding, keyboard navigation and virtualization are the framework's." />
-        </StackPanel>
+    <docs:Playground Heading="Playground"
+                     Description="Open the list, pick something, then try the clear button and the error state."
+                     Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+            <kit:Dropdown Width="260"
+                          ItemsSource="{Binding Items}"
+                          SelectedItem="{Binding SelectedItem}"
+                          Label="{Binding Label}"
+                          PlaceholderText="{Binding Placeholder}"
+                          HelperText="{Binding HelperText}"
+                          ErrorText="{Binding ErrorText}"
+                          Icon="{Binding Icon}"
+                          Variant="{Binding Variant}"
+                          Size="{Binding Size}"
+                          IsClearable="{Binding IsClearable}"
+                          IsLoading="{Binding IsLoading}"
+                          IsEnabled="{Binding IsEnabled}" />
+        </docs:Playground.Preview>
 
-        <docs:Playground Heading="Playground"
-                         Description="Open the list, pick something, then try the clear button and the error state."
-                         Xaml="{Binding Xaml}">
-            <docs:Playground.Preview>
-                <kit:Dropdown Width="260"
-                              ItemsSource="{Binding Items}"
-                              SelectedItem="{Binding SelectedItem}"
-                              Label="{Binding Label}"
-                              PlaceholderText="{Binding Placeholder}"
-                              HelperText="{Binding HelperText}"
-                              ErrorText="{Binding ErrorText}"
-                              Icon="{Binding Icon}"
-                              Variant="{Binding Variant}"
-                              Size="{Binding Size}"
-                              IsClearable="{Binding IsClearable}"
-                              IsLoading="{Binding IsLoading}"
-                              IsEnabled="{Binding IsEnabled}" />
-            </docs:Playground.Preview>
+        <docs:Playground.Options>
+            <StackPanel Spacing="16">
+                <docs:PropRow Label="Label">
+                    <TextBox Text="{Binding Label}" />
+                </docs:PropRow>
 
-            <docs:Playground.Options>
-                <StackPanel Spacing="16">
-                    <docs:PropRow Label="Label">
-                        <TextBox Text="{Binding Label}" />
-                    </docs:PropRow>
+                <docs:PropRow Label="PlaceholderText">
+                    <TextBox Text="{Binding Placeholder}" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="PlaceholderText">
-                        <TextBox Text="{Binding Placeholder}" />
-                    </docs:PropRow>
+                <docs:PropRow Label="HelperText">
+                    <TextBox Text="{Binding HelperText}" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="HelperText">
-                        <TextBox Text="{Binding HelperText}" />
-                    </docs:PropRow>
+                <docs:PropRow Label="ErrorText" Hint="Non-empty puts the field in its error state and hides the helper text.">
+                    <TextBox Text="{Binding ErrorText}" Watermark="(none)" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="ErrorText" Hint="Non-empty puts the field in its error state and hides the helper text.">
-                        <TextBox Text="{Binding ErrorText}" Watermark="(none)" />
-                    </docs:PropRow>
+                <docs:PropRow Label="Variant">
+                    <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="Variant">
-                        <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}"
-                                  HorizontalAlignment="Stretch" />
-                    </docs:PropRow>
+                <docs:PropRow Label="Size">
+                    <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="Size">
-                        <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}"
-                                  HorizontalAlignment="Stretch" />
-                    </docs:PropRow>
+                <docs:PropRow Label="Icon">
+                    <CheckBox IsChecked="{Binding ShowIcon}" Content="Leading icon" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="Icon">
-                        <CheckBox IsChecked="{Binding ShowIcon}" Content="Leading icon" />
-                    </docs:PropRow>
+                <docs:PropRow Label="IsClearable">
+                    <CheckBox IsChecked="{Binding IsClearable}" Content="Clear button when something is picked" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="IsClearable">
-                        <CheckBox IsChecked="{Binding IsClearable}" Content="Clear button when something is picked" />
-                    </docs:PropRow>
+                <docs:PropRow Label="IsLoading">
+                    <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
+                </docs:PropRow>
 
-                    <docs:PropRow Label="IsLoading">
-                        <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="IsEnabled">
-                        <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
-                    </docs:PropRow>
-                </StackPanel>
-            </docs:Playground.Options>
-        </docs:Playground>
-
-        <TextBlock Classes="h2" Text="Not in this version" />
-        <TextBlock Classes="body"
-                   Text="Type-ahead search and multi-select are the two obvious gaps. Both change the control's selection model rather than just its template, so they are deliberately left out of the first release rather than half-built." />
-
-        <TextBlock Classes="h2" Text="API" />
-        <docs:ApiTable>
-            <docs:ApiRow Member="Variant" Type="FieldVariant" Default="Outlined"
-                         Summary="Outlined or Filled field treatment." />
-            <docs:ApiRow Member="Size" Type="ControlSize" Default="Medium"
-                         Summary="Small, Medium or Large." />
-            <docs:ApiRow Member="Label" Type="string?" Default="null"
-                         Summary="Caption above the field." />
-            <docs:ApiRow Member="HelperText" Type="string?" Default="null"
-                         Summary="Guidance below the field." />
-            <docs:ApiRow Member="ErrorText" Type="string?" Default="null"
-                         Summary="Validation message. Non-empty switches the field to its error appearance and replaces HelperText." />
-            <docs:ApiRow Member="Icon / IconTemplate" Type="object?" Default="null"
-                         Summary="Leading adornment inside the field." />
-            <docs:ApiRow Member="IsClearable" Type="bool" Default="False"
-                         Summary="Shows a clear button while something is selected." />
-            <docs:ApiRow Member="IsLoading" Type="bool" Default="False"
-                         Summary="Progress ring in place of the chevron; stops taking input without touching IsEnabled." />
-            <docs:ApiRow Member="ClearSelection()" Type="void" Default="—"
-                         Summary="Resets SelectedItem and SelectedIndex." />
-            <docs:ApiRow Member="ItemsSource / SelectedItem" Type="—" Default="—"
-                         Summary="Inherited from ComboBox, along with PlaceholderText, ItemTemplate, IsDropDownOpen and MaxDropDownHeight." />
-        </docs:ApiTable>
-    </StackPanel>
+                <docs:PropRow Label="IsEnabled">
+                    <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
+                </docs:PropRow>
+            </StackPanel>
+        </docs:Playground.Options>
+    </docs:Playground>
 </UserControl>

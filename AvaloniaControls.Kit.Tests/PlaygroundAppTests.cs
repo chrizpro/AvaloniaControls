@@ -1,0 +1,54 @@
+using Avalonia.Headless.XUnit;
+using AvaloniaControls.ViewModels;
+using AvaloniaControls.Views;
+using Xunit;
+
+namespace AvaloniaControls.Kit.Tests;
+
+/// <summary>
+/// The embedded playground app: routing from the URL, and every playground actually rendering.
+/// </summary>
+public class PlaygroundAppTests
+{
+    [AvaloniaTheory]
+    [InlineData("button", "Button")]
+    [InlineData("card", "Card")]
+    [InlineData("dropdown", "Dropdown")]
+    [InlineData("DROPDOWN", "Dropdown")]
+    public void Route_opens_the_matching_control(string route, string expected)
+    {
+        var viewModel = new MainViewModel();
+        viewModel.Navigate(route);
+
+        Assert.Equal(expected, viewModel.Current!.Title);
+    }
+
+    [AvaloniaFact]
+    public void An_unknown_route_falls_back_rather_than_throwing()
+    {
+        // The route comes from a URL, so anyone can mistype it.
+        var viewModel = new MainViewModel();
+        viewModel.Navigate("nonsense");
+
+        Assert.Equal("Button", viewModel.Current!.Title);
+    }
+
+    [AvaloniaTheory]
+    [InlineData("button", "Light")]
+    [InlineData("card", "Light")]
+    [InlineData("card", "Dark")]
+    [InlineData("dropdown", "Light")]
+    public void Playground_renders(string route, string theme)
+    {
+        var viewModel = new MainViewModel();
+        viewModel.Navigate(route);
+        viewModel.ApplyTheme(theme == "Dark");
+
+        SnapshotHarness.Capture(
+            $"playground-{route}-{theme.ToLowerInvariant()}",
+            theme,
+            1000,
+            620,
+            new MainView { DataContext = viewModel });
+    }
+}

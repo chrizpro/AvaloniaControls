@@ -25,7 +25,7 @@ public class RenderSnapshots
     [InlineData("Dark")]
     public void Buttons(string variant)
     {
-        SnapshotHarness.Capture($"buttons-{variant.ToLowerInvariant()}", variant, 900, 320, Row(
+        SnapshotHarness.CaptureFigure($"buttons-{variant.ToLowerInvariant()}", variant, 900, 290, Row(
             Line(
                 new KitButton { Content = "Filled", Variant = ButtonVariant.Filled },
                 new KitButton { Content = "Tonal", Variant = ButtonVariant.Tonal },

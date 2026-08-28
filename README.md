@@ -93,30 +93,50 @@ Token families: `KitBrush*` (surfaces, outlines, foreground, accent, status, sta
 | Project | Purpose |
 |---|---|
 | `AvaloniaControls.Kit` | The library. Packs to NuGet. References only the core `Avalonia` package, which is what lets one assembly serve every target. |
-| `AvaloniaControls.Kit.Tests` | Headless tests: behaviour assertions plus PNG snapshots written to `artifacts/snapshots`. |
-| `AvaloniaControls` | The documentation site — an Avalonia app with a live playground per control. |
-| `AvaloniaControls.Desktop` / `.Browser` / `.Android` / `.iOS` | Heads that host the documentation site. |
+| `AvaloniaControls.Kit.Tests` | Headless tests. Beyond the behaviour assertions they generate the documentation site's token stylesheet and every figure it embeds. |
+| `AvaloniaControls` | The playground application — the interactive part of the docs, embedded in each component page. |
+| `AvaloniaControls.Desktop` / `.Browser` / `.Android` / `.iOS` | Heads that host the playground. |
+| `docs/` | The documentation site: VitePress, static HTML, with the playground embedded per page. |
 
-### Running the docs
+### The documentation site
 
-```
-dotnet run --project AvaloniaControls.Desktop      # desktop
-dotnet run --project AvaloniaControls.Browser      # WebAssembly, served locally
+Prose and API reference are static HTML, so they load instantly, deep-link, and answer `Ctrl+F`.
+The interactive playgrounds are the Avalonia application compiled to WebAssembly and embedded in an
+iframe, downloaded only when someone asks for it.
+
+Nothing on the site is hand-copied from the library:
+
+- **Figures** are frames painted by the real controls, rendered headlessly at 2x by the test suite
+  into `docs/public/snapshots`.
+- **The palette** is resolved from the live theme by `TokenCssExport` and written out as CSS custom
+  properties, so the site cannot drift from the library.
+
+```sh
+dotnet test              # regenerate the token stylesheet and every figure
+npm run docs:playground  # publish the WebAssembly playground (slow; only when the app changes)
+npm run docs:dev         # serve the site with hot reload
+npm run docs:full        # playground + static build, as CI does it
 ```
 
 ### Tests and snapshots
 
-```
+```sh
 dotnet test
 ```
 
-Alongside the behaviour assertions this writes PNGs of every control variant and every docs page,
-in both theme variants, to `artifacts/snapshots`. That is how the control themes get reviewed
-without launching a UI.
+Writes published figures to `docs/public/snapshots` and review-only images to
+`artifacts/snapshots` — the latter is how the control themes get reviewed without launching a UI.
+
+### Running the app directly
+
+```sh
+dotnet run --project AvaloniaControls.Desktop   # the playground, natively
+dotnet run --project AvaloniaControls.Browser   # the playground, in a browser
+```
 
 ### Packing
 
-```
+```sh
 dotnet pack AvaloniaControls.Kit -c Release
 ```
 

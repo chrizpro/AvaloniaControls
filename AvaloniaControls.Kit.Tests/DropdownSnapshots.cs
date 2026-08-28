@@ -17,7 +17,7 @@ public class DropdownSnapshots
     [InlineData("Dark")]
     public void Variants(string theme)
     {
-        SnapshotHarness.Capture($"dropdowns-{theme.ToLowerInvariant()}", theme, 1000, 260, Row(
+        SnapshotHarness.CaptureFigure($"dropdowns-{theme.ToLowerInvariant()}", theme, 1000, 240, Row(
             Column(
                 Make(d =>
                 {

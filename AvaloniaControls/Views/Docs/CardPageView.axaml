@@ -22,208 +22,96 @@
         <StaticResource ResourceKey="ActionsTemplate" />
     </UserControl.DataTemplates>
 
-    <StackPanel Spacing="20">
-        <StackPanel Spacing="8">
-            <TextBlock Classes="h1" Text="Card" />
-            <TextBlock Classes="lead"
-                       Text="A surface with header, media, body, expandable region, footer and action slots — plus click, selection, loading, busy and empty states. Every slot is optional and the layout closes up around what is left." />
-        </StackPanel>
-
-        <docs:Playground Heading="Playground"
-                         Description="The card below is a real control. Turn slots and states on and off and watch the markup follow."
-                         Xaml="{Binding Xaml}">
-            <docs:Playground.Preview>
-                <kit:Card Width="330"
-                          Title="{Binding Title}"
-                          Subtitle="{Binding Subtitle}"
-                          Icon="{Binding Icon}"
-                          Variant="{Binding Variant}"
-                          Elevation="{Binding Elevation}"
-                          IsClickable="{Binding IsClickable}"
-                          IsSelectable="{Binding IsSelectable}"
-                          IsSelected="{Binding IsSelected}"
-                          IsExpandable="{Binding IsExpandable}"
-                          IsExpanded="{Binding IsExpanded}"
-                          IsLoading="{Binding IsLoading}"
-                          IsBusy="{Binding IsBusy}"
-                          BusyContent="Refreshing"
-                          ActionsAlignment="{Binding ActionsAlignment}"
-                          Footer="{Binding FooterContent}"
-                          Actions="{Binding ActionsContent}">
-                    <TextBlock Text="Revenue is up 12% on the previous quarter."
-                               TextWrapping="Wrap" />
-
-                    <kit:Card.ExpandedContent>
-                        <TextBlock Text="Growth came mostly from renewals rather than new business."
-                                   TextWrapping="Wrap" />
-                    </kit:Card.ExpandedContent>
-
-                </kit:Card>
-            </docs:Playground.Preview>
-
-            <docs:Playground.Options>
-                <StackPanel Spacing="16">
-                    <docs:PropRow Label="Variant">
-                        <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}"
-                                  HorizontalAlignment="Stretch" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="Elevation" Hint="Elevated variant only, 0 to 4.">
-                        <ComboBox ItemsSource="{Binding Elevations}" SelectedItem="{Binding Elevation}"
-                                  HorizontalAlignment="Stretch" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="Title">
-                        <TextBox Text="{Binding Title}" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="Subtitle">
-                        <TextBox Text="{Binding Subtitle}" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="Icon">
-                        <CheckBox IsChecked="{Binding ShowIcon}" Content="Show a header icon" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="Actions">
-                        <StackPanel Spacing="8">
-                            <CheckBox IsChecked="{Binding ShowActions}" Content="Show the action strip" />
-                            <ComboBox ItemsSource="{Binding Alignments}"
-                                      SelectedItem="{Binding ActionsAlignment}"
-                                      IsEnabled="{Binding ShowActions}"
-                                      HorizontalAlignment="Stretch" />
-                        </StackPanel>
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="Footer">
-                        <CheckBox IsChecked="{Binding ShowFooter}" Content="Show a footer" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="IsExpandable" Hint="Adds a chevron to the header.">
-                        <CheckBox IsChecked="{Binding IsExpandable}" Content="Expandable" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="IsClickable" Hint="The whole surface becomes the target.">
-                        <CheckBox IsChecked="{Binding IsClickable}" Content="Clickable" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="IsSelectable">
-                        <CheckBox IsChecked="{Binding IsSelectable}" Content="Selectable" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="IsLoading" Hint="Skeleton in place of the content.">
-                        <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
-                    </docs:PropRow>
-
-                    <docs:PropRow Label="IsBusy" Hint="Overlay over content that is still there.">
-                        <CheckBox IsChecked="{Binding IsBusy}" Content="Busy" />
-                    </docs:PropRow>
-                </StackPanel>
-            </docs:Playground.Options>
-        </docs:Playground>
-
-        <TextBlock Classes="h2" Text="Loading versus busy" />
-        <TextBlock Classes="body"
-                   Text="They look similar and mean different things. IsLoading is for a first load, when there is nothing worth showing yet, so the card draws a skeleton shaped like its own slots. IsBusy is for a refresh, when the stale content is still useful — it stays on screen behind a scrim." />
-        <WrapPanel>
-            <kit:Card Width="300" Margin="0,0,16,16" IsLoading="True" Title="Loading" />
-            <kit:Card Width="300" Margin="0,0,16,16"
-                      Title="Busy"
-                      Subtitle="Content stays, input does not"
-                      IsBusy="True"
-                      BusyContent="Refreshing">
-                <TextBlock Text="Last known figures are still on screen while the new ones load."
+    <docs:Playground Heading="Playground"
+                     Description="The card below is a real control. Turn slots and states on and off and watch the markup follow."
+                     Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+            <kit:Card Width="330"
+                      Title="{Binding Title}"
+                      Subtitle="{Binding Subtitle}"
+                      Icon="{Binding Icon}"
+                      Variant="{Binding Variant}"
+                      Elevation="{Binding Elevation}"
+                      IsClickable="{Binding IsClickable}"
+                      IsSelectable="{Binding IsSelectable}"
+                      IsSelected="{Binding IsSelected}"
+                      IsExpandable="{Binding IsExpandable}"
+                      IsExpanded="{Binding IsExpanded}"
+                      IsLoading="{Binding IsLoading}"
+                      IsBusy="{Binding IsBusy}"
+                      BusyContent="Refreshing"
+                      ActionsAlignment="{Binding ActionsAlignment}"
+                      Footer="{Binding FooterContent}"
+                      Actions="{Binding ActionsContent}">
+                <TextBlock Text="Revenue is up 12% on the previous quarter."
                            TextWrapping="Wrap" />
+
+                <kit:Card.ExpandedContent>
+                    <TextBlock Text="Growth came mostly from renewals rather than new business."
+                               TextWrapping="Wrap" />
+                </kit:Card.ExpandedContent>
+
             </kit:Card>
-            <kit:Card Width="300" Margin="0,0,16,16"
-                      Variant="Outlined"
-                      Title="Empty"
-                      Subtitle="Content is null">
-                <kit:Card.EmptyContent>
-                    <StackPanel Spacing="8" Margin="0,12">
-                        <TextBlock Text="No results" HorizontalAlignment="Center" />
-                        <kit:Button Content="Clear filters" Variant="Text" Size="Small"
-                                    HorizontalAlignment="Center" />
+        </docs:Playground.Preview>
+
+        <docs:Playground.Options>
+            <StackPanel Spacing="16">
+                <docs:PropRow Label="Variant">
+                    <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Elevation" Hint="Elevated variant only, 0 to 4.">
+                    <ComboBox ItemsSource="{Binding Elevations}" SelectedItem="{Binding Elevation}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Title">
+                    <TextBox Text="{Binding Title}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Subtitle">
+                    <TextBox Text="{Binding Subtitle}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Icon">
+                    <CheckBox IsChecked="{Binding ShowIcon}" Content="Show a header icon" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Actions">
+                    <StackPanel Spacing="8">
+                        <CheckBox IsChecked="{Binding ShowActions}" Content="Show the action strip" />
+                        <ComboBox ItemsSource="{Binding Alignments}"
+                                  SelectedItem="{Binding ActionsAlignment}"
+                                  IsEnabled="{Binding ShowActions}"
+                                  HorizontalAlignment="Stretch" />
                     </StackPanel>
-                </kit:Card.EmptyContent>
-            </kit:Card>
-        </WrapPanel>
+                </docs:PropRow>
 
-        <TextBlock Classes="h2" Text="Media" />
-        <TextBlock Classes="body"
-                   Text="Media bleeds to the card edges rather than sitting inside the padding, and can be docked on any side." />
-        <WrapPanel>
-            <kit:Card Width="300" Margin="0,0,16,16"
-                      Title="Media on top"
-                      Subtitle="MediaPlacement=Top"
-                      MediaSize="120">
-                <kit:Card.Media>
-                    <Border Background="{DynamicResource KitBrushPrimarySubtle}">
-                        <TextBlock Text="◆" FontSize="34"
-                                   Foreground="{DynamicResource KitBrushPrimaryText}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                </kit:Card.Media>
-                <TextBlock Text="An image, a chart, a map — anything." TextWrapping="Wrap" />
-            </kit:Card>
+                <docs:PropRow Label="Footer">
+                    <CheckBox IsChecked="{Binding ShowFooter}" Content="Show a footer" />
+                </docs:PropRow>
 
-            <kit:Card Width="340" Margin="0,0,16,16"
-                      Variant="Outlined"
-                      MediaPlacement="Left"
-                      MediaSize="88"
-                      Title="Media on the left"
-                      Subtitle="MediaPlacement=Left">
-                <kit:Card.Media>
-                    <Border Background="{DynamicResource KitBrushSurfaceVariant}">
-                        <TextBlock Text="◆" FontSize="24"
-                                   Foreground="{DynamicResource KitBrushForegroundMuted}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center" />
-                    </Border>
-                </kit:Card.Media>
-                <TextBlock Text="Good for list rows." TextWrapping="Wrap" />
-            </kit:Card>
-        </WrapPanel>
+                <docs:PropRow Label="IsExpandable" Hint="Adds a chevron to the header.">
+                    <CheckBox IsChecked="{Binding IsExpandable}" Content="Expandable" />
+                </docs:PropRow>
 
-        <TextBlock Classes="h2" Text="API" />
-        <docs:ApiTable>
-            <docs:ApiRow Member="Variant" Type="CardVariant" Default="Elevated"
-                         Summary="Elevated, Outlined or Filled." />
-            <docs:ApiRow Member="Elevation" Type="int" Default="1"
-                         Summary="Shadow depth 0-4, clamped. Elevated variant only." />
-            <docs:ApiRow Member="Title / Subtitle" Type="string?" Default="null"
-                         Summary="Header shorthand. Ignored when Header is set." />
-            <docs:ApiRow Member="Icon / IconTemplate" Type="object?" Default="null"
-                         Summary="Leading header adornment." />
-            <docs:ApiRow Member="Header / HeaderTemplate" Type="object?" Default="null"
-                         Summary="Arbitrary header content, replacing the title/subtitle shorthand." />
-            <docs:ApiRow Member="Media / MediaTemplate" Type="object?" Default="null"
-                         Summary="Edge-to-edge media slot." />
-            <docs:ApiRow Member="MediaPlacement" Type="CardMediaPlacement" Default="Top"
-                         Summary="Top, Left, Right or Bottom." />
-            <docs:ApiRow Member="MediaSize" Type="double" Default="NaN"
-                         Summary="Height for top/bottom media, width for left/right. Unset lets the media size itself." />
-            <docs:ApiRow Member="Footer / FooterTemplate" Type="object?" Default="null"
-                         Summary="Content below the body, above a divider." />
-            <docs:ApiRow Member="Actions" Type="object?" Default="null"
-                         Summary="The action strip." />
-            <docs:ApiRow Member="ActionsAlignment" Type="CardActionsAlignment" Default="End"
-                         Summary="Start, Center, End or Stretch." />
-            <docs:ApiRow Member="IsClickable" Type="bool" Default="False"
-                         Summary="Makes the surface activatable and a tab stop; raises Click and runs Command." />
-            <docs:ApiRow Member="Command / CommandParameter" Type="ICommand?" Default="null"
-                         Summary="Run on activation when IsClickable." />
-            <docs:ApiRow Member="IsSelectable / IsSelected" Type="bool" Default="False"
-                         Summary="Activation toggles IsSelected, which draws a selection ring. IsSelected binds two-way." />
-            <docs:ApiRow Member="IsExpandable / IsExpanded" Type="bool" Default="False"
-                         Summary="Chevron in the header opening ExpandedContent. IsExpanded binds two-way." />
-            <docs:ApiRow Member="ExpandedContent" Type="object?" Default="null"
-                         Summary="Content revealed when expanded." />
-            <docs:ApiRow Member="IsLoading" Type="bool" Default="False"
-                         Summary="Replaces the slots with a skeleton shaped like them." />
-            <docs:ApiRow Member="IsBusy / BusyContent" Type="bool" Default="False"
-                         Summary="Scrim and progress ring over live content; blocks activation." />
-            <docs:ApiRow Member="EmptyContent" Type="object?" Default="null"
-                         Summary="Shown when Content is null and the card is not loading." />
-        </docs:ApiTable>
-    </StackPanel>
+                <docs:PropRow Label="IsClickable" Hint="The whole surface becomes the target.">
+                    <CheckBox IsChecked="{Binding IsClickable}" Content="Clickable" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsSelectable">
+                    <CheckBox IsChecked="{Binding IsSelectable}" Content="Selectable" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsLoading" Hint="Skeleton in place of the content.">
+                    <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsBusy" Hint="Overlay over content that is still there.">
+                    <CheckBox IsChecked="{Binding IsBusy}" Content="Busy" />
+                </docs:PropRow>
+            </StackPanel>
+        </docs:Playground.Options>
+    </docs:Playground>
 </UserControl>

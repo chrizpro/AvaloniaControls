@@ -8,84 +8,91 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AvaloniaControls.ViewModels;
 
-/// <summary>The documentation shell: navigation, the current page, and the theme switch.</summary>
+/// <summary>One control the playground can open on.</summary>
+public sealed class PlaygroundEntry(string route, string title, Func<ViewModelBase> factory)
+{
+    private ViewModelBase? _page;
+
+    /// <summary>The value the host page passes as <c>?control=</c>.</summary>
+    public string Route { get; } = route;
+
+    public string Title { get; } = title;
+
+    /// <summary>Built on first use: each page holds live controls, and only one is ever shown.</summary>
+    public ViewModelBase Page => _page ??= factory();
+
+    public override string ToString() => Title;
+}
+
+/// <summary>
+/// Host for the playground application.
+/// </summary>
+/// <remarks>
+/// This app is embedded in an iframe on each documentation page and also served standalone. The
+/// prose, API tables and variant galleries live in the static site; everything here is the part
+/// that has to be a running Avalonia app, so the shell is deliberately thin.
+/// </remarks>
 public partial class MainViewModel : ViewModelBase
 {
     [ObservableProperty]
-    private NavItem? _current;
+    private PlaygroundEntry? _current;
 
     [ObservableProperty]
     private bool _isDarkTheme;
 
-    /// <summary>Whether the navigation drawer is showing. Only used in the narrow layout.</summary>
-    [ObservableProperty]
-    private bool _isNavOpen;
-
-    /// <summary>
-    /// Set by the view from its arranged width. Below the breakpoint the rail becomes a drawer.
-    /// </summary>
-    [ObservableProperty]
-    private bool _isNarrow;
-
     public MainViewModel()
     {
-        Sections =
+        Entries =
         [
-            new NavSection("Getting started",
-            [
-                new NavItem("Overview", () => new OverviewPageViewModel()),
-                new NavItem("Theming", () => new ThemingPageViewModel()),
-            ]),
-            new NavSection("Components",
-            [
-                new NavItem("Button", () => new ButtonPageViewModel()),
-                new NavItem("Card", () => new CardPageViewModel()),
-                new NavItem("Dropdown", () => new DropdownPageViewModel()),
-            ]),
+            new PlaygroundEntry("button", "Button", () => new ButtonPageViewModel()),
+            new PlaygroundEntry("card", "Card", () => new CardPageViewModel()),
+            new PlaygroundEntry("dropdown", "Dropdown", () => new DropdownPageViewModel()),
         ];
 
-        Select(Sections[0].Items[0]);
+        Current = Entries[0];
     }
 
-    public IReadOnlyList<NavSection> Sections { get; }
+    public IReadOnlyList<PlaygroundEntry> Entries { get; }
 
-    /// <summary>The page view model currently shown in the content area.</summary>
     public ViewModelBase? CurrentPage => Current?.Page;
 
-    [RelayCommand]
-    private void Select(NavItem item)
+    /// <summary>
+    /// Opens the playground on a control by its route name. Unknown values fall back to the first
+    /// entry rather than throwing: the route comes from a URL, which anyone can mistype.
+    /// </summary>
+    public void Navigate(string? route)
     {
-        foreach (var navItem in Sections.SelectMany(section => section.Items))
+        if (string.IsNullOrWhiteSpace(route))
         {
-            navItem.IsCurrent = ReferenceEquals(navItem, item);
+            return;
         }
 
-        Current = item;
-        IsNavOpen = false;
-        OnPropertyChanged(nameof(CurrentPage));
+        Current = Entries.FirstOrDefault(
+                      entry => string.Equals(entry.Route, route, StringComparison.OrdinalIgnoreCase))
+                  ?? Entries[0];
     }
+
+    /// <summary>Applies the theme the host page asked for, so the frame matches the site around it.</summary>
+    public void ApplyTheme(bool dark)
+    {
+        IsDarkTheme = dark;
+        SetApplicationTheme();
+    }
+
+    partial void OnCurrentChanged(PlaygroundEntry? value) => OnPropertyChanged(nameof(CurrentPage));
 
     [RelayCommand]
     private void ToggleTheme()
     {
         IsDarkTheme = !IsDarkTheme;
+        SetApplicationTheme();
+    }
 
+    private void SetApplicationTheme()
+    {
         if (Application.Current is { } app)
         {
             app.RequestedThemeVariant = IsDarkTheme ? ThemeVariant.Dark : ThemeVariant.Light;
-        }
-    }
-
-    [RelayCommand]
-    private void ToggleNav() => IsNavOpen = !IsNavOpen;
-
-    partial void OnIsNarrowChanged(bool value)
-    {
-        // Widening the window past the breakpoint should reveal the docked rail, not leave a
-        // drawer floating over it.
-        if (!value)
-        {
-            IsNavOpen = false;
         }
     }
 }

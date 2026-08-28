@@ -18,6 +18,7 @@ public static class TestApp
 {
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder.Configure<AvaloniaControls.App>()
+            .WithInterFont()
             .UseSkia()
             // Real Skia rendering rather than the headless no-op drawing, so tests can capture
             // frames and assert on what was actually painted.

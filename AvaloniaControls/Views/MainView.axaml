@@ -3,10 +3,8 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:AvaloniaControls.ViewModels"
-             xmlns:docs="using:AvaloniaControls.Docs"
-             xmlns:views="using:AvaloniaControls.Views.Docs"
              xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
-             mc:Ignorable="d" d:DesignWidth="1200" d:DesignHeight="800"
+             mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="620"
              x:Class="AvaloniaControls.Views.MainView"
              x:DataType="vm:MainViewModel"
              Background="{DynamicResource KitBrushSurface}">
@@ -16,80 +14,32 @@
 
     <Grid RowDefinitions="Auto,*">
 
+        <!-- The control picker is a kit:Dropdown and the theme switch a kit:Button: the shell around
+             the playground is built from the same library it demonstrates. -->
         <Border Grid.Row="0"
                 Background="{DynamicResource KitBrushSurfaceRaised}"
                 BorderBrush="{DynamicResource KitBrushOutline}"
                 BorderThickness="0,0,0,1"
-                Padding="20,12">
-            <Grid ColumnDefinitions="Auto,Auto,*,Auto">
-                <kit:Button Grid.Column="0"
+                Padding="16,10">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+                <kit:Dropdown Grid.Column="0"
+                              Width="180"
+                              Size="Small"
+                              ItemsSource="{Binding Entries}"
+                              SelectedItem="{Binding Current}" />
+
+                <kit:Button Grid.Column="2"
                             Variant="Text"
                             Size="Small"
-                            Icon="☰"
-                            Margin="0,0,8,0"
-                            IsVisible="{Binding IsNarrow}"
-                            Command="{Binding ToggleNavCommand}" />
-
-                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="10" VerticalAlignment="Center">
-                    <Border Width="26" Height="26"
-                            CornerRadius="{DynamicResource KitRadiusSm}"
-                            Background="{DynamicResource KitBrushPrimary}">
-                        <TextBlock Text="K"
-                                   FontWeight="Bold"
-                                   FontSize="15"
-                                   Foreground="{DynamicResource KitBrushForegroundOnAccent}"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center" />
-                    </Border>
-                    <TextBlock Text="AvaloniaControls.Kit"
-                               FontSize="16"
-                               FontWeight="SemiBold"
-                               VerticalAlignment="Center"
-                               Foreground="{DynamicResource KitBrushForeground}" />
-                </StackPanel>
-
-                <kit:Button Grid.Column="3"
-                            Variant="Outlined"
-                            Size="Small"
                             Shape="Pill"
-                            Content="{Binding IsDarkTheme, Converter={x:Static docs:DocsConverters.ThemeLabel}}"
+                            Content="Theme"
+                            Icon="◐"
                             Command="{Binding ToggleThemeCommand}" />
             </Grid>
         </Border>
 
-        <Panel Grid.Row="1">
-            <Grid ColumnDefinitions="Auto,*">
-                <Border Grid.Column="0"
-                        Width="216"
-                        IsVisible="{Binding !IsNarrow}"
-                        Background="{DynamicResource KitBrushSurface}"
-                        BorderBrush="{DynamicResource KitBrushOutline}"
-                        BorderThickness="0,0,1,0">
-                    <views:NavRailView />
-                </Border>
-
-                <ScrollViewer Grid.Column="1">
-                    <ContentControl Content="{Binding CurrentPage}"
-                                    Margin="40,32,40,64"
-                                    MaxWidth="1040"
-                                    HorizontalAlignment="Left" />
-                </ScrollViewer>
-            </Grid>
-
-            <!-- Narrow layout: the rail floats over the content instead of taking a third of a
-                 phone screen away from it. -->
-            <Panel IsVisible="{Binding IsNavOpen}">
-                <Border Background="{DynamicResource KitBrushScrim}"
-                        PointerPressed="OnScrimPressed" />
-                <Border Width="240"
-                        HorizontalAlignment="Left"
-                        Background="{DynamicResource KitBrushSurfaceRaised}"
-                        BorderBrush="{DynamicResource KitBrushOutline}"
-                        BorderThickness="0,0,1,0"
-                        BoxShadow="{DynamicResource KitShadow4}">
-                    <views:NavRailView />
-                </Border>
-            </Panel>
-        </Panel>
+        <ScrollViewer Grid.Row="1">
+            <ContentControl Content="{Binding CurrentPage}" Margin="20" />
+        </ScrollViewer>
     </Grid>
 </UserControl>
