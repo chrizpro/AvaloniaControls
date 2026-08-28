@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <TargetFramework>net10.0</TargetFramework>
+        <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+        <EnableTrimAnalyzer>true</EnableTrimAnalyzer>
+        <IsAotCompatible>true</IsAotCompatible>
+    </PropertyGroup>
+
+    <PropertyGroup>
+        <PackAsKitNuGet>true</PackAsKitNuGet>
+        <IsPackable>true</IsPackable>
+        <PackageId>AvaloniaControls.Kit</PackageId>
+        <Title>AvaloniaControls.Kit</Title>
+        <Description>
+            A cross-platform Avalonia control library (desktop, mobile and browser/WASM) built on a
+            token-based design system. Ships Button, Dropdown and a feature-rich Card.
+        </Description>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <!-- Deliberately only the core Avalonia package: a control library must stay
+             platform-agnostic so the same assembly loads on WASM, iOS and Android. -->
+        <PackageReference Include="Avalonia" />
+    </ItemGroup>
+</Project>

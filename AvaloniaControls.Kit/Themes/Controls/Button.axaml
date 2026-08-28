@@ -1,0 +1,244 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls"
+                    xmlns:prim="clr-namespace:AvaloniaControls.Kit.Primitives">
+
+    <ControlTheme x:Key="{x:Type kit:Button}" TargetType="kit:Button">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="ClipToBounds" Value="False" />
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <!-- Focus ring lives outside the fill so it is legible against every variant,
+                         including the filled one where an inner ring would vanish. -->
+                    <Border Name="PART_FocusRing"
+                            Margin="-3"
+                            BorderThickness="2"
+                            BorderBrush="Transparent"
+                            CornerRadius="{TemplateBinding CornerRadius}" />
+
+                    <Border Name="PART_Root"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            MinHeight="{TemplateBinding MinHeight}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <BrushTransition Property="Background" Duration="0:0:0.12" />
+                                <BrushTransition Property="BorderBrush" Duration="0:0:0.12" />
+                            </Transitions>
+                        </Border.Transitions>
+
+                        <StackPanel Name="PART_Layout"
+                                    Orientation="Horizontal"
+                                    Spacing="8"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="Center">
+
+                            <!-- The icon slot is duplicated on both sides and toggled by the
+                                 :icon-right pseudo-class. A StackPanel cannot reorder its children,
+                                 and two cheap presenters beat maintaining a second template. -->
+                            <Panel Name="PART_IconLeft" IsVisible="False">
+                                <ContentPresenter Name="PART_IconLeftPresenter"
+                                                  Content="{TemplateBinding Icon}"
+                                                  ContentTemplate="{TemplateBinding IconTemplate}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  VerticalAlignment="Center" />
+                            </Panel>
+
+                            <prim:ProgressRing Name="PART_ProgressRing"
+                                          IsVisible="False"
+                                          Diameter="{DynamicResource KitIconSizeMd}"
+                                          Foreground="{TemplateBinding Foreground}" />
+
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              VerticalAlignment="Center"
+                                              RecognizesAccessKey="True" />
+
+                            <Panel Name="PART_IconRight" IsVisible="False">
+                                <ContentPresenter Name="PART_IconRightPresenter"
+                                                  Content="{TemplateBinding Icon}"
+                                                  ContentTemplate="{TemplateBinding IconTemplate}"
+                                                  Foreground="{TemplateBinding Foreground}"
+                                                  VerticalAlignment="Center" />
+                            </Panel>
+                        </StackPanel>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- ======================= size ramp ======================= -->
+        <Style Selector="^:small">
+            <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightSm}" />
+            <Setter Property="Padding" Value="{DynamicResource KitPaddingCompact}" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusSm}" />
+        </Style>
+        <Style Selector="^:small /template/ StackPanel#PART_Layout">
+            <Setter Property="Spacing" Value="6" />
+        </Style>
+        <Style Selector="^:small /template/ prim|ProgressRing#PART_ProgressRing">
+            <Setter Property="Diameter" Value="{DynamicResource KitIconSizeSm}" />
+        </Style>
+
+        <Style Selector="^:medium">
+            <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightMd}" />
+            <Setter Property="Padding" Value="{DynamicResource KitPaddingDefault}" />
+        </Style>
+
+        <Style Selector="^:large">
+            <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightLg}" />
+            <Setter Property="Padding" Value="{DynamicResource KitPaddingComfortable}" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusLg}" />
+        </Style>
+        <Style Selector="^:large /template/ prim|ProgressRing#PART_ProgressRing">
+            <Setter Property="Diameter" Value="{DynamicResource KitIconSizeLg}" />
+        </Style>
+
+        <!-- ======================= shape ======================= -->
+        <Style Selector="^:pill">
+            <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusPill}" />
+        </Style>
+        <Style Selector="^:square">
+            <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusNone}" />
+        </Style>
+
+        <!-- ======================= icon slots ======================= -->
+        <Style Selector="^:has-icon:not(:icon-right):not(:loading) /template/ Panel#PART_IconLeft">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-icon:icon-right:not(:loading) /template/ Panel#PART_IconRight">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:icon-only /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:icon-only">
+            <Setter Property="Padding" Value="0" />
+        </Style>
+        <Style Selector="^:icon-only /template/ Border#PART_Root">
+            <Setter Property="MinWidth" Value="{Binding $parent[kit:Button].MinHeight}" />
+        </Style>
+
+        <!-- ======================= loading ======================= -->
+        <Style Selector="^:loading /template/ prim|ProgressRing#PART_ProgressRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:loading /template/ ContentPresenter#PART_ContentPresenter">
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+        <Style Selector="^:loading">
+            <Setter Property="Cursor" Value="Wait" />
+        </Style>
+
+        <!-- ======================= Filled ======================= -->
+        <Style Selector="^:filled">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" />
+        </Style>
+        <Style Selector="^:filled:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimaryHover}" />
+        </Style>
+        <Style Selector="^:filled:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimaryPressed}" />
+        </Style>
+
+        <!-- ======================= Tonal ======================= -->
+        <Style Selector="^:tonal">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
+        </Style>
+        <Style Selector="^:tonal:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtleHover}" />
+        </Style>
+        <Style Selector="^:tonal:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtlePressed}" />
+        </Style>
+
+        <!-- ======================= Outlined ======================= -->
+        <Style Selector="^:outlined">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        </Style>
+        <Style Selector="^:outlined:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+        <Style Selector="^:outlined:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
+        </Style>
+
+        <!-- ======================= Text ======================= -->
+        <Style Selector="^:text">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
+        </Style>
+        <Style Selector="^:text:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+        </Style>
+        <Style Selector="^:text:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtleHover}" />
+        </Style>
+
+        <!-- ======================= Danger ======================= -->
+        <Style Selector="^:danger">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDanger}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" />
+        </Style>
+        <Style Selector="^:danger:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDangerHover}" />
+        </Style>
+        <Style Selector="^:danger:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDangerPressed}" />
+        </Style>
+
+        <Style Selector="^:danger-outlined">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
+        </Style>
+        <Style Selector="^:danger-outlined:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDangerSubtle}" />
+        </Style>
+
+        <!-- ======================= focus ======================= -->
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+
+        <!-- ======================= disabled ======================= -->
+        <!-- One disabled appearance for every variant: a disabled control should not keep
+             advertising the emphasis it would have had. -->
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDisabledBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDisabledOutline}" />
+        </Style>
+        <Style Selector="^:disabled /template/ ContentPresenter">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+        <Style Selector="^:text:disabled /template/ Border#PART_Root">
+            <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+    </ControlTheme>
+</ResourceDictionary>

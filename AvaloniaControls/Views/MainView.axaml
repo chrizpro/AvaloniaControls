@@ -3,17 +3,63 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:AvaloniaControls.ViewModels"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="AvaloniaControls.Views.MainView"
              x:DataType="vm:MainViewModel">
     <Design.DataContext>
-        <!-- This only sets the DataContext for the previewer in an IDE,
-             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainViewModel />
     </Design.DataContext>
 
-    <TextBox Text="{Binding Greeting}"
-             HorizontalAlignment="Center"
-             VerticalAlignment="Center" />
+    <ScrollViewer Background="{DynamicResource KitBrushSurface}">
+        <StackPanel Margin="32" Spacing="20">
+            <TextBlock Text="Kit smoke test" FontSize="26" FontWeight="Bold"
+                       Foreground="{DynamicResource KitBrushForeground}" />
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <kit:Button Content="Filled" Variant="Filled" />
+                <kit:Button Content="Tonal" Variant="Tonal" />
+                <kit:Button Content="Outlined" Variant="Outlined" />
+                <kit:Button Content="Text" Variant="Text" />
+                <kit:Button Content="Danger" Variant="Danger" />
+                <kit:Button Content="Danger outlined" Variant="DangerOutlined" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <kit:Button Content="Small" Size="Small" />
+                <kit:Button Content="Medium" Size="Medium" />
+                <kit:Button Content="Large" Size="Large" />
+                <kit:Button Content="Pill" Shape="Pill" Variant="Tonal" />
+                <kit:Button Content="Square" Shape="Square" Variant="Outlined" />
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <kit:Button Content="Icon left" Icon="&#x2605;" />
+                <kit:Button Content="Icon right" Icon="&#x2192;" IconPlacement="Right" Variant="Outlined" />
+                <kit:Button Icon="&#x2605;" Variant="Tonal" />
+                <kit:Button Content="Loading" IsLoading="True" />
+                <kit:Button Content="Disabled" IsEnabled="False" />
+            </StackPanel>
+
+            <kit:Button Content="Full width" IsFullWidth="True" Variant="Outlined" />
+
+            <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                    BorderBrush="{DynamicResource KitBrushOutline}"
+                    BorderThickness="1"
+                    CornerRadius="{DynamicResource KitRadiusLg}"
+                    BoxShadow="{DynamicResource KitShadow2}"
+                    Padding="20">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Primitives" FontWeight="SemiBold"
+                               Foreground="{DynamicResource KitBrushForeground}" />
+                    <StackPanel Orientation="Horizontal" Spacing="16" VerticalAlignment="Center">
+                        <kit:ProgressRing Diameter="16" />
+                        <kit:ProgressRing Diameter="24" StrokeThickness="3" />
+                        <kit:Skeleton Width="160" Height="14" />
+                        <kit:Skeleton Width="90" Height="14" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
 </UserControl>
-   

@@ -1,0 +1,19 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        x:Class="AvaloniaControls.Kit.Themes.KitTheme">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <!-- Order matters: tokens first, so control themes can resolve them. -->
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Tokens/Palette.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Tokens/Colors.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Tokens/Metrics.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Tokens/Elevation.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Tokens/Motion.axaml" />
+
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Primitives.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Button.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+</Styles>

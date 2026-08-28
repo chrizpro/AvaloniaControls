@@ -1,0 +1,57 @@
+<!--
+    Non-colour tokens: spacing, radii, sizing and typography. These do not vary by theme
+    variant, so they live outside ThemeDictionaries and can be overridden by a consumer with a
+    plain resource of the same key.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=netstandard">
+
+    <!-- Spacing: a 4pt scale. -->
+    <sys:Double x:Key="KitSpacing1">2</sys:Double>
+    <sys:Double x:Key="KitSpacing2">4</sys:Double>
+    <sys:Double x:Key="KitSpacing3">8</sys:Double>
+    <sys:Double x:Key="KitSpacing4">12</sys:Double>
+    <sys:Double x:Key="KitSpacing5">16</sys:Double>
+    <sys:Double x:Key="KitSpacing6">20</sys:Double>
+    <sys:Double x:Key="KitSpacing7">24</sys:Double>
+    <sys:Double x:Key="KitSpacing8">32</sys:Double>
+
+    <Thickness x:Key="KitPaddingCompact">12,6</Thickness>
+    <Thickness x:Key="KitPaddingDefault">16,10</Thickness>
+    <Thickness x:Key="KitPaddingComfortable">20,14</Thickness>
+    <Thickness x:Key="KitCardPadding">20</Thickness>
+    <Thickness x:Key="KitCardPaddingCompact">14</Thickness>
+
+    <!-- Radii -->
+    <CornerRadius x:Key="KitRadiusNone">0</CornerRadius>
+    <CornerRadius x:Key="KitRadiusSm">6</CornerRadius>
+    <CornerRadius x:Key="KitRadiusMd">10</CornerRadius>
+    <CornerRadius x:Key="KitRadiusLg">14</CornerRadius>
+    <CornerRadius x:Key="KitRadiusXl">20</CornerRadius>
+    <CornerRadius x:Key="KitRadiusPill">999</CornerRadius>
+
+    <!-- Border weights -->
+    <Thickness x:Key="KitBorderThin">1</Thickness>
+    <Thickness x:Key="KitBorderThick">2</Thickness>
+    <sys:Double x:Key="KitFocusRingThickness">2</sys:Double>
+
+    <!-- Typography. Sizes are device-independent pixels; the family is inherited from the host
+         app so the library does not force a font download onto WASM consumers. -->
+    <sys:Double x:Key="KitFontSizeXs">11</sys:Double>
+    <sys:Double x:Key="KitFontSizeSm">12</sys:Double>
+    <sys:Double x:Key="KitFontSizeMd">14</sys:Double>
+    <sys:Double x:Key="KitFontSizeLg">16</sys:Double>
+    <sys:Double x:Key="KitFontSizeXl">20</sys:Double>
+    <sys:Double x:Key="KitFontSize2Xl">26</sys:Double>
+
+    <!-- Control heights. Large clears the 44px touch-target floor for mobile. -->
+    <sys:Double x:Key="KitControlHeightSm">30</sys:Double>
+    <sys:Double x:Key="KitControlHeightMd">38</sys:Double>
+    <sys:Double x:Key="KitControlHeightLg">46</sys:Double>
+
+    <sys:Double x:Key="KitIconSizeSm">14</sys:Double>
+    <sys:Double x:Key="KitIconSizeMd">16</sys:Double>
+    <sys:Double x:Key="KitIconSizeLg">20</sys:Double>
+
+</ResourceDictionary>

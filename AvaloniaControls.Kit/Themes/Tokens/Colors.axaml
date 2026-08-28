@@ -1,0 +1,127 @@
+<!--
+    Semantic colour tokens. Every control theme in this library resolves its colours through
+    these keys and never through a literal or through the raw palette, which is what makes a
+    consumer able to re-skin the whole library by overriding a handful of brushes.
+
+    The hex values mirror Palette.axaml. They are written out literally rather than pulled in
+    with StaticResource because resource lookups that cross a ThemeDictionary boundary are
+    order-sensitive; keep the two files in step when changing the palette.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <ResourceDictionary.ThemeDictionaries>
+
+        <ResourceDictionary x:Key="Light">
+            <!-- Surfaces -->
+            <SolidColorBrush x:Key="KitBrushSurface" Color="#FFFAFAFC" />
+            <SolidColorBrush x:Key="KitBrushSurfaceRaised" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="KitBrushSurfaceSunken" Color="#FFF4F4F8" />
+            <SolidColorBrush x:Key="KitBrushSurfaceVariant" Color="#FFE9E9F0" />
+            <SolidColorBrush x:Key="KitBrushPopupBackground" Color="#FFFFFFFF" />
+
+            <!-- Outlines -->
+            <SolidColorBrush x:Key="KitBrushOutline" Color="#FFD8D8E3" />
+            <SolidColorBrush x:Key="KitBrushOutlineStrong" Color="#FFBFBFCE" />
+            <SolidColorBrush x:Key="KitBrushPopupBorder" Color="#FFD8D8E3" />
+
+            <!-- Foreground -->
+            <SolidColorBrush x:Key="KitBrushForeground" Color="#FF16161D" />
+            <SolidColorBrush x:Key="KitBrushForegroundMuted" Color="#FF565669" />
+            <SolidColorBrush x:Key="KitBrushForegroundSubtle" Color="#FF74748A" />
+            <SolidColorBrush x:Key="KitBrushForegroundOnAccent" Color="#FFFFFFFF" />
+
+            <!-- Primary -->
+            <SolidColorBrush x:Key="KitBrushPrimary" Color="#FF5B4BD6" />
+            <SolidColorBrush x:Key="KitBrushPrimaryHover" Color="#FF4A3BC0" />
+            <SolidColorBrush x:Key="KitBrushPrimaryPressed" Color="#FF3B2FA0" />
+            <SolidColorBrush x:Key="KitBrushPrimarySubtle" Color="#FFEFEDFD" />
+            <SolidColorBrush x:Key="KitBrushPrimarySubtleHover" Color="#FFDEDAFB" />
+            <SolidColorBrush x:Key="KitBrushPrimarySubtlePressed" Color="#FFC0B8F7" />
+            <SolidColorBrush x:Key="KitBrushPrimaryText" Color="#FF4A3BC0" />
+
+            <!-- Danger -->
+            <SolidColorBrush x:Key="KitBrushDanger" Color="#FFC93A3A" />
+            <SolidColorBrush x:Key="KitBrushDangerHover" Color="#FFB02F2F" />
+            <SolidColorBrush x:Key="KitBrushDangerPressed" Color="#FF942A2A" />
+            <SolidColorBrush x:Key="KitBrushDangerSubtle" Color="#FFFDECEC" />
+            <SolidColorBrush x:Key="KitBrushDangerText" Color="#FFB93636" />
+
+            <!-- Neutral interaction overlays, layered over whatever surface is beneath. -->
+            <SolidColorBrush x:Key="KitBrushHover" Color="#FF16161D" Opacity="0.05" />
+            <SolidColorBrush x:Key="KitBrushPressed" Color="#FF16161D" Opacity="0.10" />
+            <SolidColorBrush x:Key="KitBrushScrim" Color="#FFFAFAFC" Opacity="0.72" />
+
+            <!-- States -->
+            <SolidColorBrush x:Key="KitBrushFocusRing" Color="#FF7D6DE6" />
+            <SolidColorBrush x:Key="KitBrushSelectionRing" Color="#FF5B4BD6" />
+            <SolidColorBrush x:Key="KitBrushDisabledBackground" Color="#FFE9E9F0" />
+            <SolidColorBrush x:Key="KitBrushDisabledForeground" Color="#FF9A9AAE" />
+            <SolidColorBrush x:Key="KitBrushDisabledOutline" Color="#FFE9E9F0" />
+
+            <!-- Skeleton shimmer -->
+            <Color x:Key="KitColorSkeletonHighlight">#B3FFFFFF</Color>
+            <SolidColorBrush x:Key="KitBrushSkeletonBase" Color="#FFE9E9F0" />
+            <SolidColorBrush x:Key="KitBrushSkeletonHighlight" Color="#FFF7F7FA" />
+
+            <!-- Status -->
+            <SolidColorBrush x:Key="KitBrushSuccess" Color="#FF2F9E6E" />
+            <SolidColorBrush x:Key="KitBrushSuccessSubtle" Color="#FFD9F2E6" />
+            <SolidColorBrush x:Key="KitBrushWarning" Color="#FFD98A24" />
+            <SolidColorBrush x:Key="KitBrushWarningSubtle" Color="#FFFBEDD6" />
+        </ResourceDictionary>
+
+        <ResourceDictionary x:Key="Dark">
+            <!-- Surfaces: the raised surface is *lighter* than the page, so elevation still
+                 reads in dark mode where drop shadows alone are nearly invisible. -->
+            <SolidColorBrush x:Key="KitBrushSurface" Color="#FF0E0E13" />
+            <SolidColorBrush x:Key="KitBrushSurfaceRaised" Color="#FF1A1A22" />
+            <SolidColorBrush x:Key="KitBrushSurfaceSunken" Color="#FF16161D" />
+            <SolidColorBrush x:Key="KitBrushSurfaceVariant" Color="#FF2A2A36" />
+            <SolidColorBrush x:Key="KitBrushPopupBackground" Color="#FF202029" />
+
+            <SolidColorBrush x:Key="KitBrushOutline" Color="#FF2E2E3B" />
+            <SolidColorBrush x:Key="KitBrushOutlineStrong" Color="#FF444456" />
+            <SolidColorBrush x:Key="KitBrushPopupBorder" Color="#FF343443" />
+
+            <SolidColorBrush x:Key="KitBrushForeground" Color="#FFF4F4F8" />
+            <SolidColorBrush x:Key="KitBrushForegroundMuted" Color="#FFBFBFCE" />
+            <SolidColorBrush x:Key="KitBrushForegroundSubtle" Color="#FF9A9AAE" />
+            <SolidColorBrush x:Key="KitBrushForegroundOnAccent" Color="#FFFFFFFF" />
+
+            <!-- Primary lifts a step in dark mode: #5B4BD6 on near-black is too dense to read. -->
+            <SolidColorBrush x:Key="KitBrushPrimary" Color="#FF6659E0" />
+            <SolidColorBrush x:Key="KitBrushPrimaryHover" Color="#FF7D6DE6" />
+            <SolidColorBrush x:Key="KitBrushPrimaryPressed" Color="#FF5346C4" />
+            <SolidColorBrush x:Key="KitBrushPrimarySubtle" Color="#FF272040" />
+            <SolidColorBrush x:Key="KitBrushPrimarySubtleHover" Color="#FF332A54" />
+            <SolidColorBrush x:Key="KitBrushPrimarySubtlePressed" Color="#FF3F3468" />
+            <SolidColorBrush x:Key="KitBrushPrimaryText" Color="#FF9E92F0" />
+
+            <SolidColorBrush x:Key="KitBrushDanger" Color="#FFC43F3F" />
+            <SolidColorBrush x:Key="KitBrushDangerHover" Color="#FFD64545" />
+            <SolidColorBrush x:Key="KitBrushDangerPressed" Color="#FFB03434" />
+            <SolidColorBrush x:Key="KitBrushDangerSubtle" Color="#FF3A1E1E" />
+            <SolidColorBrush x:Key="KitBrushDangerText" Color="#FFE58585" />
+
+            <SolidColorBrush x:Key="KitBrushHover" Color="#FFFFFFFF" Opacity="0.07" />
+            <SolidColorBrush x:Key="KitBrushPressed" Color="#FFFFFFFF" Opacity="0.13" />
+            <SolidColorBrush x:Key="KitBrushScrim" Color="#FF0E0E13" Opacity="0.72" />
+
+            <SolidColorBrush x:Key="KitBrushFocusRing" Color="#FF9E92F0" />
+            <SolidColorBrush x:Key="KitBrushSelectionRing" Color="#FF7D6DE6" />
+            <SolidColorBrush x:Key="KitBrushDisabledBackground" Color="#FF23232D" />
+            <SolidColorBrush x:Key="KitBrushDisabledForeground" Color="#FF565669" />
+            <SolidColorBrush x:Key="KitBrushDisabledOutline" Color="#FF23232D" />
+
+            <Color x:Key="KitColorSkeletonHighlight">#1AFFFFFF</Color>
+            <SolidColorBrush x:Key="KitBrushSkeletonBase" Color="#FF23232D" />
+            <SolidColorBrush x:Key="KitBrushSkeletonHighlight" Color="#FF2F2F3C" />
+
+            <SolidColorBrush x:Key="KitBrushSuccess" Color="#FF5CC496" />
+            <SolidColorBrush x:Key="KitBrushSuccessSubtle" Color="#FF16302A" />
+            <SolidColorBrush x:Key="KitBrushWarning" Color="#FFEDB05C" />
+            <SolidColorBrush x:Key="KitBrushWarningSubtle" Color="#FF33270F" />
+        </ResourceDictionary>
+
+    </ResourceDictionary.ThemeDictionaries>
+</ResourceDictionary>
