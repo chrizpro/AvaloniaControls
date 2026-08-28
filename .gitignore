@@ -464,3 +464,4 @@ docs/.vitepress/cache/
 docs/.vitepress/theme/tokens.generated.css
 docs/public/snapshots/
 docs/public/playground/
+.vitepress/
