@@ -1,0 +1,11 @@
+﻿<Solution>
+  <Project Path="AvaloniaControls.Android/AvaloniaControls.Android.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="AvaloniaControls.Browser/AvaloniaControls.Browser.csproj" />
+  <Project Path="AvaloniaControls.Desktop/AvaloniaControls.Desktop.csproj" />
+  <Project Path="AvaloniaControls.iOS/AvaloniaControls.iOS.csproj">
+    <Deploy />
+  </Project>
+  <Project Path="AvaloniaControls/AvaloniaControls.csproj" />
+</Solution>

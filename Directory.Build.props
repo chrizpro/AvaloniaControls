@@ -1,0 +1,36 @@
+<Project>
+    <PropertyGroup>
+        <Nullable>enable</Nullable>
+        <LangVersion>latest</LangVersion>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
+        <AccelerateBuildsInVisualStudio>true</AccelerateBuildsInVisualStudio>
+
+        <!-- Shared package identity. Only projects that set IsPackable=true actually pack. -->
+        <Authors>Christopher Williams</Authors>
+        <Company>Christopher Williams</Company>
+        <Copyright>Copyright (c) Christopher Williams</Copyright>
+        <RepositoryUrl>https://github.com/cbfwilliams/AvaloniaControls</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageProjectUrl>https://github.com/cbfwilliams/AvaloniaControls</PackageProjectUrl>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <PackageTags>avalonia;avaloniaui;controls;ui;xaml;design-system</PackageTags>
+        <Version>0.1.0</Version>
+    </PropertyGroup>
+
+    <!-- Source Link + symbols, only for packable projects. -->
+    <PropertyGroup Condition="'$(PackAsKitNuGet)' == 'true'">
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <PublishRepositoryUrl>true</PublishRepositoryUrl>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <ContinuousIntegrationBuild Condition="'$(GITHUB_ACTIONS)' == 'true'">true</ContinuousIntegrationBuild>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    </PropertyGroup>
+
+    <ItemGroup Condition="'$(PackAsKitNuGet)' == 'true'">
+        <PackageReference Include="Microsoft.SourceLink.GitHub" PrivateAssets="All" />
+        <None Include="$(MSBuildThisFileDirectory)README.md" Pack="true" PackagePath="\" Visible="false" />
+    </ItemGroup>
+</Project>
