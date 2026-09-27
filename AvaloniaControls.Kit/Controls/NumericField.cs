@@ -62,4 +62,3 @@ public class NumericField : TextField
         _updatingText = false;
     }
 }
-

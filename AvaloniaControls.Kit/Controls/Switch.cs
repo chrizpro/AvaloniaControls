@@ -34,4 +34,3 @@ public class Switch : ToggleSwitch
         PseudoClasses.Set(":large", Size == ControlSize.Large);
     }
 }
-

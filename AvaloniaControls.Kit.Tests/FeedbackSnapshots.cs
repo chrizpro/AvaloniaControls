@@ -30,6 +30,28 @@ public class FeedbackSnapshots
             });
     }
 
+    [AvaloniaTheory]
+    [InlineData("Light")]
+    [InlineData("Dark")]
+    public void List_and_feedback(string theme)
+    {
+        SnapshotHarness.CaptureFigure($"list-feedback-{theme.ToLowerInvariant()}", theme, 620, 460,
+            new StackPanel
+            {
+                Margin = new Thickness(24), Spacing = 14,
+                Children =
+                {
+                    new ListItem { LeadingContent = "●", Content = "Notifications", SupportingText = "Manage alerts and notification preferences.", TrailingContent = "›" },
+                    new Divider(),
+                    new SettingsRow { Content = "Appearance", SupportingText = "Use your device preference.", Value = "System" },
+                    new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { new TextBlock { Text = "Messages" }, new Badge { Content = "3" }, new Badge { IsDot = true } } },
+                    new LinearProgress { Value = 65 },
+                    new Snackbar { IsOpen = true, Content = "Message archived", ActionText = "Undo" },
+                    new Tooltip { Content = "Helpful context", HorizontalAlignment = HorizontalAlignment.Left },
+                },
+            });
+    }
+
     private static StackPanel Group(string caption, params Control[] controls)
     {
         var row = new StackPanel { Orientation = Orientation.Horizontal, Spacing = 16, VerticalAlignment = VerticalAlignment.Center };

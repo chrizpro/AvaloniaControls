@@ -3,16 +3,15 @@
   <docs:Playground Xaml="{Binding Xaml}">
     <docs:Playground.Preview>
       <StackPanel Width="320" Spacing="14">
-        <kit:TextField Label="Name" Text="{Binding Name, Mode=TwoWay}" HelperText="Shown to your team" IsClearable="True" />
-        <kit:TextArea Label="Release notes" Text="{Binding Notes, Mode=TwoWay}" />
-        <kit:PasswordField Label="Password" Text="{Binding Password, Mode=TwoWay}" />
-        <kit:SearchBar Text="{Binding Search, Mode=TwoWay}" />
-        <kit:NumericField Label="Quantity" Value="{Binding Quantity, Mode=TwoWay}" Minimum="1" Maximum="10" />
-        <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="Notifications" VerticalAlignment="Center" /><kit:Switch IsChecked="{Binding Notifications, Mode=TwoWay}" /></StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="4"><kit:SegmentedButton Content="Grid" IsChecked="{Binding GridView, Mode=TwoWay}" /><kit:SegmentedButton Content="List" IsChecked="{Binding ListView, Mode=TwoWay}" /></StackPanel>
+        <kit:TextField IsVisible="{Binding ShowTextField}" Label="Name" Text="{Binding Name, Mode=TwoWay}" HelperText="Shown to your team" IsClearable="True" />
+        <kit:TextArea IsVisible="{Binding ShowTextArea}" Label="Release notes" Text="{Binding Notes, Mode=TwoWay}" />
+        <kit:PasswordField IsVisible="{Binding ShowPasswordField}" Label="Password" Text="{Binding Password, Mode=TwoWay}" />
+        <kit:SearchBar IsVisible="{Binding ShowSearchBar}" Text="{Binding Search, Mode=TwoWay}" />
+        <kit:NumericField IsVisible="{Binding ShowNumericField}" Label="Quantity" Value="{Binding Quantity, Mode=TwoWay}" Minimum="1" Maximum="10" />
+        <StackPanel IsVisible="{Binding ShowSwitch}" Orientation="Horizontal" Spacing="10"><TextBlock Text="Notifications" VerticalAlignment="Center" /><kit:Switch IsChecked="{Binding Notifications, Mode=TwoWay}" /></StackPanel>
+        <StackPanel IsVisible="{Binding ShowSegmentedButton}" Orientation="Horizontal" Spacing="4"><kit:SegmentedButton Content="Grid" IsChecked="{Binding GridView, Mode=TwoWay}" /><kit:SegmentedButton Content="List" IsChecked="{Binding ListView, Mode=TwoWay}" /></StackPanel>
       </StackPanel>
     </docs:Playground.Preview>
     <docs:Playground.Options><TextBlock Text="Edit the fields in the preview to exercise native text input, selection, keyboard and toggle behavior." TextWrapping="Wrap" /></docs:Playground.Options>
   </docs:Playground>
 </UserControl>
-

@@ -1,0 +1,17 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.FeedbackPageView" x:DataType="vm:FeedbackPageViewModel">
+  <Design.DataContext><vm:FeedbackPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <StackPanel Spacing="12" MaxWidth="520">
+        <kit:ListItem LeadingContent="●" SupportingText="Manage alerts and notification preferences." TrailingContent="›">Notifications</kit:ListItem>
+        <kit:Divider />
+        <kit:SettingsRow SupportingText="Use your device preference." Value="System">Appearance</kit:SettingsRow>
+        <StackPanel Orientation="Horizontal" Spacing="12"><TextBlock VerticalAlignment="Center">Messages</TextBlock><kit:Badge>3</kit:Badge><kit:Badge IsDot="True" /></StackPanel>
+        <kit:LinearProgress Value="65" />
+        <kit:Snackbar IsOpen="True" ActionText="Undo">Message archived</kit:Snackbar>
+        <kit:Tooltip>Helpful context</kit:Tooltip>
+      </StackPanel>
+    </docs:Playground.Preview>
+  </docs:Playground>
+</UserControl>
+

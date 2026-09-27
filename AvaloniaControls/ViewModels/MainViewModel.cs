@@ -58,6 +58,7 @@ public partial class MainViewModel : ViewModelBase
             new PlaygroundEntry("avatar", "Avatar", () => new AvatarPageViewModel()),
             new PlaygroundEntry("alert", "Alert", () => new AlertPageViewModel()),
             new PlaygroundEntry("forms", "Form controls", () => new FormsPageViewModel()),
+            new PlaygroundEntry("feedback", "Lists and feedback", () => new FeedbackPageViewModel()),
             new PlaygroundEntry("card", "Card", () => new CardPageViewModel()),
             new PlaygroundEntry("dropdown", "Dropdown", () => new DropdownPageViewModel()),
             new PlaygroundEntry("slider", "Slider", () => new SliderPageViewModel()),
@@ -128,6 +129,14 @@ public partial class MainViewModel : ViewModelBase
                 () => new RichTextEditorPageViewModel(RichTextExample.Modes), isFocused: true),
             new PlaygroundEntry("editor-tools", "Editor tools",
                 () => new RichTextEditorPageViewModel(RichTextExample.Tools), isFocused: true),
+
+            new PlaygroundEntry("text-field", "Text field", () => new FormsPageViewModel(FormExample.TextField), isFocused: true),
+            new PlaygroundEntry("text-area", "Text area", () => new FormsPageViewModel(FormExample.TextArea), isFocused: true),
+            new PlaygroundEntry("password-field", "Password field", () => new FormsPageViewModel(FormExample.PasswordField), isFocused: true),
+            new PlaygroundEntry("search-bar", "Search bar", () => new FormsPageViewModel(FormExample.SearchBar), isFocused: true),
+            new PlaygroundEntry("numeric-field", "Numeric field", () => new FormsPageViewModel(FormExample.NumericField), isFocused: true),
+            new PlaygroundEntry("switch", "Switch", () => new FormsPageViewModel(FormExample.Switch), isFocused: true),
+            new PlaygroundEntry("segmented-button", "Segmented button", () => new FormsPageViewModel(FormExample.SegmentedButton), isFocused: true),
         ];
 
         Current = Routes[0];

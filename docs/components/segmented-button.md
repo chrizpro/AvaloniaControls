@@ -9,8 +9,7 @@ A compact selection segment. Place several in a row for a small mutually exclusi
 </StackPanel>
 ```
 
-<Example example="forms" poster="/snapshots/form-controls-light.png" posterDark="/snapshots/form-controls-dark.png" :height="720" />
+<Example example="segmented-button" poster="/snapshots/segmented-button-light.png" posterDark="/snapshots/segmented-button-dark.png" :height="360" />
 
 `SegmentedButton` derives from Avalonia's `ToggleButton`; use your view model to enforce exclusivity when the group represents one choice.
-
 

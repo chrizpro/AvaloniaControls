@@ -35,4 +35,3 @@ public class SegmentedButton : ToggleButton
         PseudoClasses.Set(":large", Size == ControlSize.Large);
     }
 }
-

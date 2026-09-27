@@ -7,4 +7,3 @@ public partial class FormsPageView : UserControl
 {
     public FormsPageView() => AvaloniaXamlLoader.Load(this);
 }
-
