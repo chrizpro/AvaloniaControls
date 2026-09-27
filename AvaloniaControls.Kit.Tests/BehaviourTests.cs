@@ -27,6 +27,8 @@ public class BehaviourTests
                      new KitButton(), new KitCheckBox(), new KitRadioButton(), new Card(), new Dropdown(), new ProgressRing(),
                      new Skeleton(), new Rating(), new Avatar(), new Alert(), new TextField(), new TextArea(),
                      new PasswordField(), new SearchBar(), new NumericField(), new Switch(), new SegmentedButton(),
+                     new TopAppBar(), new BottomNavigation(), new BottomNavigationItem(),
+                     new FloatingActionButton(), new SwipeActionRow(), new PullToRefresh(),
                  })
         {
             var window = new Window { Content = control };

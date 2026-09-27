@@ -14,7 +14,7 @@ hero:
       link: /components/button
     - theme: alt
       text: Playground
-      link: /playground/
+      link: /playground/index.html
       target: _self
 
 features:

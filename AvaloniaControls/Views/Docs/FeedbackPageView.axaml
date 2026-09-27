@@ -1,17 +1,78 @@
-<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.FeedbackPageView" x:DataType="vm:FeedbackPageViewModel">
-  <Design.DataContext><vm:FeedbackPageViewModel /></Design.DataContext>
-  <docs:Playground Xaml="{Binding Xaml}">
-    <docs:Playground.Preview>
-      <StackPanel Spacing="12" MaxWidth="520">
-        <kit:ListItem LeadingContent="●" SupportingText="Manage alerts and notification preferences." TrailingContent="›">Notifications</kit:ListItem>
-        <kit:Divider />
-        <kit:SettingsRow SupportingText="Use your device preference." Value="System">Appearance</kit:SettingsRow>
-        <StackPanel Orientation="Horizontal" Spacing="12"><TextBlock VerticalAlignment="Center">Messages</TextBlock><kit:Badge>3</kit:Badge><kit:Badge IsDot="True" /></StackPanel>
-        <kit:LinearProgress Value="65" />
-        <kit:Snackbar IsOpen="True" ActionText="Undo">Message archived</kit:Snackbar>
-        <kit:Tooltip>Helpful context</kit:Tooltip>
-      </StackPanel>
-    </docs:Playground.Preview>
-  </docs:Playground>
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.FeedbackPageView"
+             x:DataType="vm:FeedbackPageViewModel">
+    <Design.DataContext><vm:FeedbackPageViewModel /></Design.DataContext>
+
+    <docs:Playground Heading="List and feedback workbench"
+                     Description="Choose a primitive, adjust its public properties, then copy the XAML produced by that exact state."
+                     Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+            <Grid Width="460" MaxWidth="460">
+                <kit:ListItem IsVisible="{Binding IsListItem}" Content="{Binding Content}"
+                              LeadingContent="{Binding LeadingContent}" SupportingText="{Binding SupportingText}"
+                              TrailingContent="{Binding TrailingContent}" IsSelected="{Binding IsSelected}" />
+                <kit:SettingsRow IsVisible="{Binding IsSettingsRow}" Content="{Binding Content}"
+                                 LeadingContent="{Binding LeadingContent}" SupportingText="{Binding SupportingText}"
+                                 Value="{Binding SettingsValue}" IsSelected="{Binding IsSelected}" />
+                <kit:Badge IsVisible="{Binding IsBadge}" HorizontalAlignment="Center"
+                           Content="{Binding Content}" IsDot="{Binding IsDot}" />
+                <kit:LinearProgress IsVisible="{Binding IsProgress}" Value="{Binding ProgressValue}"
+                                    IsIndeterminate="{Binding IsIndeterminate}" />
+                <kit:Snackbar IsVisible="{Binding IsSnackbar}" Content="{Binding Content}"
+                              ActionText="{Binding ActionText}" IsOpen="{Binding IsOpen}" />
+                <kit:Tooltip IsVisible="{Binding IsTooltip}" HorizontalAlignment="Center"
+                             Content="{Binding Content}" />
+            </Grid>
+        </docs:Playground.Preview>
+
+        <docs:Playground.Options>
+            <StackPanel Spacing="16">
+                <docs:PropRow Label="Control" Hint="The inspector changes with the selected primitive.">
+                    <ComboBox ItemsSource="{Binding Controls}" SelectedItem="{Binding Control}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+                <Border Height="1" Background="{DynamicResource KitBrushOutline}" />
+                <docs:PropRow Label="Content" IsVisible="{Binding !IsProgress}">
+                    <TextBox Text="{Binding Content}" />
+                </docs:PropRow>
+                <StackPanel IsVisible="{Binding ShowsRowProperties}" Spacing="16">
+                    <docs:PropRow Label="LeadingContent" Hint="Clear the field to remove the slot.">
+                        <TextBox Text="{Binding LeadingContent}" />
+                    </docs:PropRow>
+                    <docs:PropRow Label="SupportingText"><TextBox Text="{Binding SupportingText}" /></docs:PropRow>
+                    <docs:PropRow Label="IsSelected"><CheckBox IsChecked="{Binding IsSelected}" Content="Selected" /></docs:PropRow>
+                </StackPanel>
+                <docs:PropRow Label="TrailingContent" IsVisible="{Binding IsListItem}"
+                              Hint="Clear the field to remove the slot.">
+                    <TextBox Text="{Binding TrailingContent}" />
+                </docs:PropRow>
+                <docs:PropRow Label="Value" IsVisible="{Binding IsSettingsRow}"
+                              Hint="The current setting shown at the trailing edge.">
+                    <TextBox Text="{Binding SettingsValue}" />
+                </docs:PropRow>
+                <docs:PropRow Label="IsDot" IsVisible="{Binding IsBadge}" Hint="A dot intentionally hides Content.">
+                    <CheckBox IsChecked="{Binding IsDot}" Content="Status dot" />
+                </docs:PropRow>
+                <StackPanel IsVisible="{Binding IsProgress}" Spacing="16">
+                    <docs:PropRow Label="Value" Hint="A value from 0 to 100.">
+                        <Slider Minimum="0" Maximum="100" TickFrequency="5" Value="{Binding ProgressValue}" />
+                    </docs:PropRow>
+                    <docs:PropRow Label="IsIndeterminate">
+                        <CheckBox IsChecked="{Binding IsIndeterminate}" Content="Ongoing activity" />
+                    </docs:PropRow>
+                </StackPanel>
+                <StackPanel IsVisible="{Binding IsSnackbar}" Spacing="16">
+                    <docs:PropRow Label="ActionText" Hint="Clear it to remove the action.">
+                        <TextBox Text="{Binding ActionText}" />
+                    </docs:PropRow>
+                    <docs:PropRow Label="IsOpen"><CheckBox IsChecked="{Binding IsOpen}" Content="Open" /></docs:PropRow>
+                </StackPanel>
+            </StackPanel>
+        </docs:Playground.Options>
+    </docs:Playground>
 </UserControl>
 

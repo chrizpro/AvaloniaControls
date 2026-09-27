@@ -12,6 +12,18 @@ The list and feedback primitives cover common application rows, compact status s
 
 This is an overview only. Each control has its own documentation page and dedicated visual poster so its API and use cases are easy to find.
 
+::: tip This is the real Avalonia control
+Press **Try it** to run the controls in WebAssembly. Choose a primitive, change its properties, and
+the preview and copyable XAML update from the same state.
+:::
+
+<Example
+  example="list-feedback"
+  poster="/snapshots/list-feedback-light.png"
+  posterDark="/snapshots/list-feedback-dark.png"
+  :height="690"
+  caption="The workbench exposes the relevant property surface for each list and feedback primitive." />
+
 ## ListItem and SettingsRow
 
 `ListItem` provides `LeadingContent`, primary `Content`, `SupportingText`, `TrailingContent`, and a two-way `IsSelected` state. `SettingsRow` is the settings-focused counterpart: it uses the primary content as its title, `SupportingText` for explanation, and `Value` for the trailing detail.

@@ -59,6 +59,8 @@ public partial class MainViewModel : ViewModelBase
             new PlaygroundEntry("alert", "Alert", () => new AlertPageViewModel()),
             new PlaygroundEntry("forms", "Form controls", () => new FormsPageViewModel()),
             new PlaygroundEntry("feedback", "Lists and feedback", () => new FeedbackPageViewModel()),
+            new PlaygroundEntry("mobile", "Mobile components", () => new MobilePageViewModel()),
+            new PlaygroundEntry("graphs", "Graphs", () => new GraphsPageViewModel()),
             new PlaygroundEntry("card", "Card", () => new CardPageViewModel()),
             new PlaygroundEntry("dropdown", "Dropdown", () => new DropdownPageViewModel()),
             new PlaygroundEntry("slider", "Slider", () => new SliderPageViewModel()),
@@ -137,6 +139,19 @@ public partial class MainViewModel : ViewModelBase
             new PlaygroundEntry("numeric-field", "Numeric field", () => new FormsPageViewModel(FormExample.NumericField), isFocused: true),
             new PlaygroundEntry("switch", "Switch", () => new FormsPageViewModel(FormExample.Switch), isFocused: true),
             new PlaygroundEntry("segmented-button", "Segmented button", () => new FormsPageViewModel(FormExample.SegmentedButton), isFocused: true),
+            new PlaygroundEntry("list-feedback", "Lists and feedback workbench",
+                () => new FeedbackPageViewModel(), isFocused: true),
+            new PlaygroundEntry("top-app-bar", "Top app bar", () => new MobilePageViewModel(MobileExample.TopAppBar), isFocused: true),
+            new PlaygroundEntry("bottom-navigation", "Bottom navigation", () => new MobilePageViewModel(MobileExample.BottomNavigation), isFocused: true),
+            new PlaygroundEntry("floating-action-button", "Floating action button", () => new MobilePageViewModel(MobileExample.FloatingActionButton), isFocused: true),
+            new PlaygroundEntry("swipe-action-row", "Swipe action row", () => new MobilePageViewModel(MobileExample.SwipeActionRow), isFocused: true),
+            new PlaygroundEntry("pull-to-refresh", "Pull to refresh", () => new MobilePageViewModel(MobileExample.PullToRefresh), isFocused: true),
+            new PlaygroundEntry("bar-chart", "Bar chart", () => new GraphsPageViewModel(GraphExample.Bar), isFocused: true),
+            new PlaygroundEntry("histogram", "Histogram", () => new GraphsPageViewModel(GraphExample.Histogram), isFocused: true),
+            new PlaygroundEntry("line-chart", "Line chart", () => new GraphsPageViewModel(GraphExample.Line), isFocused: true),
+            new PlaygroundEntry("pie-chart", "Pie chart", () => new GraphsPageViewModel(GraphExample.Pie), isFocused: true),
+            new PlaygroundEntry("area-chart", "Area chart", () => new GraphsPageViewModel(GraphExample.Area), isFocused: true),
+            new PlaygroundEntry("scatter-plot", "Scatter plot", () => new GraphsPageViewModel(GraphExample.Scatter), isFocused: true),
         ];
 
         Current = Routes[0];

@@ -1,0 +1,65 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.MobilePageView" x:DataType="vm:MobilePageViewModel">
+  <Design.DataContext><vm:MobilePageViewModel /></Design.DataContext>
+  <docs:Playground Heading="{Binding Heading}" Description="A focused phone preview with touch-sized interaction." Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <Grid>
+      <Border IsVisible="{Binding ShowAll}" Width="358" Height="560" Background="{DynamicResource KitBrushSurface}" BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="1" CornerRadius="24" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*,Auto">
+          <kit:TopAppBar Content="Inbox" IsElevated="{Binding IsAppBarElevated}">
+            <kit:TopAppBar.NavigationContent><kit:Button Icon="‹" Variant="Text" Shape="Pill" /></kit:TopAppBar.NavigationContent>
+            <kit:TopAppBar.Actions><kit:Button Icon="⋮" Variant="Text" Shape="Pill" /></kit:TopAppBar.Actions>
+          </kit:TopAppBar>
+          <kit:PullToRefresh Grid.Row="1" IsRefreshing="{Binding IsRefreshing}">
+            <Grid RowDefinitions="Auto,Auto,*" Margin="12,14">
+              <TextBlock Text="Today" FontWeight="SemiBold" Margin="4,0,0,8" />
+              <kit:SwipeActionRow Grid.Row="1" RevealSide="{Binding RevealSide}" CornerRadius="12">
+                <kit:SwipeActionRow.LeadingActions><kit:Button Content="Read" Variant="Text" /></kit:SwipeActionRow.LeadingActions>
+                <kit:SwipeActionRow.TrailingActions><kit:Button Content="Delete" Variant="Danger" /></kit:SwipeActionRow.TrailingActions>
+                <StackPanel><TextBlock Text="Design review" FontWeight="SemiBold"/><TextBlock Text="The latest mobile screens are ready." Foreground="{DynamicResource KitBrushForegroundMuted}" FontSize="12"/></StackPanel>
+              </kit:SwipeActionRow>
+              <kit:FloatingActionButton Grid.Row="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,4,8" Icon="＋" Content="Compose" IsExtended="{Binding IsFabExtended}" />
+            </Grid>
+          </kit:PullToRefresh>
+          <kit:BottomNavigation Grid.Row="2" SelectedIndex="{Binding SelectedDestination}">
+            <kit:BottomNavigationItem Icon="⌂" Label="Home" />
+            <kit:BottomNavigationItem Icon="✉" Label="Inbox" Badge="3" />
+            <kit:BottomNavigationItem Icon="☆" Label="Saved" />
+            <kit:BottomNavigationItem Icon="☻" Label="Profile" />
+          </kit:BottomNavigation>
+        </Grid>
+      </Border>
+      <Border IsVisible="{Binding ShowTopAppBar}" Width="358" Height="300" Background="{DynamicResource KitBrushSurface}" BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="1" CornerRadius="24" ClipToBounds="True">
+        <Grid RowDefinitions="Auto,*">
+          <kit:TopAppBar Content="Inbox" IsElevated="{Binding IsAppBarElevated}">
+            <kit:TopAppBar.NavigationContent><TextBlock Text="‹" FontSize="28"/></kit:TopAppBar.NavigationContent>
+            <kit:TopAppBar.Actions><TextBlock Text="⋮" FontSize="24" Margin="12,0"/></kit:TopAppBar.Actions>
+          </kit:TopAppBar>
+          <StackPanel Grid.Row="1" Margin="20" Spacing="10"><TextBlock Text="Recent messages" FontWeight="SemiBold"/><Border Height="12" Width="260" HorizontalAlignment="Left" Background="{DynamicResource KitBrushOutline}" CornerRadius="6"/><Border Height="12" Width="190" HorizontalAlignment="Left" Background="{DynamicResource KitBrushOutline}" CornerRadius="6"/></StackPanel>
+        </Grid>
+      </Border>
+      <Border IsVisible="{Binding ShowBottomNavigation}" Width="358" Height="300" Background="{DynamicResource KitBrushSurface}" BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="1" CornerRadius="24" ClipToBounds="True">
+        <Grid RowDefinitions="*,Auto"><TextBlock Text="Home" FontSize="24" FontWeight="SemiBold" Margin="24"/><kit:BottomNavigation Grid.Row="1" SelectedIndex="{Binding SelectedDestination}"><kit:BottomNavigationItem Icon="⌂" Label="Home"/><kit:BottomNavigationItem Icon="✉" Label="Inbox" Badge="3"/><kit:BottomNavigationItem Icon="☆" Label="Saved"/><kit:BottomNavigationItem Icon="☻" Label="Profile"/></kit:BottomNavigation></Grid>
+      </Border>
+      <Border IsVisible="{Binding ShowFloatingActionButton}" Width="358" Height="300" Background="{DynamicResource KitBrushSurface}" BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="1" CornerRadius="24">
+        <kit:FloatingActionButton HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="24" Icon="＋" Content="Compose" IsExtended="{Binding IsFabExtended}"/>
+      </Border>
+      <Border IsVisible="{Binding ShowSwipeActionRow}" Width="358" Height="300" Padding="16" Background="{DynamicResource KitBrushSurface}" BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="1" CornerRadius="24">
+        <kit:SwipeActionRow RevealSide="{Binding RevealSide}" VerticalAlignment="Center"><kit:SwipeActionRow.LeadingActions><TextBlock Text="Read" Margin="18"/></kit:SwipeActionRow.LeadingActions><kit:SwipeActionRow.TrailingActions><TextBlock Text="Delete" Margin="18" Foreground="{DynamicResource KitBrushDanger}"/></kit:SwipeActionRow.TrailingActions><StackPanel><TextBlock Text="Design review" FontWeight="SemiBold"/><TextBlock Text="The latest mobile screens are ready." FontSize="12" Foreground="{DynamicResource KitBrushForegroundMuted}"/></StackPanel></kit:SwipeActionRow>
+      </Border>
+      <Border IsVisible="{Binding ShowPullToRefresh}" Width="358" Height="300" Background="{DynamicResource KitBrushSurface}" BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="1" CornerRadius="24" ClipToBounds="True">
+        <kit:PullToRefresh IsRefreshing="{Binding IsRefreshing}"><StackPanel Margin="20" Spacing="12"><TextBlock Text="Pull down to refresh" FontWeight="SemiBold"/><TextBlock Text="Three items are up to date." Foreground="{DynamicResource KitBrushForegroundMuted}"/></StackPanel></kit:PullToRefresh>
+      </Border>
+      </Grid>
+    </docs:Playground.Preview>
+    <docs:Playground.Options>
+      <StackPanel Spacing="16">
+        <docs:PropRow IsVisible="{Binding ShowTopAppBar}" Label="TopAppBar.IsElevated"><CheckBox IsChecked="{Binding IsAppBarElevated}" Content="Elevated"/></docs:PropRow>
+        <docs:PropRow IsVisible="{Binding ShowBottomNavigation}" Label="SelectedIndex"><Slider Minimum="0" Maximum="3" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding SelectedDestination}"/></docs:PropRow>
+        <docs:PropRow IsVisible="{Binding ShowFloatingActionButton}" Label="FloatingActionButton.IsExtended"><CheckBox IsChecked="{Binding IsFabExtended}" Content="Show label"/></docs:PropRow>
+        <docs:PropRow IsVisible="{Binding ShowSwipeActionRow}" Label="SwipeActionRow.RevealSide"><ComboBox ItemsSource="{Binding RevealSides}" SelectedItem="{Binding RevealSide}"/></docs:PropRow>
+        <docs:PropRow IsVisible="{Binding ShowPullToRefresh}" Label="PullToRefresh.IsRefreshing"><CheckBox IsChecked="{Binding IsRefreshing}" Content="Refreshing"/></docs:PropRow>
+        <TextBlock IsVisible="{Binding ShowAll}" Text="Open a component page for its focused settings." TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
+      </StackPanel>
+    </docs:Playground.Options>
+  </docs:Playground>
+</UserControl>

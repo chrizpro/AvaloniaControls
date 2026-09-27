@@ -1,0 +1,67 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls;assembly=AvaloniaControls.Kit"
+             xmlns:vm="clr-namespace:AvaloniaControls.ViewModels.Docs"
+             x:Class="AvaloniaControls.Views.Docs.GraphsPageView"
+             x:DataType="vm:GraphsPageViewModel">
+  <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+    <Grid Margin="24" ColumnDefinitions="*,260" ColumnSpacing="28">
+      <StackPanel Spacing="20">
+        <StackPanel Spacing="4">
+          <TextBlock Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold"/>
+          <TextBlock Text="A focused preview with live theme and display settings."
+                     Foreground="{DynamicResource KitBrushForegroundMuted}" TextWrapping="Wrap"/>
+        </StackPanel>
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16" IsVisible="{Binding ShowAll}">
+          <Border Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Bar chart" FontWeight="SemiBold"/><kit:BarChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+          <Border Grid.Column="1" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Histogram" FontWeight="SemiBold"/><kit:Histogram Values="{Binding Distribution}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="1" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Line chart" FontWeight="SemiBold"/><kit:LineChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="1" Grid.Column="1" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Pie chart" FontWeight="SemiBold"/><kit:PieChart Values="{Binding Share}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="2" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Area chart" FontWeight="SemiBold"/><kit:AreaChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="2" Grid.Column="1" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Scatter plot" FontWeight="SemiBold"/><kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+        </Grid>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBar}">
+          <kit:BarChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowHistogram}">
+          <kit:Histogram Values="{Binding Distribution}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowLine}">
+          <kit:LineChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowPie}">
+          <kit:PieChart Values="{Binding Share}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowArea}">
+          <kit:AreaChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowScatter}">
+          <kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+        </Border>
+      </StackPanel>
+      <Border Grid.Column="1" Padding="18" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" VerticalAlignment="Top">
+        <StackPanel Spacing="14">
+          <TextBlock Text="Display" FontSize="18" FontWeight="SemiBold"/>
+          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SupportsGrid}">
+            <TextBlock Text="Grid lines" VerticalAlignment="Center"/>
+            <kit:Switch Grid.Column="1" IsChecked="{Binding ShowGridLines}"/>
+          </Grid>
+          <TextBlock Text="The controls use the active theme colors automatically. Set Accent when a series needs a semantic color."
+                     TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
+        </StackPanel>
+      </Border>
+    </Grid>
+  </ScrollViewer>
+</UserControl>
