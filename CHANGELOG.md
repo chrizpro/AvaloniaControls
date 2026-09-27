@@ -13,10 +13,33 @@ All notable changes to AvaloniaControls.Kit are recorded here. This project foll
 - `Card` — header/media/body/expandable/footer/actions slots, `Variant` and `Elevation`,
   `IsClickable` with `Command`, `IsSelectable`/`IsSelected`, `IsExpandable`/`IsExpanded`,
   `IsLoading`, `IsBusy`, `EmptyContent`.
-- `ProgressRing` and `Skeleton` primitives.
+- Adaptive axis — `KitAdaptive` with the `FormFactor` (Compact/Medium/Expanded) and `InputMode`
+  (Pointer/Touch) inherited attached properties, plus the `:width-compact`, `:width-medium`,
+  `:width-expanded`, `:touch` and `:pointer` pseudo-classes on every control. Layout switches on
+  window width and input modality, never on the operating system.
+- On touch, every interactive control is raised to the `KitTouchTargetMin` (44px) floor and hover
+  styles are suppressed rather than fired by a tap.
+- `Dropdown` — `Presentation` (Auto/Popup/Sheet) and `SheetTitle`. In a compact window the anchored
+  popup is replaced by a bottom sheet.
+- `Slider` — `Size`, `Label`, `ShowValue`, `ValueFormat`, `ValueSuffix`, `DisplayValue`,
+  `HelperText`, `ErrorText`, `ShowTicks`, `ShowValueTooltip`. Both orientations are templated, and
+  the thumb grows from 18px to 26px on touch.
+- `Sheet` — a bottom sheet with `IsOpen` (two-way), `Title`, `Detent` (Content/Half/Large),
+  `ShowHandle`, `IsDismissable` and drag-to-dismiss. The first mobile-first control in the library.
+  `SelectionSheet` now derives from it, so `Dropdown`'s sheet gained the drag for free.
+- `RichTextEditor` — a markdown editor with a formatting toolbar, Ctrl+B/I/K shortcuts, a live
+  preview and Edit/Split/Preview modes. `MarkdownSyntax` is public, so formatting can be applied
+  from your own commands.
+- `ProgressRing`, `Skeleton` and `SelectionSheet` primitives.
 - Design token set with light and dark theme dictionaries, and `KitTheme` as the entry point.
-- Documentation site with a live playground per control.
+- Documentation site with a live playground per control, each with a device frame that runs the
+  playground at real phone and tablet dimensions with the mobile code path forced.
 
 ### Known gaps
+- `RichTextEditor` stores markdown rather than a formatted-run document, and its preview renders a
+  subset: no tables, nested lists, footnotes or inline HTML.
+- `Sheet` has one resting detent, not a set of stops to drag between, and does not yet inset itself
+  for safe areas.
+- `Slider` is single-value. A range slider is a different value model, not a flag on this one.
 - `Dropdown` has no type-ahead search and no multi-select. Both change the selection model rather
   than the template, so they are deliberately left out rather than half-built.

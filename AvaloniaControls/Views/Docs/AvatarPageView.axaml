@@ -1,0 +1,13 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.AvatarPageView" x:DataType="vm:AvatarPageViewModel">
+  <Design.DataContext><vm:AvatarPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview><kit:Avatar Initials="{Binding Initials}" Size="{Binding Size}" Shape="{Binding Shape}" Status="{Binding Status}" /></docs:Playground.Preview>
+    <docs:Playground.Options><StackPanel Spacing="16">
+      <docs:PropRow Label="Initials"><TextBox Text="{Binding Initials}" MaxLength="2" /></docs:PropRow>
+      <docs:PropRow Label="Size"><ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" /></docs:PropRow>
+      <docs:PropRow Label="Shape"><ComboBox ItemsSource="{Binding Shapes}" SelectedItem="{Binding Shape}" /></docs:PropRow>
+      <docs:PropRow Label="Status"><ComboBox ItemsSource="{Binding Statuses}" SelectedItem="{Binding Status}" /></docs:PropRow>
+    </StackPanel></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>
+

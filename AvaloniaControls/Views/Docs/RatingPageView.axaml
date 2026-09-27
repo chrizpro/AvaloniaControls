@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.RatingPageView" x:DataType="vm:RatingPageViewModel">
+  <Design.DataContext><vm:RatingPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview><kit:Rating Value="{Binding Value, Mode=TwoWay}" Maximum="{Binding Maximum}" Size="{Binding Size}" IsReadOnly="{Binding IsReadOnly}" IsEnabled="{Binding IsEnabled}" /></docs:Playground.Preview>
+    <docs:Playground.Options><StackPanel Spacing="16">
+      <docs:PropRow Label="Value"><NumericUpDown Value="{Binding Value}" Minimum="0" Maximum="{Binding Maximum}" /></docs:PropRow>
+      <docs:PropRow Label="Maximum"><ComboBox ItemsSource="{Binding Maximums}" SelectedItem="{Binding Maximum}" /></docs:PropRow>
+      <docs:PropRow Label="Size"><ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" /></docs:PropRow>
+      <docs:PropRow Label="IsReadOnly"><CheckBox IsChecked="{Binding IsReadOnly}" Content="Display only" /></docs:PropRow>
+      <docs:PropRow Label="IsEnabled"><CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" /></docs:PropRow>
+    </StackPanel></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>
+

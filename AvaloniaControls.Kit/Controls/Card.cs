@@ -9,6 +9,8 @@ using Avalonia.Interactivity;
 using Avalonia.Threading;
 using Avalonia.VisualTree;
 
+using AvaloniaControls.Kit.Adaptive;
+
 namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>
@@ -29,7 +31,8 @@ namespace AvaloniaControls.Kit.Controls;
     ":expandable", ":expanded",
     ":loading", ":busy", ":empty",
     ":media-top", ":media-left", ":media-right", ":media-bottom",
-    ":has-header", ":has-media", ":has-footer", ":has-actions", ":has-icon")]
+    ":has-header", ":has-media", ":has-footer", ":has-actions", ":has-icon",
+    ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer")]
 public class Card : ContentControl
 {
     // ---------------------------------------------------------------- surface
@@ -432,14 +435,33 @@ public class Card : ContentControl
         remove => RemoveHandler(CollapsedEvent, value);
     }
 
+    /// <summary>Tracks window width and input modality so the template can respond to both.</summary>
+    private readonly AdaptiveWatcher _adaptive;
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Card);
 
     /// <summary>Creates a <see cref="Card"/>.</summary>
     public Card()
     {
+        _adaptive = new AdaptiveWatcher(this, UpdatePseudoClasses);
         UpdatePseudoClasses();
         UpdateFocusability();
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _adaptive.Attach();
+        UpdatePseudoClasses();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _adaptive.Detach();
     }
 
     /// <inheritdoc />
@@ -501,6 +523,11 @@ public class Card : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+
+        if (AdaptiveWatcher.IsAdaptiveProperty(change.Property))
+        {
+            _adaptive.Refresh();
+        }
 
         if (change.Property == VariantProperty ||
             change.Property == ElevationProperty ||
@@ -653,6 +680,13 @@ public class Card : ContentControl
 
     private void UpdatePseudoClasses()
     {
+
+        PseudoClasses.Set(":width-compact", _adaptive.FormFactor == FormFactor.Compact);
+        PseudoClasses.Set(":width-medium", _adaptive.FormFactor == FormFactor.Medium);
+        PseudoClasses.Set(":width-expanded", _adaptive.FormFactor == FormFactor.Expanded);
+
+        PseudoClasses.Set(":touch", _adaptive.IsTouch);
+        PseudoClasses.Set(":pointer", !_adaptive.IsTouch);
         PseudoClasses.Set(":elevated", Variant == CardVariant.Elevated);
         PseudoClasses.Set(":outlined", Variant == CardVariant.Outlined);
         PseudoClasses.Set(":filled", Variant == CardVariant.Filled);

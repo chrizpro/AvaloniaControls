@@ -13,8 +13,19 @@
 
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Primitives.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Button.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/CheckBox.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/RadioButton.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Rating.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Avatar.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Alert.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Card.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Sheet.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/SelectionSheet.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Dropdown.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/TextField.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Switch.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Slider.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/RichTextEditor.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

@@ -242,14 +242,14 @@
             <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
         </Style>
-        <Style Selector="^:field-outlined:pointerover /template/ Border#PART_Field">
+        <Style Selector="^:pointer:field-outlined:pointerover /template/ Border#PART_Field">
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
         </Style>
         <Style Selector="^:field-filled /template/ Border#PART_Field">
             <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
             <Setter Property="BorderBrush" Value="Transparent" />
         </Style>
-        <Style Selector="^:field-filled:pointerover /template/ Border#PART_Field">
+        <Style Selector="^:pointer:field-filled:pointerover /template/ Border#PART_Field">
             <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceSunken}" />
         </Style>
 
@@ -308,6 +308,26 @@
         </Style>
         <Style Selector="^:disabled /template/ TextBlock#PART_Placeholder">
             <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+
+        <!-- ======================= adaptive ======================= -->
+        <!-- In sheet mode the base ComboBox still sets and clears its open state in a single frame
+             on the way past, which leaves the chevron's rotation transition running toward an angle
+             it will never reach. There is no popup for the chevron to point at here, so the
+             transition comes off and the rotation is never seen. -->
+        <Style Selector="^:sheet /template/ Path#PART_Chevron">
+            <Setter Property="Transitions" Value="{x:Null}" />
+        </Style>
+
+        <Style Selector="^:touch">
+            <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+
+        <!-- A field with a fixed 180px minimum is a stranded column on a phone. In a compact
+             window it takes the width it is given. -->
+        <Style Selector="^:width-compact">
+            <Setter Property="HorizontalAlignment" Value="Stretch" />
+            <Setter Property="MinWidth" Value="0" />
         </Style>
 
     </ControlTheme>

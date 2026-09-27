@@ -1,0 +1,15 @@
+using Avalonia;
+using Avalonia.Data.Converters;
+
+namespace AvaloniaControls.Docs;
+
+/// <summary>Small converters used by the playground shell.</summary>
+public static class DocsConverters
+{
+    /// <summary>
+    /// Padding around the hosted page: roomy when the application is standing on its own, tight
+    /// when it is an example embedded in a documentation section that supplies its own spacing.
+    /// </summary>
+    public static readonly IValueConverter ContentMargin =
+        new FuncValueConverter<bool, Thickness>(focused => focused ? new Thickness(14) : new Thickness(20));
+}

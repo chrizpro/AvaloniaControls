@@ -8,6 +8,8 @@ using AvaloniaControls.Kit.Controls;
 using AvaloniaControls.Kit.Primitives;
 using Xunit;
 using KitButton = AvaloniaControls.Kit.Controls.Button;
+using KitCheckBox = AvaloniaControls.Kit.Controls.CheckBox;
+using KitRadioButton = AvaloniaControls.Kit.Controls.RadioButton;
 
 namespace AvaloniaControls.Kit.Tests;
 
@@ -20,7 +22,12 @@ public class BehaviourTests
     [AvaloniaFact]
     public void Every_control_theme_resolves_and_applies()
     {
-        foreach (var control in new Control[] { new KitButton(), new Card(), new Dropdown(), new ProgressRing(), new Skeleton() })
+        foreach (var control in new Control[]
+                 {
+                     new KitButton(), new KitCheckBox(), new KitRadioButton(), new Card(), new Dropdown(), new ProgressRing(),
+                     new Skeleton(), new Rating(), new Avatar(), new Alert(), new TextField(), new TextArea(),
+                     new PasswordField(), new SearchBar(), new NumericField(), new Switch(), new SegmentedButton(),
+                 })
         {
             var window = new Window { Content = control };
             window.Show();

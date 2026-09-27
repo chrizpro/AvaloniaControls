@@ -1,0 +1,68 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.RichTextEditorPageView"
+             x:DataType="vm:RichTextEditorPageViewModel">
+    <Design.DataContext>
+        <vm:RichTextEditorPageViewModel />
+    </Design.DataContext>
+
+    <!-- One view for every RichTextEditor example; the view model decides which rows appear. -->
+    <docs:Playground Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+            <kit:RichTextEditor Width="440"
+                                MinLines="10"
+                                Text="{Binding Text, Mode=TwoWay}"
+                                Mode="{Binding Mode}"
+                                Tools="{Binding Tools}"
+                                Label="{Binding Label}"
+                                HelperText="{Binding HelperText}"
+                                ShowToolbar="{Binding ShowToolbar}"
+                                IsReadOnly="{Binding IsReadOnly}"
+                                Placeholder="Write something in markdown…" />
+        </docs:Playground.Preview>
+
+        <docs:Playground.Options>
+            <StackPanel Spacing="16">
+                <docs:PropRow Label="Label" IsVisible="{Binding ShowEditingRows}">
+                    <TextBox Text="{Binding Label}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Mode" IsVisible="{Binding ShowModeRows}"
+                              Hint="Split stacks on its own when there is no room for two columns.">
+                    <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Tools" IsVisible="{Binding ShowToolRows}"
+                              Hint="Off leaves Bold, Italic, Code and Link.">
+                    <CheckBox IsChecked="{Binding IncludeBlockTools}" Content="Heading, quote and lists" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ShowToolbar" IsVisible="{Binding ShowEditingRows}"
+                              Hint="Ctrl+B, Ctrl+I and Ctrl+K keep working without it.">
+                    <CheckBox IsChecked="{Binding ShowToolbar}" Content="Show the toolbar" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="HelperText" IsVisible="{Binding ShowEditingRows}">
+                    <TextBox Text="{Binding HelperText}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsReadOnly" IsVisible="{Binding ShowEditingRows}">
+                    <CheckBox IsChecked="{Binding IsReadOnly}" Content="Read only" />
+                </docs:PropRow>
+
+                <Border Padding="12,10"
+                        CornerRadius="{DynamicResource KitRadiusMd}"
+                        Background="{DynamicResource KitBrushSurfaceSunken}">
+                    <TextBlock Text="Select a word and press the B button, or Ctrl+B. Press it again to take the bold off."
+                               FontSize="{DynamicResource KitFontSizeSm}"
+                               Foreground="{DynamicResource KitBrushForegroundMuted}"
+                               TextWrapping="Wrap" />
+                </Border>
+            </StackPanel>
+        </docs:Playground.Options>
+    </docs:Playground>
+</UserControl>

@@ -9,9 +9,9 @@
         <vm:ButtonPageViewModel />
     </Design.DataContext>
 
-    <docs:Playground Heading="Playground"
-                     Description="Change any property and the markup below follows."
-                     Xaml="{Binding Xaml}">
+    <!-- One view for every Button example. The rows a given example shows are decided by the flags
+         on the view model, so the preview, the bindings and the generated snippet stay single. -->
+    <docs:Playground Xaml="{Binding Xaml}">
         <docs:Playground.Preview>
             <kit:Button Content="{Binding Label}"
                         Variant="{Binding Variant}"
@@ -21,55 +21,83 @@
                         IconPlacement="{Binding IconPlacement}"
                         IsLoading="{Binding IsLoading}"
                         IsFullWidth="{Binding IsFullWidth}"
-                        IsEnabled="{Binding IsEnabled}" />
+                        IsEnabled="{Binding IsEnabled}"
+                        Command="{Binding RecordActivationCommand}" />
         </docs:Playground.Preview>
 
         <docs:Playground.Options>
             <StackPanel Spacing="16">
-                <docs:PropRow Label="Content">
+                <docs:PropRow Label="Content" IsVisible="{Binding ShowContentRow}"
+                              Hint="Clear it, with an icon set, to get a square icon-only button.">
                     <TextBox Text="{Binding Label}" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Variant" Hint="How much weight the action carries.">
+                <docs:PropRow Label="Variant" IsVisible="{Binding ShowEmphasisRows}"
+                              Hint="How much weight the action carries.">
                     <ComboBox ItemsSource="{Binding Variants}"
                               SelectedItem="{Binding Variant}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Size">
+                <docs:PropRow Label="Size" IsVisible="{Binding ShowSizingRows}">
                     <ComboBox ItemsSource="{Binding Sizes}"
                               SelectedItem="{Binding Size}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Shape">
+                <docs:PropRow Label="Shape" IsVisible="{Binding ShowSizingRows}">
                     <ComboBox ItemsSource="{Binding Shapes}"
                               SelectedItem="{Binding Shape}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Icon">
+                <docs:PropRow Label="IsFullWidth" IsVisible="{Binding ShowSizingRows}">
+                    <CheckBox IsChecked="{Binding IsFullWidth}" Content="Stretch to the parent" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Icon" IsVisible="{Binding ShowIconRows}">
                     <CheckBox IsChecked="{Binding ShowIcon}" Content="Show an icon" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IconPlacement">
+                <docs:PropRow Label="Glyph" IsVisible="{Binding ShowIconRows}">
+                    <ComboBox ItemsSource="{Binding IconGlyphs}"
+                              SelectedItem="{Binding IconGlyph}"
+                              IsEnabled="{Binding ShowIcon}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IconPlacement" IsVisible="{Binding ShowIconRows}">
                     <ComboBox ItemsSource="{Binding IconPlacements}"
                               SelectedItem="{Binding IconPlacement}"
                               IsEnabled="{Binding ShowIcon}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsLoading" Hint="Blocks Click and Command while set.">
+                <docs:PropRow Label="IsLoading" IsVisible="{Binding ShowStateRows}"
+                              Hint="Blocks Click and Command while set.">
                     <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsFullWidth">
-                    <CheckBox IsChecked="{Binding IsFullWidth}" Content="Stretch to the parent" />
-                </docs:PropRow>
-
-                <docs:PropRow Label="IsEnabled">
+                <docs:PropRow Label="IsEnabled" IsVisible="{Binding ShowStateRows}">
                     <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
                 </docs:PropRow>
+
+                <!-- Press the preview with Loading on and this stays put: the count is driven by the
+                     Command itself, so it is evidence rather than an assertion. -->
+                <Border IsVisible="{Binding ShowActivationCounter}"
+                        Padding="12,10"
+                        CornerRadius="{DynamicResource KitRadiusMd}"
+                        Background="{DynamicResource KitBrushSurfaceSunken}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding ActivationSummary}"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Press the button with Loading on — it does not move."
+                                   FontSize="{DynamicResource KitFontSizeSm}"
+                                   Foreground="{DynamicResource KitBrushForegroundMuted}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </docs:Playground.Options>
     </docs:Playground>

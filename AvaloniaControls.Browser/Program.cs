@@ -14,6 +14,7 @@ internal sealed partial class Program
 
         App.StartupRoute = QueryValue(url, "control");
         App.StartupTheme = QueryValue(url, "theme");
+        App.StartupPlatform = QueryValue(url, "platform");
 
         return BuildAvaloniaApp()
             .WithInterFont()

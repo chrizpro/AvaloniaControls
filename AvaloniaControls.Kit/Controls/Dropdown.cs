@@ -3,6 +3,9 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
+using AvaloniaControls.Kit.Primitives;
+
+using AvaloniaControls.Kit.Adaptive;
 
 namespace AvaloniaControls.Kit.Controls;
 
@@ -17,7 +20,8 @@ namespace AvaloniaControls.Kit.Controls;
 /// </remarks>
 [TemplatePart("PART_ClearButton", typeof(Avalonia.Controls.Button))]
 [PseudoClasses(":field-outlined", ":field-filled", ":small", ":medium", ":large",
-    ":loading", ":error", ":has-label", ":has-helper", ":has-icon", ":clearable", ":has-value")]
+    ":loading", ":error", ":has-label", ":has-helper", ":has-icon", ":clearable", ":has-value",
+    ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer", ":sheet")]
 public class Dropdown : ComboBox
 {
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
@@ -51,6 +55,14 @@ public class Dropdown : ComboBox
     /// <summary>Defines the <see cref="IsClearable"/> property.</summary>
     public static readonly StyledProperty<bool> IsClearableProperty =
         AvaloniaProperty.Register<Dropdown, bool>(nameof(IsClearable));
+
+    /// <summary>Defines the <see cref="Presentation"/> property.</summary>
+    public static readonly StyledProperty<DropdownPresentation> PresentationProperty =
+        AvaloniaProperty.Register<Dropdown, DropdownPresentation>(nameof(Presentation));
+
+    /// <summary>Defines the <see cref="SheetTitle"/> property.</summary>
+    public static readonly StyledProperty<string?> SheetTitleProperty =
+        AvaloniaProperty.Register<Dropdown, string?>(nameof(SheetTitle));
 
     /// <summary>Defines the <see cref="IsLoading"/> property.</summary>
     public static readonly StyledProperty<bool> IsLoadingProperty =
@@ -126,13 +138,68 @@ public class Dropdown : ComboBox
         set => SetValue(IsLoadingProperty, value);
     }
 
+    /// <summary>Tracks window width and input modality so the template can respond to both.</summary>
+    private readonly AdaptiveWatcher _adaptive;
+
+    private SelectionSheet? _sheet;
+
+    /// <summary>
+    /// How the list is presented. <see cref="DropdownPresentation.Auto"/> uses a bottom sheet in a
+    /// <see cref="FormFactor.Compact"/> window and the anchored popup everywhere else.
+    /// </summary>
+    /// <remarks>
+    /// The switch is on window width rather than on touch. A touchscreen laptop at full width has
+    /// plenty of room for a popup, and pushing a sheet up over a desktop window because someone
+    /// tapped instead of clicked would be a worse answer than the one it replaced.
+    /// </remarks>
+    public DropdownPresentation Presentation
+    {
+        get => GetValue(PresentationProperty);
+        set => SetValue(PresentationProperty, value);
+    }
+
+    /// <summary>
+    /// Caption at the top of the sheet. Falls back to <see cref="Label"/>, then to
+    /// <c>PlaceholderText</c> — a sheet covers the field that explained itself, so it has to say
+    /// what is being chosen.
+    /// </summary>
+    public string? SheetTitle
+    {
+        get => GetValue(SheetTitleProperty);
+        set => SetValue(SheetTitleProperty, value);
+    }
+
+    /// <summary>Whether this dropdown would open a sheet rather than a popup right now.</summary>
+    public bool UsesSheet => Presentation switch
+    {
+        DropdownPresentation.Sheet => true,
+        DropdownPresentation.Popup => false,
+        _ => _adaptive.FormFactor == FormFactor.Compact,
+    };
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Dropdown);
 
     /// <summary>Creates a <see cref="Dropdown"/>.</summary>
     public Dropdown()
     {
+        _adaptive = new AdaptiveWatcher(this, UpdatePseudoClasses);
         UpdatePseudoClasses();
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _adaptive.Attach();
+        UpdatePseudoClasses();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _adaptive.Detach();
     }
 
     /// <summary>Clears the current selection.</summary>
@@ -165,6 +232,21 @@ public class Dropdown : ComboBox
     {
         base.OnPropertyChanged(change);
 
+        if (AdaptiveWatcher.IsAdaptiveProperty(change.Property))
+        {
+            _adaptive.Refresh();
+        }
+
+        // The base ComboBox has already opened its popup by the time this runs, so the sheet path
+        // closes it again in the same frame rather than trying to stop it. Intercepting here rather
+        // than in a pointer handler means every way of opening the list is covered: a tap, F4,
+        // Alt+Down and the space bar all set this one property.
+        if (change.Property == IsDropDownOpenProperty && IsDropDownOpen && UsesSheet)
+        {
+            SetCurrentValue(IsDropDownOpenProperty, false);
+            ShowSheet();
+        }
+
         if (change.Property == VariantProperty ||
             change.Property == SizeProperty ||
             change.Property == LabelProperty ||
@@ -173,14 +255,59 @@ public class Dropdown : ComboBox
             change.Property == IconProperty ||
             change.Property == IsClearableProperty ||
             change.Property == IsLoadingProperty ||
+            change.Property == PresentationProperty ||
             change.Property == SelectedItemProperty)
         {
             UpdatePseudoClasses();
         }
     }
 
+    private void ShowSheet()
+    {
+        if (_sheet is not null)
+        {
+            return;
+        }
+
+        var sheet = new SelectionSheet
+        {
+            Title = SheetTitle ?? Label ?? PlaceholderText,
+            ItemsSource = ItemsSource,
+            ItemTemplate = ItemTemplate,
+            SelectedItem = SelectedItem,
+        };
+
+        sheet.SelectionCommitted += (_, _) => SetCurrentValue(SelectedItemProperty, sheet.SelectedItem);
+        sheet.Closed += (_, _) =>
+        {
+            _sheet = null;
+
+            // Return focus to the field. Without this the focus ring is left on a control that no
+            // longer exists and the next Tab starts over from the top of the window.
+            Focus();
+        };
+
+        // No overlay layer means no window to put a sheet in, which happens in a design-time
+        // preview. Falling back to the popup is better than opening nothing at all.
+        if (!sheet.Show(this))
+        {
+            SetCurrentValue(IsDropDownOpenProperty, true);
+            return;
+        }
+
+        _sheet = sheet;
+    }
+
     private void UpdatePseudoClasses()
     {
+
+        PseudoClasses.Set(":width-compact", _adaptive.FormFactor == FormFactor.Compact);
+        PseudoClasses.Set(":width-medium", _adaptive.FormFactor == FormFactor.Medium);
+        PseudoClasses.Set(":width-expanded", _adaptive.FormFactor == FormFactor.Expanded);
+
+        PseudoClasses.Set(":touch", _adaptive.IsTouch);
+        PseudoClasses.Set(":pointer", !_adaptive.IsTouch);
+        PseudoClasses.Set(":sheet", UsesSheet);
         PseudoClasses.Set(":field-outlined", Variant == FieldVariant.Outlined);
         PseudoClasses.Set(":field-filled", Variant == FieldVariant.Filled);
 

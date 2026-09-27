@@ -37,6 +37,9 @@ defineProps<{
 .kit-figure__img {
   display: block;
   width: 100%;
+  /* Centred so a narrow figure — a phone screen, say — sits in the middle of the column rather
+     than hugging the left edge with a gap beside it. */
+  margin-inline: auto;
   height: auto;
   border-radius: var(--kit-radius-md, 10px);
 }

@@ -4,7 +4,7 @@ layout: home
 hero:
   name: AvaloniaControls.Kit
   text: Avalonia controls, built on tokens
-  tagline: One assembly for desktop, mobile and the browser. Three controls to start with, and no literal colour anywhere in a template.
+  tagline: Desktop first, mobile second, one assembly for both. Three controls to start with, and no literal colour anywhere in a template.
   actions:
     - theme: brand
       text: Get started
@@ -22,8 +22,8 @@ features:
     details: Every control resolves its colours, spacing and radii through named resources. Override a handful of brushes and the whole library follows — in both theme variants, at once.
   - title: Built on the framework
     details: Button derives from Avalonia's Button and Dropdown from ComboBox. Commands, keyboard navigation, selection and virtualization are the framework's, not a reimplementation.
-  - title: One build, every target
-    details: The library references only the core Avalonia package, so the same assembly loads under WebAssembly and on mobile with no platform-specific variant.
+  - title: Adapts on width, not on OS
+    details: Controls switch layout, density and touch targets on how wide the window is and whether the last input was a finger — so a snapped desktop window and a phone get the same correct answer.
 ---
 
 ## Every figure on this site is a real frame
@@ -33,7 +33,8 @@ controls, in both theme variants, on every build — so a figure cannot show som
 longer does.
 
 The playgrounds go further: they are the Avalonia application itself, compiled to WebAssembly and
-embedded in the page. What you click is the library.
+embedded in the page. What you click is the library — and switching the device picker to Phone
+reloads the same build with the mobile code path forced, rather than showing you a picture of it.
 
 ```xml
 <kit:Card Title="Quarterly report" Subtitle="Updated 2 minutes ago" IsExpandable="True">

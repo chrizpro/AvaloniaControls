@@ -2,7 +2,8 @@
 // embed it. Kept out of `docs:build` on purpose: publishing WebAssembly takes minutes, and editing
 // prose should not pay for it. Run it when the playground app changes, and in CI before a deploy.
 import { execFileSync } from 'node:child_process'
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, statSync } from 'node:fs'
+import { createHash } from 'node:crypto'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -32,6 +33,19 @@ if (!existsSync(published)) {
 rmSync(destination, { recursive: true, force: true })
 mkdirSync(destination, { recursive: true })
 cpSync(published, destination, { recursive: true })
+
+// `main.js` and `dotnet.js` are deliberately stable filenames, while the runtime assets they select
+// are fingerprinted. Without a version on these two bootstrap requests, a cached older loader can
+// ask a freshly deployed site for runtime filenames that no longer exist and the .NET startup loop
+// waits forever on `wasm-instantiate`.
+const version = createHash('sha256')
+  .update(readFileSync(join(destination, '_framework', 'dotnet.js')))
+  .digest('hex')
+  .slice(0, 12)
+const main = join(destination, 'main.js')
+writeFileSync(main, readFileSync(main, 'utf8').replace('./_framework/dotnet.js', `./_framework/dotnet.js?v=${version}`))
+const index = join(destination, 'index.html')
+writeFileSync(index, readFileSync(index, 'utf8').replace('./main.js', `./main.js?v=${version}`))
 
 // The publish output ships .br and .gz siblings for every asset. GitHub Pages compresses on the
 // fly and never serves them, so they are pure weight in the deploy artifact.

@@ -16,15 +16,22 @@
                 <kit:Button Content="Open" Size="Small" />
             </StackPanel>
         </DataTemplate>
+
+        <!-- A gradient rather than a bitmap: the media slot's behaviour is about bleeding to the
+             card's edges and docking, not about what the picture is, and this keeps the published
+             playground free of an image asset. -->
+        <DataTemplate x:Key="MediaTemplate" DataType="vm:CardMediaMarker">
+            <Border Background="{Binding $parent[UserControl].((vm:CardPageViewModel)DataContext).MediaBrush}" />
+        </DataTemplate>
     </UserControl.Resources>
 
     <UserControl.DataTemplates>
         <StaticResource ResourceKey="ActionsTemplate" />
+        <StaticResource ResourceKey="MediaTemplate" />
     </UserControl.DataTemplates>
 
-    <docs:Playground Heading="Playground"
-                     Description="The card below is a real control. Turn slots and states on and off and watch the markup follow."
-                     Xaml="{Binding Xaml}">
+    <!-- One view for every Card example; the view model decides which rows appear. -->
+    <docs:Playground Xaml="{Binding Xaml}">
         <docs:Playground.Preview>
             <kit:Card Width="330"
                       Title="{Binding Title}"
@@ -32,6 +39,9 @@
                       Icon="{Binding Icon}"
                       Variant="{Binding Variant}"
                       Elevation="{Binding Elevation}"
+                      Media="{Binding MediaContent}"
+                      MediaPlacement="{Binding MediaPlacement}"
+                      MediaSize="{Binding MediaSize}"
                       IsClickable="{Binding IsClickable}"
                       IsSelectable="{Binding IsSelectable}"
                       IsSelected="{Binding IsSelected}"
@@ -40,45 +50,50 @@
                       IsLoading="{Binding IsLoading}"
                       IsBusy="{Binding IsBusy}"
                       BusyContent="Refreshing"
+                      Command="{Binding RecordActivationCommand}"
                       ActionsAlignment="{Binding ActionsAlignment}"
+                      Content="{Binding BodyContent}"
                       Footer="{Binding FooterContent}"
                       Actions="{Binding ActionsContent}">
-                <TextBlock Text="Revenue is up 12% on the previous quarter."
-                           TextWrapping="Wrap" />
+                <kit:Card.EmptyContent>
+                    <TextBlock Text="No data for this period."
+                               HorizontalAlignment="Center"
+                               TextWrapping="Wrap" />
+                </kit:Card.EmptyContent>
 
                 <kit:Card.ExpandedContent>
                     <TextBlock Text="Growth came mostly from renewals rather than new business."
                                TextWrapping="Wrap" />
                 </kit:Card.ExpandedContent>
-
             </kit:Card>
         </docs:Playground.Preview>
 
         <docs:Playground.Options>
             <StackPanel Spacing="16">
-                <docs:PropRow Label="Variant">
+                <docs:PropRow Label="Variant" IsVisible="{Binding ShowSurfaceRows}">
                     <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Elevation" Hint="Elevated variant only, 0 to 4.">
+                <docs:PropRow Label="Elevation" IsVisible="{Binding ShowSurfaceRows}"
+                              Hint="Elevated variant only, 0 to 4.">
                     <ComboBox ItemsSource="{Binding Elevations}" SelectedItem="{Binding Elevation}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Title">
+                <docs:PropRow Label="Title" IsVisible="{Binding ShowStructureRows}">
                     <TextBox Text="{Binding Title}" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Subtitle">
+                <docs:PropRow Label="Subtitle" IsVisible="{Binding ShowStructureRows}">
                     <TextBox Text="{Binding Subtitle}" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Icon">
+                <docs:PropRow Label="Icon" IsVisible="{Binding ShowStructureRows}">
                     <CheckBox IsChecked="{Binding ShowIcon}" Content="Show a header icon" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Actions">
+                <docs:PropRow Label="Actions" IsVisible="{Binding ShowStructureRows}">
                     <StackPanel Spacing="8">
                         <CheckBox IsChecked="{Binding ShowActions}" Content="Show the action strip" />
                         <ComboBox ItemsSource="{Binding Alignments}"
@@ -88,29 +103,85 @@
                     </StackPanel>
                 </docs:PropRow>
 
-                <docs:PropRow Label="Footer">
+                <docs:PropRow Label="Footer" IsVisible="{Binding ShowStructureRows}">
                     <CheckBox IsChecked="{Binding ShowFooter}" Content="Show a footer" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsExpandable" Hint="Adds a chevron to the header.">
-                    <CheckBox IsChecked="{Binding IsExpandable}" Content="Expandable" />
+                <docs:PropRow Label="Media" IsVisible="{Binding ShowMediaRows}">
+                    <CheckBox IsChecked="{Binding ShowMedia}" Content="Show media" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsClickable" Hint="The whole surface becomes the target.">
+                <docs:PropRow Label="MediaPlacement" IsVisible="{Binding ShowMediaRows}"
+                              Hint="Media bleeds to the card's edges on whichever side it docks.">
+                    <ComboBox ItemsSource="{Binding MediaPlacements}"
+                              SelectedItem="{Binding MediaPlacement}"
+                              IsEnabled="{Binding ShowMedia}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="MediaSize" IsVisible="{Binding ShowMediaRows}"
+                              Hint="Height for top and bottom, width for left and right.">
+                    <ComboBox ItemsSource="{Binding MediaSizes}"
+                              SelectedItem="{Binding MediaSize}"
+                              IsEnabled="{Binding ShowMedia}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsClickable" IsVisible="{Binding ShowInteractionRows}"
+                              Hint="The whole surface becomes the target.">
                     <CheckBox IsChecked="{Binding IsClickable}" Content="Clickable" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsSelectable">
+                <docs:PropRow Label="IsSelectable" IsVisible="{Binding ShowInteractionRows}"
+                              Hint="Activation toggles IsSelected and draws a ring.">
                     <CheckBox IsChecked="{Binding IsSelectable}" Content="Selectable" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsLoading" Hint="Skeleton in place of the content.">
+                <docs:PropRow Label="Actions" IsVisible="{Binding ShowActivationCounter}"
+                              Hint="Turn the strip on, then press Open — the card does not activate.">
+                    <CheckBox IsChecked="{Binding ShowActions}" Content="Show the action strip" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsExpandable" IsVisible="{Binding ShowExpandRows}"
+                              Hint="Adds a chevron to the header.">
+                    <CheckBox IsChecked="{Binding IsExpandable}" Content="Expandable" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsExpanded" IsVisible="{Binding ShowExpandRows}">
+                    <CheckBox IsChecked="{Binding IsExpanded}"
+                              IsEnabled="{Binding IsExpandable}"
+                              Content="Expanded" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsLoading" IsVisible="{Binding ShowStateRows}"
+                              Hint="A skeleton shaped like the slots, for a first load.">
                     <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsBusy" Hint="Overlay over content that is still there.">
+                <docs:PropRow Label="IsBusy" IsVisible="{Binding ShowStateRows}"
+                              Hint="A scrim over content that is still worth reading.">
                     <CheckBox IsChecked="{Binding IsBusy}" Content="Busy" />
                 </docs:PropRow>
+
+                <docs:PropRow Label="Content" IsVisible="{Binding ShowStateRows}"
+                              Hint="Switch it off to reveal EmptyContent.">
+                    <CheckBox IsChecked="{Binding HasContent}" Content="Has content" />
+                </docs:PropRow>
+
+                <Border IsVisible="{Binding ShowActivationCounter}"
+                        Padding="12,10"
+                        CornerRadius="{DynamicResource KitRadiusMd}"
+                        Background="{DynamicResource KitBrushSurfaceSunken}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding ActivationSummary}"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Buttons inside the card do not activate it, and neither does the chevron."
+                                   FontSize="{DynamicResource KitFontSizeSm}"
+                                   Foreground="{DynamicResource KitBrushForegroundMuted}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
             </StackPanel>
         </docs:Playground.Options>
     </docs:Playground>

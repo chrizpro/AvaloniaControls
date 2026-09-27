@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.SheetPageView"
+             x:DataType="vm:SheetPageViewModel">
+    <Design.DataContext>
+        <vm:SheetPageViewModel />
+    </Design.DataContext>
+
+    <!-- One view for every Sheet example; the view model decides which rows appear. -->
+    <docs:Playground Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+            <!-- A sheet fills its parent, so the preview gives it a phone-shaped one to fill rather
+                 than letting it cover the whole playground. -->
+            <Border Width="300"
+                    Height="380"
+                    ClipToBounds="True"
+                    CornerRadius="{DynamicResource KitRadiusLg}"
+                    BorderThickness="1"
+                    BorderBrush="{DynamicResource KitBrushOutline}"
+                    Background="{DynamicResource KitBrushSurface}">
+                <Panel>
+                    <StackPanel Margin="16" Spacing="12">
+                        <TextBlock Text="Results"
+                                   FontSize="{DynamicResource KitFontSizeXl}"
+                                   FontWeight="SemiBold" />
+                        <TextBlock Text="A page with a sheet over it."
+                                   Foreground="{DynamicResource KitBrushForegroundMuted}"
+                                   TextWrapping="Wrap" />
+                        <kit:Button Content="Open the sheet"
+                                    IsFullWidth="True"
+                                    Command="{Binding OpenSheetCommand}" />
+                    </StackPanel>
+
+                    <kit:Sheet IsOpen="{Binding IsOpen, Mode=TwoWay}"
+                               Title="{Binding Title}"
+                               Detent="{Binding Detent}"
+                               ShowHandle="{Binding ShowHandle}"
+                               IsDismissable="{Binding IsDismissable}">
+                        <StackPanel Spacing="10">
+                            <kit:Dropdown Label="Region"
+                                          PlaceholderText="Any"
+                                          IsClearable="True" />
+                            <kit:Slider Label="Minimum score"
+                                        Value="40"
+                                        ShowValue="True"
+                                        ValueSuffix="%" />
+                            <kit:Button Content="Apply" IsFullWidth="True" />
+                        </StackPanel>
+                    </kit:Sheet>
+                </Panel>
+            </Border>
+        </docs:Playground.Preview>
+
+        <docs:Playground.Options>
+            <StackPanel Spacing="16">
+                <docs:PropRow Label="IsOpen" Hint="Binds two-way, so dragging it away writes false back.">
+                    <CheckBox IsChecked="{Binding IsOpen}" Content="Open" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Title" IsVisible="{Binding ShowBasicRows}">
+                    <TextBox Text="{Binding Title}" Watermark="(none)" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ShowHandle" IsVisible="{Binding ShowBasicRows}"
+                              Hint="The grab handle is the drag affordance.">
+                    <CheckBox IsChecked="{Binding ShowHandle}" Content="Show the handle" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsDismissable" IsVisible="{Binding ShowBasicRows}"
+                              Hint="Turn it off and the scrim, the drag and Escape all stop closing it.">
+                    <CheckBox IsChecked="{Binding IsDismissable}" Content="Dismissable" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Detent" IsVisible="{Binding ShowDetentRows}"
+                              Hint="Content sizes to what is inside; Half and Large are fractions of the space.">
+                    <ComboBox ItemsSource="{Binding Detents}" SelectedItem="{Binding Detent}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <Border Padding="12,10"
+                        CornerRadius="{DynamicResource KitRadiusMd}"
+                        Background="{DynamicResource KitBrushSurfaceSunken}">
+                    <StackPanel Spacing="4">
+                        <TextBlock Text="{Binding CloseSummary}"
+                                   FontWeight="SemiBold"
+                                   TextWrapping="Wrap" />
+                        <TextBlock Text="Drag the handle down with the mouse — the gesture is pointer-agnostic on purpose."
+                                   FontSize="{DynamicResource KitFontSizeSm}"
+                                   Foreground="{DynamicResource KitBrushForegroundMuted}"
+                                   TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </docs:Playground.Options>
+    </docs:Playground>
+</UserControl>

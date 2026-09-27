@@ -3,6 +3,8 @@ using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Templates;
 
+using AvaloniaControls.Kit.Adaptive;
+
 namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>
@@ -15,7 +17,8 @@ namespace AvaloniaControls.Kit.Controls;
 /// behave exactly as consumers already expect.
 /// </remarks>
 [PseudoClasses(":filled", ":tonal", ":outlined", ":text", ":danger", ":danger-outlined",
-    ":small", ":medium", ":large", ":loading", ":icon-only", ":has-icon", ":icon-right", ":pill", ":square")]
+    ":small", ":medium", ":large", ":loading", ":icon-only", ":has-icon", ":icon-right", ":pill", ":square",
+    ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer")]
 public class Button : Avalonia.Controls.Button
 {
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
@@ -113,13 +116,32 @@ public class Button : Avalonia.Controls.Button
         set => SetValue(IsFullWidthProperty, value);
     }
 
+    /// <summary>Tracks window width and input modality so the template can respond to both.</summary>
+    private readonly AdaptiveWatcher _adaptive;
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Button);
 
     /// <summary>Creates a <see cref="Button"/>.</summary>
     public Button()
     {
+        _adaptive = new AdaptiveWatcher(this, UpdatePseudoClasses);
         UpdatePseudoClasses();
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnAttachedToVisualTree(e);
+        _adaptive.Attach();
+        UpdatePseudoClasses();
+    }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
+    {
+        base.OnDetachedFromVisualTree(e);
+        _adaptive.Detach();
     }
 
     /// <inheritdoc />
@@ -139,6 +161,11 @@ public class Button : Avalonia.Controls.Button
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+
+        if (AdaptiveWatcher.IsAdaptiveProperty(change.Property))
+        {
+            _adaptive.Refresh();
+        }
 
         if (change.Property == VariantProperty ||
             change.Property == SizeProperty ||
@@ -161,6 +188,13 @@ public class Button : Avalonia.Controls.Button
 
     private void UpdatePseudoClasses()
     {
+
+        PseudoClasses.Set(":width-compact", _adaptive.FormFactor == FormFactor.Compact);
+        PseudoClasses.Set(":width-medium", _adaptive.FormFactor == FormFactor.Medium);
+        PseudoClasses.Set(":width-expanded", _adaptive.FormFactor == FormFactor.Expanded);
+
+        PseudoClasses.Set(":touch", _adaptive.IsTouch);
+        PseudoClasses.Set(":pointer", !_adaptive.IsTouch);
         PseudoClasses.Set(":filled", Variant == ButtonVariant.Filled);
         PseudoClasses.Set(":tonal", Variant == ButtonVariant.Tonal);
         PseudoClasses.Set(":outlined", Variant == ButtonVariant.Outlined);

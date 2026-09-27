@@ -1,0 +1,54 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.RadioButtonPageView"
+             x:DataType="vm:RadioButtonPageViewModel">
+    <Design.DataContext>
+        <vm:RadioButtonPageViewModel />
+    </Design.DataContext>
+
+    <docs:Playground Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+            <StackPanel Spacing="6">
+                <kit:RadioButton Content="{Binding Label}"
+                                 GroupName="{Binding GroupName}"
+                                 IsChecked="True"
+                                 Size="{Binding Size}"
+                                 IsEnabled="{Binding IsEnabled}" />
+                <kit:RadioButton Content="Express delivery"
+                                 GroupName="{Binding GroupName}"
+                                 Size="{Binding Size}"
+                                 IsEnabled="{Binding IsEnabled}" />
+                <kit:RadioButton Content="Collect from store"
+                                 GroupName="{Binding GroupName}"
+                                 Size="{Binding Size}"
+                                 IsEnabled="{Binding IsEnabled}" />
+            </StackPanel>
+        </docs:Playground.Preview>
+
+        <docs:Playground.Options>
+            <StackPanel Spacing="16">
+                <docs:PropRow Label="Content">
+                    <TextBox Text="{Binding Label}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="GroupName" IsVisible="{Binding ShowStateRows}"
+                              Hint="All radio buttons with this name are one exclusive selection group.">
+                    <TextBox Text="{Binding GroupName}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Size" IsVisible="{Binding ShowSizingRows}">
+                    <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsEnabled" IsVisible="{Binding ShowStateRows}">
+                    <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
+                </docs:PropRow>
+            </StackPanel>
+        </docs:Playground.Options>
+    </docs:Playground>
+</UserControl>
+

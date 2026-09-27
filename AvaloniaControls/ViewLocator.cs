@@ -19,8 +19,17 @@ public class ViewLocator : IDataTemplate
     public Control? Build(object? param) => param switch
     {
         ButtonPageViewModel => new ButtonPageView(),
+        CheckBoxPageViewModel => new CheckBoxPageView(),
+        RadioButtonPageViewModel => new RadioButtonPageView(),
+        RatingPageViewModel => new RatingPageView(),
+        AvatarPageViewModel => new AvatarPageView(),
+        AlertPageViewModel => new AlertPageView(),
+        FormsPageViewModel => new FormsPageView(),
         CardPageViewModel => new CardPageView(),
         DropdownPageViewModel => new DropdownPageView(),
+        SliderPageViewModel => new SliderPageView(),
+        SheetPageViewModel => new SheetPageView(),
+        RichTextEditorPageViewModel => new RichTextEditorPageView(),
         null => null,
         _ => new TextBlock { Text = "No view registered for " + param.GetType().Name },
     };

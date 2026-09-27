@@ -50,6 +50,20 @@
     <sys:Double x:Key="KitControlHeightMd">38</sys:Double>
     <sys:Double x:Key="KitControlHeightLg">46</sys:Double>
 
+    <!-- The floor every interactive control is raised to when the last input was a finger. Both
+         Apple and Google publish 44pt/48dp; 44 is the number that satisfies each. -->
+    <sys:Double x:Key="KitTouchTargetMin">44</sys:Double>
+
+    <!-- Slider. The thumb grows a step on touch: a finger cannot aim at an 18px target, and
+         enlarging the visible knob is honest where enlarging only the hit area is not. -->
+    <sys:Double x:Key="KitSliderTrackSm">3</sys:Double>
+    <sys:Double x:Key="KitSliderTrackMd">4</sys:Double>
+    <sys:Double x:Key="KitSliderTrackLg">6</sys:Double>
+    <sys:Double x:Key="KitSliderThumbSm">14</sys:Double>
+    <sys:Double x:Key="KitSliderThumbMd">18</sys:Double>
+    <sys:Double x:Key="KitSliderThumbLg">22</sys:Double>
+    <sys:Double x:Key="KitSliderThumbTouch">26</sys:Double>
+
     <sys:Double x:Key="KitIconSizeSm">14</sys:Double>
     <sys:Double x:Key="KitIconSizeMd">16</sys:Double>
     <sys:Double x:Key="KitIconSizeLg">20</sys:Double>

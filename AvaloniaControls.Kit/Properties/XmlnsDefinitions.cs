@@ -4,6 +4,7 @@ using Avalonia.Metadata;
 //   xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
 [assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Controls")]
 [assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Primitives")]
+[assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Adaptive")]
 [assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Converters")]
 [assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Themes")]
 [assembly: XmlnsPrefix(KitXmlns.Uri, "kit")]

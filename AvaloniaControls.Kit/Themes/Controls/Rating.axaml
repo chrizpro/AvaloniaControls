@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="{x:Type kit:Rating}" TargetType="kit:Rating">
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightMd}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Root" Padding="2" CornerRadius="{DynamicResource KitRadiusSm}">
+          <StackPanel Name="PART_Stars" Orientation="Horizontal" Spacing="3" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:small"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightSm}" /></Style>
+    <Style Selector="^:large"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightLg}" /></Style>
+    <Style Selector="^:pointer:pointerover /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtleHover}" /></Style>
+    <Style Selector="^:readonly"><Setter Property="Cursor" Value="Arrow" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.55" /><Setter Property="Cursor" Value="Arrow" /></Style>
+  </ControlTheme>
+</ResourceDictionary>
+
+

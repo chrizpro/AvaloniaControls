@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="{x:Type kit:Avatar}" TargetType="kit:Avatar">
+    <Setter Property="Width" Value="38" />
+    <Setter Property="Height" Value="38" />
+    <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Panel>
+          <Border Name="PART_Root" Background="{DynamicResource KitBrushPrimarySubtle}" CornerRadius="{DynamicResource KitRadiusPill}" ClipToBounds="True">
+            <Grid>
+              <Image Name="PART_Image" Source="{TemplateBinding Source}" Stretch="UniformToFill" IsVisible="False" />
+              <ContentPresenter Name="PART_Initials" Content="{TemplateBinding Initials}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+            </Grid>
+          </Border>
+          <Border Name="PART_Status" Width="10" Height="10" CornerRadius="{DynamicResource KitRadiusPill}" BorderBrush="{DynamicResource KitBrushSurface}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="False" />
+        </Panel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:small"><Setter Property="Width" Value="30" /><Setter Property="Height" Value="30" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" /></Style>
+    <Style Selector="^:large"><Setter Property="Width" Value="46" /><Setter Property="Height" Value="46" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" /></Style>
+    <Style Selector="^:square /template/ Border#PART_Root"><Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" /></Style>
+    <Style Selector="^:has-source /template/ Image#PART_Image"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:has-source /template/ ContentPresenter#PART_Initials"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:has-status /template/ Border#PART_Status"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:status-success /template/ Border#PART_Status"><Setter Property="Background" Value="{DynamicResource KitBrushSuccess}" /></Style>
+    <Style Selector="^:status-warning /template/ Border#PART_Status"><Setter Property="Background" Value="{DynamicResource KitBrushWarning}" /></Style>
+    <Style Selector="^:status-danger /template/ Border#PART_Status"><Setter Property="Background" Value="{DynamicResource KitBrushDanger}" /></Style>
+  </ControlTheme>
+</ResourceDictionary>
+

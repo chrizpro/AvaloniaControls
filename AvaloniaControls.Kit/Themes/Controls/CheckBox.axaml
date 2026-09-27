@@ -1,0 +1,117 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+    <ControlTheme x:Key="{x:Type kit:CheckBox}" TargetType="kit:CheckBox">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightMd}" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid ColumnDefinitions="Auto,*" ColumnSpacing="8">
+                    <Border Name="PART_FocusRing"
+                            Grid.Column="0"
+                            Margin="-3"
+                            BorderBrush="Transparent"
+                            BorderThickness="2"
+                            CornerRadius="7" />
+                    <Border Name="PART_Indicator"
+                            Grid.Column="0"
+                            Width="18"
+                            Height="18"
+                            Background="{DynamicResource KitBrushSurfaceRaised}"
+                            BorderBrush="{DynamicResource KitBrushOutlineStrong}"
+                            BorderThickness="{DynamicResource KitBorderThin}"
+                            CornerRadius="{DynamicResource KitRadiusSm}">
+                        <Grid>
+                            <Path Name="PART_Checkmark"
+                                  Data="M 3,9 L 7,13 L 15,4"
+                                  Stroke="{DynamicResource KitBrushForegroundOnAccent}"
+                                  StrokeThickness="2"
+                                  StrokeLineCap="Round"
+                                  StrokeJoin="Round"
+                                  IsVisible="False" />
+                            <Border Name="PART_IndeterminateMark"
+                                    Width="8"
+                                    Height="2"
+                                    Background="{DynamicResource KitBrushForegroundOnAccent}"
+                                    CornerRadius="1"
+                                    IsVisible="False" />
+                        </Grid>
+                    </Border>
+                    <ContentPresenter Grid.Column="1"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      RecognizesAccessKey="True" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:small">
+            <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightSm}" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+        </Style>
+        <Style Selector="^:small /template/ Border#PART_Indicator">
+            <Setter Property="Width" Value="14" />
+            <Setter Property="Height" Value="14" />
+            <Setter Property="CornerRadius" Value="4" />
+        </Style>
+        <Style Selector="^:large">
+            <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightLg}" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" />
+        </Style>
+        <Style Selector="^:large /template/ Border#PART_Indicator">
+            <Setter Property="Width" Value="20" />
+            <Setter Property="Height" Value="20" />
+        </Style>
+
+        <Style Selector="^:checked /template/ Border#PART_Indicator, ^:indeterminate /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimary}" />
+        </Style>
+        <Style Selector="^:checked /template/ Path#PART_Checkmark">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:indeterminate /template/ Border#PART_IndeterminateMark">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:pointer:pointerover /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+        <Style Selector="^:pointer:checked:pointerover /template/ Border#PART_Indicator, ^:pointer:indeterminate:pointerover /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimaryHover}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimaryHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
+        </Style>
+        <Style Selector="^:checked:pressed /template/ Border#PART_Indicator, ^:indeterminate:pressed /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimaryPressed}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimaryPressed}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Cursor" Value="Arrow" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDisabledBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDisabledOutline}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Path#PART_Checkmark, ^:disabled /template/ Border#PART_IndeterminateMark">
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="^:touch">
+            <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>
+
+

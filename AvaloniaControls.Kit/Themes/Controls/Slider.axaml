@@ -1,0 +1,388 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls"
+                    xmlns:conv="clr-namespace:AvaloniaControls.Kit.Converters">
+
+    <!-- The two halves of the track are RepeatButtons, which is what Slider's own code looks for.
+         The decrease side carries the accent fill; the increase side is invisible and exists only so
+         a press on the empty part of the track still steps the value. -->
+    <ControlTheme x:Key="KitSliderDecreaseTheme" TargetType="RepeatButton">
+        <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="Fill"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{DynamicResource KitRadiusPill}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="KitSliderIncreaseTheme" TargetType="RepeatButton">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="KitSliderThumbTheme" TargetType="Thumb">
+        <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource KitBrushSurfaceRaised}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <!-- The halo is drawn outside the knob and stays transparent until the pointer
+                         is over it, so the knob's own size never changes. Growing the knob on hover
+                         would move the track's travel under the cursor mid-gesture. -->
+                    <Border Name="Halo"
+                            Margin="-8"
+                            Background="Transparent"
+                            CornerRadius="{DynamicResource KitRadiusPill}" />
+
+                    <Border Name="Knob"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="2"
+                            CornerRadius="{DynamicResource KitRadiusPill}"
+                            BoxShadow="{DynamicResource KitShadow1}" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:pointerover /template/ Border#Halo">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#Knob">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimaryPressed}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:Slider}" TargetType="kit:Slider">
+        <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="MinWidth" Value="160" />
+        <Setter Property="ClipToBounds" Value="False" />
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="4" ClipToBounds="False">
+
+                    <!-- Label row. Not hit-testable: a press anywhere in a Slider moves the value,
+                         and clicking a caption should not change a setting. -->
+                    <Grid Name="PART_LabelRow"
+                          IsVisible="False"
+                          IsHitTestVisible="False"
+                          ColumnDefinitions="*,Auto">
+                        <TextBlock Name="PART_Label"
+                                   Grid.Column="0"
+                                   Text="{TemplateBinding Label}"
+                                   FontSize="{DynamicResource KitFontSizeSm}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource KitBrushForegroundMuted}" />
+
+                        <TextBlock Name="PART_Value"
+                                   Grid.Column="1"
+                                   IsVisible="False"
+                                   Text="{TemplateBinding DisplayValue}"
+                                   FontSize="{DynamicResource KitFontSizeSm}"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource KitBrushForeground}" />
+                    </Grid>
+
+                    <!-- One Track for both orientations. Two would need two elements named
+                         PART_Track, and a name scope allows only one — which is also the only name
+                         the base Slider looks for when it wires up dragging. -->
+                    <Panel Name="TrackRoot" MinHeight="32" ClipToBounds="False">
+                        <Border Name="TrackBackground"
+                                Height="{DynamicResource KitSliderTrackMd}"
+                                VerticalAlignment="Center"
+                                Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource KitRadiusPill}" />
+
+                        <TickBar Name="Ticks"
+                                 IsVisible="False"
+                                 Height="4"
+                                 Margin="0,26,0,0"
+                                 VerticalAlignment="Center"
+                                 Fill="{DynamicResource KitBrushForegroundSubtle}"
+                                 Placement="Bottom"
+                                 Orientation="{TemplateBinding Orientation}"
+                                 Minimum="{TemplateBinding Minimum}"
+                                 Maximum="{TemplateBinding Maximum}"
+                                 TickFrequency="{TemplateBinding TickFrequency}"
+                                 Ticks="{TemplateBinding Ticks}"
+                                 IsDirectionReversed="{TemplateBinding IsDirectionReversed}"
+                                 ReservedSpace="{Binding #PART_Track.Thumb.Bounds}" />
+
+                        <Track Name="PART_Track"
+                               Orientation="{TemplateBinding Orientation}"
+                               Minimum="{TemplateBinding Minimum}"
+                               Maximum="{TemplateBinding Maximum}"
+                               Value="{TemplateBinding Value, Mode=TwoWay}"
+                               IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                            <Track.DecreaseButton>
+                                <RepeatButton Name="PART_DecreaseButton"
+                                              Height="{DynamicResource KitSliderTrackMd}"
+                                              VerticalAlignment="Center"
+                                              Theme="{StaticResource KitSliderDecreaseTheme}" />
+                            </Track.DecreaseButton>
+                            <Track.IncreaseButton>
+                                <RepeatButton Name="PART_IncreaseButton"
+                                              Height="{DynamicResource KitSliderTrackMd}"
+                                              VerticalAlignment="Center"
+                                              Theme="{StaticResource KitSliderIncreaseTheme}" />
+                            </Track.IncreaseButton>
+
+                            <Thumb Name="PART_Thumb"
+                                   Width="{DynamicResource KitSliderThumbMd}"
+                                   Height="{DynamicResource KitSliderThumbMd}"
+                                   Theme="{StaticResource KitSliderThumbTheme}" />
+                        </Track>
+
+                        <!-- The bubble follows the thumb through a margin taken from the thumb's
+                             bounds. The host is exactly as wide as the thumb, so centring inside it
+                             centres over the thumb whatever the value's length. -->
+                        <Panel Name="BubbleHost"
+                               IsVisible="False"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Center"
+                               ClipToBounds="False"
+                               Width="{Binding #PART_Track.Thumb.Bounds.Width}"
+                               Margin="{Binding #PART_Track.Thumb.Bounds, Converter={x:Static conv:KitConverters.RectToLeftMargin}}">
+                            <Border Name="Bubble"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Top"
+                                    Margin="0,-38,0,0"
+                                    MinWidth="34"
+                                    Padding="8,4"
+                                    Background="{DynamicResource KitBrushPrimary}"
+                                    CornerRadius="{DynamicResource KitRadiusSm}"
+                                    BoxShadow="{DynamicResource KitShadow2}">
+                                <TextBlock Text="{TemplateBinding DisplayValue}"
+                                           HorizontalAlignment="Center"
+                                           FontSize="{DynamicResource KitFontSizeSm}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource KitBrushForegroundOnAccent}" />
+                            </Border>
+                        </Panel>
+
+                        <Panel Name="VerticalBubbleHost"
+                               IsVisible="False"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Top"
+                               ClipToBounds="False"
+                               Height="{Binding #PART_Track.Thumb.Bounds.Height}"
+                               Margin="{Binding #PART_Track.Thumb.Bounds, Converter={x:Static conv:KitConverters.RectToTopMargin}}">
+                            <Border Name="VerticalBubble"
+                                    HorizontalAlignment="Left"
+                                    VerticalAlignment="Center"
+                                    Margin="-52,0,0,0"
+                                    MinWidth="34"
+                                    Padding="8,4"
+                                    Background="{DynamicResource KitBrushPrimary}"
+                                    CornerRadius="{DynamicResource KitRadiusSm}"
+                                    BoxShadow="{DynamicResource KitShadow2}">
+                                <TextBlock Text="{TemplateBinding DisplayValue}"
+                                           HorizontalAlignment="Center"
+                                           FontSize="{DynamicResource KitFontSizeSm}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource KitBrushForegroundOnAccent}" />
+                            </Border>
+                        </Panel>
+                    </Panel>
+
+                    <TextBlock Name="PART_Helper"
+                               IsVisible="False"
+                               IsHitTestVisible="False"
+                               Margin="0,2,0,0"
+                               FontSize="{DynamicResource KitFontSizeSm}"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource KitBrushForegroundSubtle}"
+                               Text="{TemplateBinding HelperText}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- ======================= slot visibility ======================= -->
+        <Style Selector="^:has-label /template/ Grid#PART_LabelRow">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:show-value /template/ Grid#PART_LabelRow">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:show-value /template/ TextBlock#PART_Value">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-helper /template/ TextBlock#PART_Helper">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:show-ticks /template/ TickBar#Ticks">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:horizontal:show-ticks /template/ Panel#TrackRoot">
+            <Setter Property="MinHeight" Value="46" />
+        </Style>
+        <Style Selector="^:horizontal:value-tooltip:dragging /template/ Panel#BubbleHost">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:vertical:value-tooltip:dragging /template/ Panel#VerticalBubbleHost">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- ======================= vertical ======================= -->
+        <!-- Everything in the template is expressed along the horizontal axis, so going vertical
+             means swapping which dimension is fixed and which one stretches. The alignments matter
+             as much as the sizes: a repeat button left on VerticalAlignment=Center with an auto
+             height collapses to nothing, which shows up as a track with no fill on it. -->
+        <Style Selector="^:vertical">
+            <Setter Property="MinWidth" Value="0" />
+            <Setter Property="HorizontalAlignment" Value="Left" />
+        </Style>
+        <Style Selector="^:vertical /template/ Panel#TrackRoot">
+            <Setter Property="MinWidth" Value="32" />
+            <Setter Property="MinHeight" Value="120" />
+        </Style>
+        <Style Selector="^:vertical /template/ Border#TrackBackground">
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackMd}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^:vertical /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackMd}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^:vertical /template/ RepeatButton#PART_IncreaseButton">
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackMd}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^:vertical /template/ TickBar#Ticks">
+            <Setter Property="Height" Value="NaN" />
+            <Setter Property="Width" Value="4" />
+            <Setter Property="Margin" Value="26,0,0,0" />
+            <Setter Property="Placement" Value="Right" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Stretch" />
+        </Style>
+        <Style Selector="^:vertical:show-ticks /template/ Panel#TrackRoot">
+            <Setter Property="MinWidth" Value="46" />
+        </Style>
+
+        <!-- ======================= size ramp ======================= -->
+        <!-- Split by orientation rather than ordered after the vertical block, because the ramp
+             changes the track's thickness and which dimension that is depends on the axis. -->
+        <Style Selector="^:horizontal:small /template/ Border#TrackBackground">
+            <Setter Property="Height" Value="{DynamicResource KitSliderTrackSm}" />
+        </Style>
+        <Style Selector="^:horizontal:small /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Height" Value="{DynamicResource KitSliderTrackSm}" />
+        </Style>
+        <Style Selector="^:horizontal:small /template/ RepeatButton#PART_IncreaseButton">
+            <Setter Property="Height" Value="{DynamicResource KitSliderTrackSm}" />
+        </Style>
+        <Style Selector="^:horizontal:small /template/ Panel#TrackRoot">
+            <Setter Property="MinHeight" Value="24" />
+        </Style>
+
+        <Style Selector="^:horizontal:large /template/ Border#TrackBackground">
+            <Setter Property="Height" Value="{DynamicResource KitSliderTrackLg}" />
+        </Style>
+        <Style Selector="^:horizontal:large /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Height" Value="{DynamicResource KitSliderTrackLg}" />
+        </Style>
+        <Style Selector="^:horizontal:large /template/ RepeatButton#PART_IncreaseButton">
+            <Setter Property="Height" Value="{DynamicResource KitSliderTrackLg}" />
+        </Style>
+        <Style Selector="^:horizontal:large /template/ Panel#TrackRoot">
+            <Setter Property="MinHeight" Value="38" />
+        </Style>
+
+        <Style Selector="^:vertical:small /template/ Border#TrackBackground">
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackSm}" />
+        </Style>
+        <Style Selector="^:vertical:small /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackSm}" />
+        </Style>
+        <Style Selector="^:vertical:small /template/ RepeatButton#PART_IncreaseButton">
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackSm}" />
+        </Style>
+
+        <Style Selector="^:vertical:large /template/ Border#TrackBackground">
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackLg}" />
+        </Style>
+        <Style Selector="^:vertical:large /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackLg}" />
+        </Style>
+        <Style Selector="^:vertical:large /template/ RepeatButton#PART_IncreaseButton">
+            <Setter Property="Width" Value="{DynamicResource KitSliderTrackLg}" />
+        </Style>
+
+        <Style Selector="^:small /template/ Thumb#PART_Thumb">
+            <Setter Property="Width" Value="{DynamicResource KitSliderThumbSm}" />
+            <Setter Property="Height" Value="{DynamicResource KitSliderThumbSm}" />
+        </Style>
+        <Style Selector="^:large /template/ Thumb#PART_Thumb">
+            <Setter Property="Width" Value="{DynamicResource KitSliderThumbLg}" />
+            <Setter Property="Height" Value="{DynamicResource KitSliderThumbLg}" />
+        </Style>
+
+        <!-- ======================= error ======================= -->
+        <Style Selector="^:error /template/ TextBlock#PART_Helper">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
+            <Setter Property="Text" Value="{Binding $parent[kit:Slider].ErrorText}" />
+        </Style>
+        <Style Selector="^:error /template/ TextBlock#PART_Label">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
+        </Style>
+        <Style Selector="^:error /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDanger}" />
+        </Style>
+        <Style Selector="^:error /template/ Thumb#PART_Thumb">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDanger}" />
+        </Style>
+
+        <!-- ======================= focus ======================= -->
+        <Style Selector="^:focus-visible /template/ Thumb#PART_Thumb">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+
+        <!-- ======================= disabled ======================= -->
+        <Style Selector="^:disabled">
+            <Setter Property="Opacity" Value="0.55" />
+        </Style>
+        <Style Selector="^:disabled /template/ RepeatButton#PART_DecreaseButton">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+        <Style Selector="^:disabled /template/ Thumb#PART_Thumb">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDisabledForeground}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+
+        <!-- ======================= adaptive ======================= -->
+        <!-- Declared last so it outranks the size ramp. The knob itself grows rather than only its
+             hit area: an 18px target a finger cannot aim at should not pretend to be aimable, and a
+             larger invisible target would move the thumb without explaining why. -->
+        <Style Selector="^:touch /template/ Thumb#PART_Thumb">
+            <Setter Property="Width" Value="{DynamicResource KitSliderThumbTouch}" />
+            <Setter Property="Height" Value="{DynamicResource KitSliderThumbTouch}" />
+        </Style>
+        <Style Selector="^:horizontal:touch /template/ Panel#TrackRoot">
+            <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+        <Style Selector="^:vertical:touch /template/ Panel#TrackRoot">
+            <Setter Property="MinWidth" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+
+    </ControlTheme>
+</ResourceDictionary>

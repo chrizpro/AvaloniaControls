@@ -1,0 +1,56 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls"
+                    xmlns:prim="clr-namespace:AvaloniaControls.Kit.Primitives">
+
+    <!-- Rows in a sheet are chosen with a thumb, so they are taller and roomier than the popup rows
+         in Dropdown.axaml, and they run the full width rather than sitting inset. -->
+    <ControlTheme x:Key="KitSheetItemTheme" TargetType="ListBoxItem">
+        <Setter Property="Padding" Value="20,0" />
+        <Setter Property="MinHeight" Value="52" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="SheetItemRoot"
+                        Background="{TemplateBinding Background}"
+                        Padding="{TemplateBinding Padding}"
+                        MinHeight="{TemplateBinding MinHeight}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalContentAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalContentAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <!-- Pressed, not hovered: this list only ever exists under a finger. -->
+        <Style Selector="^:pressed /template/ Border#SheetItemRoot">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#SheetItemRoot">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+        </Style>
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Everything structural — scrim, panel, grab handle, title, the slide, drag-to-dismiss — comes
+         from the Sheet theme. Only the list is added here. -->
+    <ControlTheme x:Key="{x:Type prim:SelectionSheet}"
+                  TargetType="prim:SelectionSheet"
+                  BasedOn="{StaticResource KitSheetTheme}">
+        <Setter Property="Padding" Value="0,0,0,12" />
+        <!-- A sheet's title sits above a list of choices, so it reads as a prompt rather than a
+             heading — smaller and quieter than the default. -->
+        <Style Selector="^ /template/ TextBlock#PART_Title">
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+            <Setter Property="Margin" Value="20,2,20,6" />
+        </Style>
+    </ControlTheme>
+</ResourceDictionary>

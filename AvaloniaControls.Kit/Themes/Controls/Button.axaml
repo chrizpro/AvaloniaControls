@@ -153,7 +153,7 @@
             <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
             <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" />
         </Style>
-        <Style Selector="^:filled:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:filled:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushPrimaryHover}" />
         </Style>
         <Style Selector="^:filled:pressed /template/ Border#PART_Root">
@@ -165,7 +165,7 @@
             <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
             <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
         </Style>
-        <Style Selector="^:tonal:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:tonal:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtleHover}" />
         </Style>
         <Style Selector="^:tonal:pressed /template/ Border#PART_Root">
@@ -178,7 +178,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
             <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
         </Style>
-        <Style Selector="^:outlined:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:outlined:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
         </Style>
         <Style Selector="^:outlined:pressed /template/ Border#PART_Root">
@@ -190,7 +190,7 @@
             <Setter Property="Background" Value="Transparent" />
             <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
         </Style>
-        <Style Selector="^:text:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:text:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
         </Style>
         <Style Selector="^:text:pressed /template/ Border#PART_Root">
@@ -202,7 +202,7 @@
             <Setter Property="Background" Value="{DynamicResource KitBrushDanger}" />
             <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" />
         </Style>
-        <Style Selector="^:danger:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:danger:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushDangerHover}" />
         </Style>
         <Style Selector="^:danger:pressed /template/ Border#PART_Root">
@@ -214,7 +214,7 @@
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
             <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
         </Style>
-        <Style Selector="^:danger-outlined:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:danger-outlined:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushDangerSubtle}" />
         </Style>
 
@@ -238,6 +238,26 @@
         </Style>
         <Style Selector="^:text:disabled /template/ Border#PART_Root">
             <Setter Property="Background" Value="Transparent" />
+        </Style>
+
+        <!-- ======================= adaptive ======================= -->
+        <!-- Declared last so it outranks the size ramp above: a Small button in a dense toolbar is
+             correct with a mouse and unusable with a finger, and the finger wins. Width is left
+             alone - the floor is about the target, not the layout. -->
+        <Style Selector="^:touch">
+            <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+        <Style Selector="^:touch:icon-only">
+            <Setter Property="MinWidth" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+
+        <!-- A single column has no room for a row of side-by-side buttons, so a compact window
+             gets the roomier padding it can afford vertically instead. -->
+        <Style Selector="^:width-compact">
+            <Setter Property="Padding" Value="{DynamicResource KitPaddingComfortable}" />
+        </Style>
+        <Style Selector="^:width-compact:small">
+            <Setter Property="Padding" Value="{DynamicResource KitPaddingDefault}" />
         </Style>
 
     </ControlTheme>

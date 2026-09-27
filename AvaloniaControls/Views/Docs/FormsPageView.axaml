@@ -1,0 +1,18 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.FormsPageView" x:DataType="vm:FormsPageViewModel">
+  <Design.DataContext><vm:FormsPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <StackPanel Width="320" Spacing="14">
+        <kit:TextField Label="Name" Text="{Binding Name, Mode=TwoWay}" HelperText="Shown to your team" IsClearable="True" />
+        <kit:TextArea Label="Release notes" Text="{Binding Notes, Mode=TwoWay}" />
+        <kit:PasswordField Label="Password" Text="{Binding Password, Mode=TwoWay}" />
+        <kit:SearchBar Text="{Binding Search, Mode=TwoWay}" />
+        <kit:NumericField Label="Quantity" Value="{Binding Quantity, Mode=TwoWay}" Minimum="1" Maximum="10" />
+        <StackPanel Orientation="Horizontal" Spacing="10"><TextBlock Text="Notifications" VerticalAlignment="Center" /><kit:Switch IsChecked="{Binding Notifications, Mode=TwoWay}" /></StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="4"><kit:SegmentedButton Content="Grid" IsChecked="{Binding GridView, Mode=TwoWay}" /><kit:SegmentedButton Content="List" IsChecked="{Binding ListView, Mode=TwoWay}" /></StackPanel>
+      </StackPanel>
+    </docs:Playground.Preview>
+    <docs:Playground.Options><TextBlock Text="Edit the fields in the preview to exercise native text input, selection, keyboard and toggle behavior." TextWrapping="Wrap" /></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>
+

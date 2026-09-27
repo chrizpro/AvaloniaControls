@@ -143,6 +143,14 @@
                 </ControlTemplate>
             </Setter>
 
+            <!-- Stacked, the preview sits above the editors rather than beside them, so 200px of
+                 minimum height for a single button pushes the properties off the bottom of an
+                 embedded example. -->
+            <Style Selector="^:narrow /template/ Border#PART_PreviewHost">
+                <Setter Property="MinHeight" Value="110" />
+                <Setter Property="Padding" Value="20" />
+            </Style>
+
             <Style Selector="^:copied /template/ Button#PART_CopyButton">
                 <Setter Property="Content" Value="Copied" />
                 <Setter Property="Foreground" Value="{DynamicResource KitBrushSuccess}" />

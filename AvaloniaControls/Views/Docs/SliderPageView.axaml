@@ -1,0 +1,124 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.SliderPageView"
+             x:DataType="vm:SliderPageViewModel">
+    <Design.DataContext>
+        <vm:SliderPageViewModel />
+    </Design.DataContext>
+
+    <!-- One view for every Slider example; the view model decides which rows appear. -->
+    <docs:Playground Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+            <!-- A horizontal slider wants a width and a vertical one a height, so the preview swaps
+                 which of the two it fixes rather than forcing both. -->
+            <Panel>
+                <kit:Slider IsVisible="{Binding !IsVertical}"
+                            Width="300"
+                            Label="{Binding Label}"
+                            Minimum="{Binding Minimum}"
+                            Maximum="{Binding Maximum}"
+                            Value="{Binding Value, Mode=TwoWay}"
+                            Size="{Binding Size}"
+                            ShowValue="{Binding ShowValue}"
+                            ValueFormat="{Binding EffectiveFormat}"
+                            ValueSuffix="{Binding ValueSuffix}"
+                            HelperText="{Binding HelperText}"
+                            ErrorText="{Binding ErrorText}"
+                            ShowTicks="{Binding ShowTicks}"
+                            TickFrequency="{Binding TickFrequency}"
+                            IsSnapToTickEnabled="{Binding IsSnapToTickEnabled}"
+                            ShowValueTooltip="{Binding ShowValueTooltip}"
+                            IsEnabled="{Binding IsEnabled}" />
+
+                <kit:Slider IsVisible="{Binding IsVertical}"
+                            Orientation="Vertical"
+                            Height="180"
+                            HorizontalAlignment="Center"
+                            Label="{Binding Label}"
+                            Minimum="{Binding Minimum}"
+                            Maximum="{Binding Maximum}"
+                            Value="{Binding Value, Mode=TwoWay}"
+                            Size="{Binding Size}"
+                            ShowValue="{Binding ShowValue}"
+                            ValueFormat="{Binding EffectiveFormat}"
+                            ValueSuffix="{Binding ValueSuffix}"
+                            HelperText="{Binding HelperText}"
+                            ErrorText="{Binding ErrorText}"
+                            ShowTicks="{Binding ShowTicks}"
+                            TickFrequency="{Binding TickFrequency}"
+                            IsSnapToTickEnabled="{Binding IsSnapToTickEnabled}"
+                            ShowValueTooltip="{Binding ShowValueTooltip}"
+                            IsEnabled="{Binding IsEnabled}" />
+            </Panel>
+        </docs:Playground.Preview>
+
+        <docs:Playground.Options>
+            <StackPanel Spacing="16">
+                <docs:PropRow Label="Label" IsVisible="{Binding ShowAnatomyRows}">
+                    <TextBox Text="{Binding Label}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ShowValue" IsVisible="{Binding ShowAnatomyRows}"
+                              Hint="Puts the current value at the end of the label row.">
+                    <CheckBox IsChecked="{Binding ShowValue}" Content="Show the value" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ValueFormat" IsVisible="{Binding ShowAnatomyRows}"
+                              Hint="A .NET numeric format string. Try 0.0, P0 or C0.">
+                    <TextBox Text="{Binding ValueFormat}" Watermark="0.##" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ValueSuffix" IsVisible="{Binding ShowAnatomyRows}"
+                              Hint="A unit that should not go through the format string.">
+                    <TextBox Text="{Binding ValueSuffix}" Watermark="(none)" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="HelperText" IsVisible="{Binding ShowAnatomyRows}">
+                    <TextBox Text="{Binding HelperText}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ShowValueTooltip" IsVisible="{Binding ShowAnatomyRows}"
+                              Hint="Drag the thumb to see it.">
+                    <CheckBox IsChecked="{Binding ShowValueTooltip}" Content="Bubble while dragging" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Size" IsVisible="{Binding ShowSizingRows}">
+                    <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ShowTicks" IsVisible="{Binding ShowTickRows}"
+                              Hint="Display only — snapping is separate.">
+                    <CheckBox IsChecked="{Binding ShowTicks}" Content="Show tick marks" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="TickFrequency" IsVisible="{Binding ShowTickRows}">
+                    <ComboBox ItemsSource="{Binding TickFrequencies}" SelectedItem="{Binding TickFrequency}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsSnapToTickEnabled" IsVisible="{Binding ShowTickRows}"
+                              Hint="Drag with this on and the value lands on a tick.">
+                    <CheckBox IsChecked="{Binding IsSnapToTickEnabled}" Content="Snap to ticks" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="Orientation" IsVisible="{Binding ShowOrientationRows}">
+                    <ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding Orientation}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="ErrorText" IsVisible="{Binding ShowStateRows}"
+                              Hint="Non-empty turns the fill and the text danger-coloured.">
+                    <TextBox Text="{Binding ErrorText}" Watermark="(none)" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="IsEnabled" IsVisible="{Binding ShowStateRows}">
+                    <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
+                </docs:PropRow>
+            </StackPanel>
+        </docs:Playground.Options>
+    </docs:Playground>
+</UserControl>

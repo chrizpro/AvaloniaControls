@@ -9,9 +9,8 @@
         <vm:DropdownPageViewModel />
     </Design.DataContext>
 
-    <docs:Playground Heading="Playground"
-                     Description="Open the list, pick something, then try the clear button and the error state."
-                     Xaml="{Binding Xaml}">
+    <!-- One view for every Dropdown example; the view model decides which rows appear. -->
+    <docs:Playground Xaml="{Binding Xaml}">
         <docs:Playground.Preview>
             <kit:Dropdown Width="260"
                           ItemsSource="{Binding Items}"
@@ -25,51 +24,64 @@
                           Size="{Binding Size}"
                           IsClearable="{Binding IsClearable}"
                           IsLoading="{Binding IsLoading}"
-                          IsEnabled="{Binding IsEnabled}" />
+                          IsEnabled="{Binding IsEnabled}"
+                          Presentation="{Binding Presentation}"
+                          SheetTitle="{Binding SheetTitle}" />
         </docs:Playground.Preview>
 
         <docs:Playground.Options>
             <StackPanel Spacing="16">
-                <docs:PropRow Label="Label">
+                <docs:PropRow IsVisible="{Binding ShowFieldRows}" Label="Label">
                     <TextBox Text="{Binding Label}" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="PlaceholderText">
+                <docs:PropRow IsVisible="{Binding ShowFieldRows}" Label="PlaceholderText">
                     <TextBox Text="{Binding Placeholder}" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="HelperText">
+                <docs:PropRow IsVisible="{Binding ShowValidationRows}" Label="HelperText">
                     <TextBox Text="{Binding HelperText}" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="ErrorText" Hint="Non-empty puts the field in its error state and hides the helper text.">
+                <docs:PropRow IsVisible="{Binding ShowValidationRows}" Label="ErrorText" Hint="Non-empty puts the field in its error state and hides the helper text.">
                     <TextBox Text="{Binding ErrorText}" Watermark="(none)" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Variant">
+                <docs:PropRow IsVisible="{Binding ShowFieldRows}" Label="Variant">
                     <ComboBox ItemsSource="{Binding Variants}" SelectedItem="{Binding Variant}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Size">
+                <docs:PropRow IsVisible="{Binding ShowFieldRows}" Label="Size">
                     <ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}"
                               HorizontalAlignment="Stretch" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="Icon">
+                <docs:PropRow IsVisible="{Binding ShowFieldRows}" Label="Icon">
                     <CheckBox IsChecked="{Binding ShowIcon}" Content="Leading icon" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsClearable">
+                <docs:PropRow IsVisible="{Binding ShowStateRows}" Label="IsClearable">
                     <CheckBox IsChecked="{Binding IsClearable}" Content="Clear button when something is picked" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsLoading">
+                <docs:PropRow IsVisible="{Binding ShowStateRows}" Label="IsLoading">
                     <CheckBox IsChecked="{Binding IsLoading}" Content="Loading" />
                 </docs:PropRow>
 
-                <docs:PropRow Label="IsEnabled">
+                <docs:PropRow IsVisible="{Binding ShowStateRows}" Label="IsEnabled">
                     <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
+                </docs:PropRow>
+
+                <docs:PropRow IsVisible="{Binding ShowPresentationRows}" Label="Presentation"
+                              Hint="Auto uses a sheet in a compact window and a popup everywhere else.">
+                    <ComboBox ItemsSource="{Binding Presentations}" SelectedItem="{Binding Presentation}"
+                              HorizontalAlignment="Stretch" />
+                </docs:PropRow>
+
+                <docs:PropRow IsVisible="{Binding ShowPresentationRows}" Label="SheetTitle"
+                              Hint="A sheet covers the field that explained itself, so it has to say what is being chosen.">
+                    <TextBox Text="{Binding SheetTitle}" Watermark="(falls back to Label)" />
                 </docs:PropRow>
             </StackPanel>
         </docs:Playground.Options>

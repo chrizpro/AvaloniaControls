@@ -1,0 +1,249 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+
+    <!-- Toolbar buttons are small square icon buttons. Plain Buttons rather than kit:Button: they
+         are chrome inside another control, and should not inherit an emphasis ramp meant for the
+         actions on a page. -->
+    <ControlTheme x:Key="KitEditorToolTheme" TargetType="Button">
+        <Setter Property="Width" Value="30" />
+        <Setter Property="Height" Value="30" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="0" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusSm}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <!-- Not focusable, and this is load-bearing rather than a nicety. A formatting button
+             acts on the selection in the editor; taking focus makes the text box drop that
+             selection before the handler ever reads it, so every command silently falls back
+             to the word under the caret. -->
+        <Setter Property="Focusable" Value="False" />
+        <!-- The whole point of a formatting button is to act on the selection in the editor. Taking
+             focus would move the caret out of it first. -->
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="ToolRoot"
+                        Background="{TemplateBinding Background}"
+                        CornerRadius="{TemplateBinding CornerRadius}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#ToolRoot">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#ToolRoot">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
+        </Style>
+        <Style Selector="^:pointerover">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:RichTextEditor}" TargetType="kit:RichTextEditor">
+        <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="MinWidth" Value="240" />
+
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="6">
+                    <TextBlock Name="PART_Label"
+                               IsVisible="False"
+                               Text="{TemplateBinding Label}"
+                               FontSize="{DynamicResource KitFontSizeSm}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource KitBrushForegroundMuted}" />
+
+                    <Border Name="PART_Frame"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            ClipToBounds="True">
+                        <DockPanel LastChildFill="True">
+                            <Border Name="PART_Toolbar"
+                                    DockPanel.Dock="Top"
+                                    IsVisible="False"
+                                    Padding="6,5"
+                                    BorderBrush="{DynamicResource KitBrushOutline}"
+                                    BorderThickness="0,0,0,1"
+                                    Background="{DynamicResource KitBrushSurfaceSunken}">
+                                <WrapPanel ItemSpacing="2" LineSpacing="2">
+                                    <Button Name="PART_Bold" Content="B" FontWeight="Bold"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_Italic" Content="I" FontStyle="Italic"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_Strikethrough" Content="S"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_Code" Content="&#60;&#62;" FontSize="11"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_Heading" Content="H"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_Quote" Content="&#8221;"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_BulletList" Content="&#8226;&#8212;"  FontSize="11"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_NumberedList" Content="1." FontSize="11"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                    <Button Name="PART_Link" Content="&#128279;" FontSize="13"
+                                            Theme="{StaticResource KitEditorToolTheme}" />
+                                </WrapPanel>
+                            </Border>
+
+                            <Grid Name="PART_Split" ColumnDefinitions="*,Auto,*" RowDefinitions="*">
+                                <TextBox Name="PART_Editor"
+                                         Grid.Row="0" Grid.Column="0"
+                                         Text="{TemplateBinding Text, Mode=TwoWay}"
+                                         Watermark="{TemplateBinding Placeholder}"
+                                         IsReadOnly="{TemplateBinding IsReadOnly}"
+                                         AcceptsReturn="True"
+                                         AcceptsTab="True"
+                                         TextWrapping="Wrap"
+                                         MinLines="{TemplateBinding MinLines}"
+                                         VerticalAlignment="Stretch"
+                                         VerticalContentAlignment="Top"
+                                         Background="Transparent"
+                                         BorderThickness="0"
+                                         Padding="14,12"
+                                         FontFamily="Consolas, Menlo, monospace"
+                                         FontSize="{DynamicResource KitFontSizeSm}"
+                                         Foreground="{DynamicResource KitBrushForeground}" />
+
+                                <Border Name="PART_Divider"
+                                        Grid.Row="0" Grid.Column="1"
+                                        IsVisible="False"
+                                        Width="1"
+                                        Background="{DynamicResource KitBrushOutline}" />
+
+                                <ScrollViewer Name="PART_PreviewHost"
+                                              Grid.Row="0" Grid.Column="2"
+                                              IsVisible="False"
+                                              ClipToBounds="True"
+                                              HorizontalScrollBarVisibility="Disabled"
+                                              VerticalScrollBarVisibility="Auto">
+                                    <!-- The inset is a margin on the content, not padding on the
+                                         scroll viewer. Padding here does not reach the measure, so
+                                         a wrapped paragraph works out its line breaks against the
+                                         full width and then overflows the pane it is drawn in. -->
+                                    <ContentControl Name="PART_Preview"
+                                                    Margin="14,12,20,12"
+                                                    Content="{TemplateBinding Preview}" />
+                                </ScrollViewer>
+                            </Grid>
+                        </DockPanel>
+                    </Border>
+
+                    <TextBlock Name="PART_Helper"
+                               IsVisible="False"
+                               FontSize="{DynamicResource KitFontSizeSm}"
+                               TextWrapping="Wrap"
+                               Foreground="{DynamicResource KitBrushForegroundSubtle}"
+                               Text="{TemplateBinding HelperText}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <!-- ======================= slots ======================= -->
+        <Style Selector="^:has-label /template/ TextBlock#PART_Label">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:has-helper /template/ TextBlock#PART_Helper">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:toolbar /template/ Border#PART_Toolbar">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- Each button follows its own flag, so Tools="Bold,Italic" leaves a two-button toolbar
+             rather than a full one with seven dead controls on it. -->
+        <Style Selector="^ /template/ Button#PART_Bold">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.Bold}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_Italic">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.Italic}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_Strikethrough">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.Strikethrough}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_Code">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.Code}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_Heading">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.Heading}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_Quote">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.Quote}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_BulletList">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.BulletList}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_NumberedList">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.NumberedList}}" />
+        </Style>
+        <Style Selector="^ /template/ Button#PART_Link">
+            <Setter Property="IsVisible" Value="{Binding $parent[kit:RichTextEditor].Tools, Converter={x:Static kit:RichTextConverters.Link}}" />
+        </Style>
+
+        <!-- ======================= modes ======================= -->
+        <!-- Visibility only. Which cell each pane sits in, and whether the split is two columns or
+             two rows, is decided in code: Grid.ColumnDefinitions is a plain CLR property that no
+             setter can reach, and splitting the decision across a style and a method would be worse
+             than keeping all of it in one place. -->
+        <Style Selector="^:mode-preview /template/ TextBox#PART_Editor">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:mode-preview /template/ ScrollViewer#PART_PreviewHost">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:mode-split /template/ ScrollViewer#PART_PreviewHost">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:mode-split:stacked /template/ Border#PART_Divider">
+            <Setter Property="Width" Value="NaN" />
+            <Setter Property="Height" Value="1" />
+        </Style>
+        <Style Selector="^:mode-split /template/ Border#PART_Divider">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+
+        <!-- ======================= error ======================= -->
+        <Style Selector="^:error /template/ Border#PART_Frame">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
+        </Style>
+        <Style Selector="^:error /template/ TextBlock#PART_Helper">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
+            <Setter Property="Text" Value="{Binding $parent[kit:RichTextEditor].ErrorText}" />
+        </Style>
+        <Style Selector="^:error /template/ TextBlock#PART_Label">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
+        </Style>
+
+        <!-- ======================= adaptive ======================= -->
+        <!-- Two panes do not fit on a phone whatever the reader asked for, and the toolbar buttons
+             have to clear the touch floor. -->
+        <Style Selector="^:touch /template/ Button#PART_Bold,
+                         ^:touch /template/ Button#PART_Italic,
+                         ^:touch /template/ Button#PART_Strikethrough,
+                         ^:touch /template/ Button#PART_Code,
+                         ^:touch /template/ Button#PART_Heading,
+                         ^:touch /template/ Button#PART_Quote,
+                         ^:touch /template/ Button#PART_BulletList,
+                         ^:touch /template/ Button#PART_NumberedList,
+                         ^:touch /template/ Button#PART_Link">
+            <Setter Property="Width" Value="{DynamicResource KitTouchTargetMin}" />
+            <Setter Property="Height" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+
+    </ControlTheme>
+</ResourceDictionary>

@@ -1,7 +1,9 @@
 using System;
+using Avalonia.Media;
 using AvaloniaControls.Docs;
 using AvaloniaControls.Kit.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 
 namespace AvaloniaControls.ViewModels.Docs;
 
@@ -11,7 +13,38 @@ public sealed class CardActionsMarker
     public static CardActionsMarker Instance { get; } = new();
 }
 
-/// <summary>Drives the Card page playground.</summary>
+/// <summary>Stands in for the media slot, rendered by a data template on the page.</summary>
+public sealed class CardMediaMarker
+{
+    public static CardMediaMarker Instance { get; } = new();
+}
+
+/// <summary>Which slice of the Card surface an embedded example puts knobs on.</summary>
+public enum CardExample
+{
+    /// <summary>Every property. The standalone playground uses this.</summary>
+    All,
+
+    /// <summary>Variant and the elevation ramp.</summary>
+    Surfaces,
+
+    /// <summary>Header, footer and the action strip.</summary>
+    Structure,
+
+    /// <summary>The media slot and where it docks.</summary>
+    Media,
+
+    /// <summary>Clickable and selectable, with a counter showing what actually activated.</summary>
+    Interaction,
+
+    /// <summary>The expandable region.</summary>
+    Expanding,
+
+    /// <summary>Loading, busy and empty — the three that look alike and mean different things.</summary>
+    States,
+}
+
+/// <summary>Drives every Card example.</summary>
 public partial class CardPageViewModel : ViewModelBase
 {
     [ObservableProperty]
@@ -51,6 +84,19 @@ public partial class CardPageViewModel : ViewModelBase
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Xaml))]
+    [NotifyPropertyChangedFor(nameof(MediaContent))]
+    private bool _showMedia;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private CardMediaPlacement _mediaPlacement = CardMediaPlacement.Top;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private double _mediaSize = 120;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
     private bool _isClickable;
 
     [ObservableProperty]
@@ -75,16 +121,75 @@ public partial class CardPageViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(Xaml))]
     private bool _isBusy;
 
+    /// <summary>
+    /// Whether the body has anything in it. Off is how <c>EmptyContent</c> is reached, which is a
+    /// state you cannot demonstrate with a property of its own.
+    /// </summary>
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    [NotifyPropertyChangedFor(nameof(BodyContent))]
+    private bool _hasContent = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ActivationSummary))]
     private int _clickCount;
+
+    /// <summary>Creates a view model showing the editors for one example.</summary>
+    public CardPageViewModel(CardExample example = CardExample.All)
+    {
+        Example = example;
+
+        // Each example opens on the state that makes its own point rather than on a neutral card
+        // the reader then has to configure before anything happens.
+        switch (example)
+        {
+            case CardExample.Surfaces:
+            case CardExample.States:
+                IsExpandable = false;
+                ShowActions = false;
+                break;
+
+            case CardExample.Structure:
+                IsExpandable = false;
+                break;
+
+            case CardExample.Media:
+                ShowMedia = true;
+                IsExpandable = false;
+                ShowActions = false;
+                break;
+
+            case CardExample.Interaction:
+                IsClickable = true;
+                IsExpandable = false;
+                ShowActions = false;
+                break;
+
+            case CardExample.Expanding:
+                ShowActions = false;
+                break;
+        }
+    }
+
+    /// <summary>Which example this instance is driving.</summary>
+    public CardExample Example { get; }
 
     public CardVariant[] Variants { get; } = Enum.GetValues<CardVariant>();
 
     public CardActionsAlignment[] Alignments { get; } = Enum.GetValues<CardActionsAlignment>();
 
+    public CardMediaPlacement[] MediaPlacements { get; } = Enum.GetValues<CardMediaPlacement>();
+
     public int[] Elevations { get; } = [0, 1, 2, 3, 4];
 
+    public double[] MediaSizes { get; } = [80, 120, 160];
+
     public string? Icon => ShowIcon ? "◆" : null;
+
+    /// <summary>Null when the body is switched off, which is what reveals <c>EmptyContent</c>.</summary>
+    public object? BodyContent => HasContent
+        ? "Revenue is up 12% on the previous quarter."
+        : null;
 
     /// <summary>
     /// Null when the footer is off, rather than a hidden control. The card decides whether to draw
@@ -96,10 +201,35 @@ public partial class CardPageViewModel : ViewModelBase
     /// <summary>Marker object; the page has a data template that renders it as the action strip.</summary>
     public object? ActionsContent => ShowActions ? CardActionsMarker.Instance : null;
 
-    /// <summary>Feedback for the clickable demo, so activation is visible without a debugger.</summary>
-    public string ClickStatus => ClickCount == 0
-        ? "Not activated yet"
-        : $"Activated {ClickCount} time{(ClickCount == 1 ? string.Empty : "s")}";
+    /// <summary>Marker object; the page has a data template that renders it as an image.</summary>
+    public object? MediaContent => ShowMedia ? CardMediaMarker.Instance : null;
+
+    // One flag per editor group, so the view can show a focused set of rows without a converter.
+    public bool ShowSurfaceRows => Example is CardExample.All or CardExample.Surfaces;
+
+    public bool ShowStructureRows => Example is CardExample.All or CardExample.Structure;
+
+    public bool ShowMediaRows => Example is CardExample.All or CardExample.Media;
+
+    public bool ShowInteractionRows => Example is CardExample.All or CardExample.Interaction;
+
+    public bool ShowExpandRows => Example is CardExample.All or CardExample.Expanding;
+
+    public bool ShowStateRows => Example is CardExample.All or CardExample.States;
+
+    /// <summary>Only the interaction example needs the counter; elsewhere it is noise.</summary>
+    public bool ShowActivationCounter => Example == CardExample.Interaction;
+
+    /// <summary>
+    /// Evidence for the two rules that usually surprise people: a press on a button inside the card
+    /// does not activate the card, and the expander chevron does not run its command either.
+    /// </summary>
+    public string ActivationSummary => ClickCount switch
+    {
+        0 => "The card has not been activated yet.",
+        1 => "The card has been activated once.",
+        _ => $"The card has been activated {ClickCount} times.",
+    };
 
     public string Xaml
     {
@@ -117,12 +247,30 @@ public partial class CardPageViewModel : ViewModelBase
                 .Flag("IsLoading", IsLoading)
                 .Flag("IsBusy", IsBusy);
 
+            if (ShowMedia)
+            {
+                snippet.Attr("MediaPlacement", MediaPlacement, CardMediaPlacement.Top);
+                snippet.Attr("MediaSize", MediaSize.ToString("0"));
+            }
+
             if (ActionsAlignment != CardActionsAlignment.End && ShowActions)
             {
                 snippet.Attr("ActionsAlignment", ActionsAlignment, CardActionsAlignment.End);
             }
 
-            snippet.Child("<TextBlock Text=\"Revenue is up 12% on the previous quarter.\" TextWrapping=\"Wrap\" />");
+            if (ShowMedia)
+            {
+                snippet.Slot("Media", "<Image Source=\"{Binding Thumbnail}\" Stretch=\"UniformToFill\" />");
+            }
+
+            if (HasContent)
+            {
+                snippet.Child("<TextBlock Text=\"Revenue is up 12% on the previous quarter.\" TextWrapping=\"Wrap\" />");
+            }
+            else
+            {
+                snippet.Slot("EmptyContent", "<TextBlock Text=\"No data for this period.\" />");
+            }
 
             if (IsExpandable)
             {
@@ -148,5 +296,19 @@ public partial class CardPageViewModel : ViewModelBase
         }
     }
 
-    partial void OnClickCountChanged(int value) => OnPropertyChanged(nameof(ClickStatus));
+    /// <summary>A stand-in image for the media slot, so no asset has to ship with the app.</summary>
+    public IBrush MediaBrush { get; } = new LinearGradientBrush
+    {
+        StartPoint = new Avalonia.RelativePoint(0, 0, Avalonia.RelativeUnit.Relative),
+        EndPoint = new Avalonia.RelativePoint(1, 1, Avalonia.RelativeUnit.Relative),
+        GradientStops =
+        {
+            new GradientStop(Color.Parse("#6659E0"), 0),
+            new GradientStop(Color.Parse("#3FB89F"), 1),
+        },
+    };
+
+    /// <summary>Bound to the card's <c>Command</c> so the counter only moves when it really fires.</summary>
+    [RelayCommand]
+    private void RecordActivation() => ClickCount++;
 }

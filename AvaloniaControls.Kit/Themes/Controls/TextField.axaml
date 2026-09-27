@@ -1,0 +1,52 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="{x:Type kit:TextField}" TargetType="kit:TextField">
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
+    <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+    <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightMd}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="6">
+          <TextBlock Name="PART_Label" Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" IsVisible="False" />
+          <Border Name="PART_Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}">
+            <Panel>
+              <TextBlock Name="PART_Watermark" Text="{TemplateBinding Watermark}" Foreground="{DynamicResource KitBrushForegroundSubtle}" VerticalAlignment="Center" IsHitTestVisible="False" />
+              <ScrollViewer Name="PART_ScrollViewer" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
+                <TextPresenter Name="PART_TextPresenter" Text="{TemplateBinding Text}" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" PasswordChar="{TemplateBinding PasswordChar}" />
+              </ScrollViewer>
+              <Button Name="PART_ClearButton" Content="×" Width="20" Height="20" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="False" />
+            </Panel>
+          </Border>
+          <TextBlock Name="PART_Helper" Text="{TemplateBinding HelperText}" FontSize="{DynamicResource KitFontSizeSm}" TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundSubtle}" IsVisible="False" />
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:has-label /template/ TextBlock#PART_Label, ^:has-helper /template/ TextBlock#PART_Helper"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:has-text /template/ TextBlock#PART_Watermark"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:clearable /template/ Button#PART_ClearButton"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:field-filled /template/ Border#PART_Field"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /><Setter Property="BorderBrush" Value="Transparent" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Field"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector="^:error /template/ Border#PART_Field"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
+    <Style Selector="^:error /template/ TextBlock#PART_Helper"><Setter Property="Text" Value="{Binding $parent[kit:TextField].ErrorText}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+    <Style Selector="^:small"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightSm}" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" /></Style>
+    <Style Selector="^:large"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightLg}" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" /></Style>
+  </ControlTheme>
+  <ControlTheme x:Key="{x:Type kit:TextArea}" TargetType="kit:TextArea" BasedOn="{StaticResource {x:Type kit:TextField}}">
+    <Setter Property="MinHeight" Value="112" />
+    <Setter Property="VerticalContentAlignment" Value="Top" />
+  </ControlTheme>
+  <ControlTheme x:Key="{x:Type kit:PasswordField}" TargetType="kit:PasswordField" BasedOn="{StaticResource {x:Type kit:TextField}}" />
+  <ControlTheme x:Key="{x:Type kit:SearchBar}" TargetType="kit:SearchBar" BasedOn="{StaticResource {x:Type kit:TextField}}">
+    <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
+  </ControlTheme>
+  <ControlTheme x:Key="{x:Type kit:NumericField}" TargetType="kit:NumericField" BasedOn="{StaticResource {x:Type kit:TextField}}" />
+</ResourceDictionary>
+
+
+
+

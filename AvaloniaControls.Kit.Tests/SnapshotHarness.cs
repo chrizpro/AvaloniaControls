@@ -28,8 +28,25 @@ public static class SnapshotHarness
         Render(Path.Combine(RepoRoot(), "artifacts", "snapshots"), name, themeVariant, width, height, content, 1);
 
     /// <summary>A figure the documentation site embeds.</summary>
-    public static void CaptureFigure(string name, string themeVariant, double width, double height, Control content) =>
-        Render(Path.Combine(RepoRoot(), "docs", "public", "snapshots"), name, themeVariant, width, height, content, FigureScale);
+    /// <param name="after">
+    /// Runs once the content is in a shown window, for figures that need a state only a live window
+    /// can produce — an open overlay, a settled transition.
+    /// </param>
+    /// <param name="scale">
+    /// Overrides the 2x default. Anything drawn in the window's overlay layer needs 1x: the overlay
+    /// sits outside the layout transform that produces the scale, so at 2x the page would be twice
+    /// the size of the sheet on top of it.
+    /// </param>
+    public static void CaptureFigure(
+        string name,
+        string themeVariant,
+        double width,
+        double height,
+        Control content,
+        Action? after = null,
+        double? scale = null) =>
+        Render(Path.Combine(RepoRoot(), "docs", "public", "snapshots"), name, themeVariant, width, height,
+            content, scale ?? FigureScale, after);
 
     private static void Render(
         string directory,
@@ -38,7 +55,8 @@ public static class SnapshotHarness
         double width,
         double height,
         Control content,
-        double scale)
+        double scale,
+        Action? after = null)
     {
         // Scaling through a layout transform rather than the platform's DPI: it works the same on
         // every backend, and the content is measured at its logical size before being drawn larger.
@@ -64,6 +82,9 @@ public static class SnapshotHarness
             window.Background = (IBrush?)surface;
         }
 
+        Dispatcher.UIThread.RunJobs();
+
+        after?.Invoke();
         Dispatcher.UIThread.RunJobs();
 
         var frame = window.CaptureRenderedFrame();

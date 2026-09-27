@@ -7,7 +7,7 @@ import type { Theme } from 'vitepress'
 import './tokens.generated.css'
 import './custom.css'
 
-import Playground from './components/Playground.vue'
+import Example from './components/Example.vue'
 import Figure from './components/Figure.vue'
 import Api from './components/Api.vue'
 import Tokens from './components/Tokens.vue'
@@ -15,7 +15,7 @@ import Tokens from './components/Tokens.vue'
 export default {
   extends: DefaultTheme,
   enhanceApp({ app }) {
-    app.component('Playground', Playground)
+    app.component('Example', Example)
     app.component('Figure', Figure)
     app.component('Api', Api)
     app.component('Tokens', Tokens)

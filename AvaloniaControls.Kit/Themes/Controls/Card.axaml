@@ -318,19 +318,19 @@
         <!-- Hover lifts an elevated card a step and tints the flat variants. Hover is never the
              only affordance: the pointer cursor and the focus ring carry the same signal on
              touch and keyboard. -->
-        <Style Selector="^:clickable:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:clickable:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceSunken}" />
         </Style>
-        <Style Selector="^:selectable:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:selectable:pointerover /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceSunken}" />
         </Style>
-        <Style Selector="^:elevated:clickable:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:elevated:clickable:pointerover /template/ Border#PART_Root">
             <Setter Property="BoxShadow" Value="{DynamicResource KitShadow3}" />
         </Style>
         <Style Selector="^:elevated:clickable:pressed /template/ Border#PART_Root">
             <Setter Property="BoxShadow" Value="{DynamicResource KitShadow1}" />
         </Style>
-        <Style Selector="^:outlined:clickable:pointerover /template/ Border#PART_Root">
+        <Style Selector="^:pointer:outlined:clickable:pointerover /template/ Border#PART_Root">
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
         </Style>
 
@@ -368,6 +368,20 @@
         <!-- expand chevron rotation -->
         <Style Selector="^:expanded /template/ Button#PART_ExpandToggle">
             <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+
+        <!-- ======================= adaptive ======================= -->
+        <!-- 20px of padding on each side of a 390px screen spends a tenth of the width on nothing.
+             The compact token trades it back for content. -->
+        <Style Selector="^:width-compact">
+            <Setter Property="Padding" Value="{DynamicResource KitCardPaddingCompact}" />
+            <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+        </Style>
+
+        <!-- Without hover there is nothing to lift, so a clickable card leans on its border
+             instead. This is the affordance that replaces the one touch cannot have. -->
+        <Style Selector="^:touch:clickable /template/ Border#PART_Root">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
         </Style>
 
     </ControlTheme>

@@ -1,0 +1,14 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.AlertPageView" x:DataType="vm:AlertPageViewModel">
+  <Design.DataContext><vm:AlertPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview><kit:Alert Severity="{Binding Severity}" Title="{Binding Title}" IsClosable="{Binding IsClosable}" IsDismissed="{Binding IsDismissed, Mode=TwoWay}">{Binding Message}</kit:Alert></docs:Playground.Preview>
+    <docs:Playground.Options><StackPanel Spacing="16">
+      <docs:PropRow Label="Severity"><ComboBox ItemsSource="{Binding Severities}" SelectedItem="{Binding Severity}" /></docs:PropRow>
+      <docs:PropRow Label="Title"><TextBox Text="{Binding Title}" /></docs:PropRow>
+      <docs:PropRow Label="Content"><TextBox Text="{Binding Message}" /></docs:PropRow>
+      <docs:PropRow Label="IsClosable"><CheckBox IsChecked="{Binding IsClosable}" Content="Show close button" /></docs:PropRow>
+      <docs:PropRow Label="IsDismissed"><CheckBox IsChecked="{Binding IsDismissed}" Content="Dismissed" /></docs:PropRow>
+    </StackPanel></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>
+

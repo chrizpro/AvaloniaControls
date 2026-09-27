@@ -8,8 +8,8 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace AvaloniaControls.ViewModels;
 
-/// <summary>One control the playground can open on.</summary>
-public sealed class PlaygroundEntry(string route, string title, Func<ViewModelBase> factory)
+/// <summary>One thing the playground application can open on.</summary>
+public sealed class PlaygroundEntry(string route, string title, Func<ViewModelBase> factory, bool isFocused = false)
 {
     private ViewModelBase? _page;
 
@@ -17,6 +17,13 @@ public sealed class PlaygroundEntry(string route, string title, Func<ViewModelBa
     public string Route { get; } = route;
 
     public string Title { get; } = title;
+
+    /// <summary>
+    /// True for a single example embedded in a documentation section rather than a whole control's
+    /// playground. A focused route drops the shell chrome: the page around it already says which
+    /// control this is, and a picker inside a 600px block is furniture, not navigation.
+    /// </summary>
+    public bool IsFocused { get; } = isFocused;
 
     /// <summary>Built on first use: each page holds live controls, and only one is ever shown.</summary>
     public ViewModelBase Page => _page ??= factory();
@@ -28,9 +35,9 @@ public sealed class PlaygroundEntry(string route, string title, Func<ViewModelBa
 /// Host for the playground application.
 /// </summary>
 /// <remarks>
-/// This app is embedded in an iframe on each documentation page and also served standalone. The
-/// prose, API tables and variant galleries live in the static site; everything here is the part
-/// that has to be a running Avalonia app, so the shell is deliberately thin.
+/// This app is served standalone and also embedded, several times over, in the documentation site.
+/// The prose, figures and API tables live in the static site; everything here is the part that has
+/// to be a running Avalonia app, so the shell is deliberately thin.
 /// </remarks>
 public partial class MainViewModel : ViewModelBase
 {
@@ -42,23 +49,128 @@ public partial class MainViewModel : ViewModelBase
 
     public MainViewModel()
     {
-        Entries =
+        Routes =
         [
             new PlaygroundEntry("button", "Button", () => new ButtonPageViewModel()),
+            new PlaygroundEntry("checkbox", "Checkbox", () => new CheckBoxPageViewModel()),
+            new PlaygroundEntry("radio-button", "Radio button", () => new RadioButtonPageViewModel()),
+            new PlaygroundEntry("rating", "Rating", () => new RatingPageViewModel()),
+            new PlaygroundEntry("avatar", "Avatar", () => new AvatarPageViewModel()),
+            new PlaygroundEntry("alert", "Alert", () => new AlertPageViewModel()),
+            new PlaygroundEntry("forms", "Form controls", () => new FormsPageViewModel()),
             new PlaygroundEntry("card", "Card", () => new CardPageViewModel()),
             new PlaygroundEntry("dropdown", "Dropdown", () => new DropdownPageViewModel()),
+            new PlaygroundEntry("slider", "Slider", () => new SliderPageViewModel()),
+            new PlaygroundEntry("sheet", "Sheet", () => new SheetPageViewModel()),
+            new PlaygroundEntry("editor", "Rich text editor", () => new RichTextEditorPageViewModel()),
+
+            // Focused examples, one per documentation section.
+            new PlaygroundEntry("button-emphasis", "Button emphasis",
+                () => new ButtonPageViewModel(ButtonExample.Emphasis), isFocused: true),
+            new PlaygroundEntry("button-sizing", "Button size and shape",
+                () => new ButtonPageViewModel(ButtonExample.Sizing), isFocused: true),
+            new PlaygroundEntry("button-icons", "Button icons",
+                () => new ButtonPageViewModel(ButtonExample.Icons), isFocused: true),
+            new PlaygroundEntry("button-states", "Button states",
+                () => new ButtonPageViewModel(ButtonExample.States), isFocused: true),
+
+            new PlaygroundEntry("checkbox-states", "Checkbox states",
+                () => new CheckBoxPageViewModel(CheckBoxExample.States), isFocused: true),
+            new PlaygroundEntry("checkbox-sizing", "Checkbox size",
+                () => new CheckBoxPageViewModel(CheckBoxExample.Sizing), isFocused: true),
+
+            new PlaygroundEntry("radio-button-states", "Radio button states",
+                () => new RadioButtonPageViewModel(RadioButtonExample.States), isFocused: true),
+            new PlaygroundEntry("radio-button-sizing", "Radio button size",
+                () => new RadioButtonPageViewModel(RadioButtonExample.Sizing), isFocused: true),
+
+            new PlaygroundEntry("card-surfaces", "Card surfaces",
+                () => new CardPageViewModel(CardExample.Surfaces), isFocused: true),
+            new PlaygroundEntry("card-structure", "Card structure",
+                () => new CardPageViewModel(CardExample.Structure), isFocused: true),
+            new PlaygroundEntry("card-media", "Card media",
+                () => new CardPageViewModel(CardExample.Media), isFocused: true),
+            new PlaygroundEntry("card-interaction", "Card interaction",
+                () => new CardPageViewModel(CardExample.Interaction), isFocused: true),
+            new PlaygroundEntry("card-expanding", "Card expanding",
+                () => new CardPageViewModel(CardExample.Expanding), isFocused: true),
+            new PlaygroundEntry("card-states", "Card states",
+                () => new CardPageViewModel(CardExample.States), isFocused: true),
+
+            new PlaygroundEntry("dropdown-field", "Dropdown field",
+                () => new DropdownPageViewModel(DropdownExample.Field), isFocused: true),
+            new PlaygroundEntry("dropdown-validation", "Dropdown validation",
+                () => new DropdownPageViewModel(DropdownExample.Validation), isFocused: true),
+            new PlaygroundEntry("dropdown-states", "Dropdown states",
+                () => new DropdownPageViewModel(DropdownExample.States), isFocused: true),
+            new PlaygroundEntry("dropdown-presentation", "Dropdown presentation",
+                () => new DropdownPageViewModel(DropdownExample.Presentation), isFocused: true),
+
+            new PlaygroundEntry("slider-anatomy", "Slider anatomy",
+                () => new SliderPageViewModel(SliderExample.Anatomy), isFocused: true),
+            new PlaygroundEntry("slider-sizing", "Slider sizing",
+                () => new SliderPageViewModel(SliderExample.Sizing), isFocused: true),
+            new PlaygroundEntry("slider-ticks", "Slider ticks",
+                () => new SliderPageViewModel(SliderExample.Ticks), isFocused: true),
+            new PlaygroundEntry("slider-orientation", "Slider orientation",
+                () => new SliderPageViewModel(SliderExample.Orientation), isFocused: true),
+            new PlaygroundEntry("slider-states", "Slider states",
+                () => new SliderPageViewModel(SliderExample.States), isFocused: true),
+
+            new PlaygroundEntry("sheet-basics", "Sheet basics",
+                () => new SheetPageViewModel(SheetExample.Basics), isFocused: true),
+            new PlaygroundEntry("sheet-detents", "Sheet detents",
+                () => new SheetPageViewModel(SheetExample.Detents), isFocused: true),
+
+            new PlaygroundEntry("editor-editing", "Editor editing",
+                () => new RichTextEditorPageViewModel(RichTextExample.Editing), isFocused: true),
+            new PlaygroundEntry("editor-modes", "Editor modes",
+                () => new RichTextEditorPageViewModel(RichTextExample.Modes), isFocused: true),
+            new PlaygroundEntry("editor-tools", "Editor tools",
+                () => new RichTextEditorPageViewModel(RichTextExample.Tools), isFocused: true),
         ];
 
-        Current = Entries[0];
+        Current = Routes[0];
+        _pickerSelection = Routes[0];
     }
 
-    public IReadOnlyList<PlaygroundEntry> Entries { get; }
+    /// <summary>Every route the application answers to.</summary>
+    public IReadOnlyList<PlaygroundEntry> Routes { get; }
+
+    /// <summary>The subset offered by the control picker in the shell.</summary>
+    public IReadOnlyList<PlaygroundEntry> Entries => Routes.Where(entry => !entry.IsFocused).ToList();
 
     public ViewModelBase? CurrentPage => Current?.Page;
 
+    /// <summary>Whether the shell chrome should be hidden because this is an embedded example.</summary>
+    public bool IsFocused => Current?.IsFocused == true;
+
     /// <summary>
-    /// Opens the playground on a control by its route name. Unknown values fall back to the first
-    /// entry rather than throwing: the route comes from a URL, which anyone can mistype.
+    /// What the picker shows. Kept apart from <see cref="Current"/> because a focused example is
+    /// not in the picker's list, and a ComboBox handed a selection it cannot find writes null back
+    /// over it.
+    /// </summary>
+    public PlaygroundEntry? PickerSelection
+    {
+        get => _pickerSelection;
+        set
+        {
+            if (value is null || ReferenceEquals(value, _pickerSelection))
+            {
+                return;
+            }
+
+            _pickerSelection = value;
+            OnPropertyChanged();
+            Current = value;
+        }
+    }
+
+    private PlaygroundEntry? _pickerSelection;
+
+    /// <summary>
+    /// Opens the application on a route. Unknown values fall back to the first entry rather than
+    /// throwing: the route comes from a URL, which anyone can mistype.
     /// </summary>
     public void Navigate(string? route)
     {
@@ -67,9 +179,9 @@ public partial class MainViewModel : ViewModelBase
             return;
         }
 
-        Current = Entries.FirstOrDefault(
+        Current = Routes.FirstOrDefault(
                       entry => string.Equals(entry.Route, route, StringComparison.OrdinalIgnoreCase))
-                  ?? Entries[0];
+                  ?? Routes[0];
     }
 
     /// <summary>Applies the theme the host page asked for, so the frame matches the site around it.</summary>
@@ -79,7 +191,17 @@ public partial class MainViewModel : ViewModelBase
         SetApplicationTheme();
     }
 
-    partial void OnCurrentChanged(PlaygroundEntry? value) => OnPropertyChanged(nameof(CurrentPage));
+    partial void OnCurrentChanged(PlaygroundEntry? value)
+    {
+        OnPropertyChanged(nameof(CurrentPage));
+        OnPropertyChanged(nameof(IsFocused));
+
+        if (value is { IsFocused: false } && !ReferenceEquals(value, _pickerSelection))
+        {
+            _pickerSelection = value;
+            OnPropertyChanged(nameof(PickerSelection));
+        }
+    }
 
     [RelayCommand]
     private void ToggleTheme()

@@ -1,28 +1,34 @@
 # Button
 
-Six emphasis variants, three sizes, an icon slot on either side, and a loading state that refuses
-to fire twice.
-
-`Button` derives from Avalonia's own `Button`, so `Command`, `CommandParameter`, `Click`,
-`ClickMode`, `IsDefault` and `IsCancel` all behave exactly as you already expect. Only the template
-and the property surface on top are new.
+The control that runs a command. Six emphasis variants, three sizes, an icon slot on either side,
+and a loading state that refuses to fire twice.
 
 ```xml
-<kit:Button Content="Save changes" Variant="Filled" />
+<kit:Button Content="Save changes" Command="{Binding SaveCommand}" />
 ```
 
-<Playground control="button" poster="/snapshots/buttons-light.png" posterDark="/snapshots/buttons-dark.png" />
+`Button` derives from Avalonia's own `Button`, so `Command`, `CommandParameter`, `Click`,
+`ClickMode`, `IsDefault` and `IsCancel` behave exactly as you already expect — this is a template
+and a property surface on top of the framework's control, not a reimplementation of it.
 
-## Variants
+::: tip Every example on this page is the real control
+The still images are frames rendered by the test suite from the actual controls. Press **Try it** on
+any of them and the same controls start running in place, compiled to WebAssembly — and the
+**Desktop / Tablet / Phone** switch runs that same example at real device dimensions with the
+touch code path forced. One example runs at a time, so the page stays light.
+:::
 
-Emphasis is a hierarchy, not a palette. One filled button per screen area; everything else steps
-down from there.
+## Emphasis
 
-<Figure
-  src="/snapshots/buttons-light.png"
-  dark="/snapshots/buttons-dark.png"
-  alt="Button variants, sizes, icon placements, loading and disabled states"
-  caption="Rendered from the controls themselves by the test suite — not a mockup." />
+Emphasis is a hierarchy, not a palette. Work down it: **one** filled button per screen area, and
+everything else steps below.
+
+<Example
+  example="button-emphasis"
+  poster="/snapshots/button-emphasis-light.png"
+  posterDark="/snapshots/button-emphasis-dark.png"
+  :height="420"
+  caption="Try it, then change Variant — the markup underneath updates with it." />
 
 | Variant | Use it for |
 | --- | --- |
@@ -33,11 +39,69 @@ down from there.
 | `Danger` | Destructive confirmation. |
 | `DangerOutlined` | Destructive actions that are not the focus of the screen. |
 
-## Loading
+Two danger variants exist because "delete" is not always the loudest thing on screen. A filled
+`Danger` button in a confirmation dialog is right; the same button in a settings list shouts.
 
-`IsLoading` swaps the icon for a progress ring and — the part that matters — swallows the
-activation entirely. Neither `Click` nor `Command` fires while it is set, so callers do not have to
+## Size and shape
+
+`Size` moves height, padding and type size together — 30, 38 and 46 device-independent pixels.
+`Shape` changes only the corners.
+
+<Example
+  example="button-sizing"
+  poster="/snapshots/button-sizing-light.png"
+  posterDark="/snapshots/button-sizing-dark.png"
+  :height="530" />
+
+`IsFullWidth` stretches the button across whatever it is placed in, which is the usual shape for a
+primary action in a narrow column or a form.
+
+::: warning Size is not how you meet the touch target
+`Large` is the only size that clears 44px on its own, but you do not have to reach for it: when the
+last input was a finger, **every** size is raised to the floor automatically. Choose `Size` for
+density and let [the adaptive axis](/guide/adaptive) handle the target.
+
+Run the example above, switch it to **Phone**, then set `Size` to `Small` — the button does not
+shrink to 30px, because a thumb is not a mouse.
+:::
+
+## Icons
+
+`Icon` takes any object. A string renders as text, a `Control` renders as-is, and anything else goes
+through `IconTemplate` or your application's data templates.
+
+<Example
+  example="button-icons"
+  poster="/snapshots/button-icons-light.png"
+  posterDark="/snapshots/button-icons-dark.png"
+  :height="570"
+  caption="Clear the Content field with an icon set to get the square icon-only form." />
+
+```xml
+<kit:Button Content="Continue" Icon="→" IconPlacement="Right" Variant="Outlined" />
+```
+
+With an `Icon` and no `Content`, the button becomes square and sizes itself to its own height, so an
+icon-only button lines up with the text buttons beside it without you setting a width.
+
+An icon-only button has no accessible name of its own. Give it one:
+
+```xml
+<kit:Button Icon="★" AutomationProperties.Name="Add to favourites" />
+```
+
+## Loading and disabled
+
+`IsLoading` swaps the icon for a progress ring and — the part that matters — **swallows the
+activation entirely**. Neither `Click` nor `Command` fires while it is set, so callers do not have to
 guard against double submission themselves.
+
+<Example
+  example="button-states"
+  poster="/snapshots/button-states-light.png"
+  posterDark="/snapshots/button-states-dark.png"
+  :height="540"
+  caption="Run it, press the button, then turn Loading on and press again — the counter stops moving." />
 
 ```xml
 <kit:Button Content="Save changes"
@@ -45,46 +109,22 @@ guard against double submission themselves.
             IsLoading="{Binding IsSaving}" />
 ```
 
-## Icons
-
-`Icon` takes any object. A string renders as text, a `Control` renders as-is, and anything else
-goes through `IconTemplate` or your application's data templates.
-
-```xml
-<kit:Button Content="Continue" Icon="→" IconPlacement="Right" Variant="Outlined" />
-```
-
-With an `Icon` and no `Content`, the button becomes square and sizes itself to its height.
-
-## Platform notes
-
-<div class="kit-platforms">
-  <div class="kit-platform">
-    <span class="kit-platform__name">Desktop</span>
-    <span>Hover and pressed states transition over <code>KitDurationFast</code>. The focus ring is drawn outside the fill so it stays legible on the filled variant.</span>
-  </div>
-  <div class="kit-platform">
-    <span class="kit-platform__name">Mobile</span>
-    <span>Use <code>Size="Large"</code> for primary actions: it is the only size that clears the 44px touch-target floor. Hover is never the sole affordance, so nothing is lost on touch.</span>
-  </div>
-  <div class="kit-platform">
-    <span class="kit-platform__name">Web</span>
-    <span>Nothing platform-specific. The button in the playground above is the same control and the same renderer you get on desktop.</span>
-  </div>
-</div>
+`IsLoading` deliberately leaves `IsEnabled` alone. A loading button keeps its focus and its
+appearance; a disabled one drops to a single flat treatment shared by every variant, because a
+control that cannot be used should stop advertising the emphasis it would have had.
 
 ## API
 
 <Api :rows="[
   { name: 'Variant', type: 'ButtonVariant', default: 'Filled', summary: 'Filled, Tonal, Outlined, Text, Danger or DangerOutlined.' },
-  { name: 'Size', type: 'ControlSize', default: 'Medium', summary: 'Small, Medium or Large. Large clears the 44px touch-target floor.' },
+  { name: 'Size', type: 'ControlSize', default: 'Medium', summary: 'Small (30px), Medium (38px) or Large (46px). Raised to the 44px floor on touch.' },
   { name: 'Shape', type: 'ButtonShape', default: 'Rounded', summary: 'Rounded, Pill or Square corners.' },
   { name: 'Icon', type: 'object?', default: 'null', summary: 'Content shown beside the label. A string, a control, or anything your templates handle.' },
   { name: 'IconTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Template used to render Icon.' },
   { name: 'IconPlacement', type: 'IconPlacement', default: 'Left', summary: 'Which side of the label the icon sits on.' },
-  { name: 'IsLoading', type: 'bool', default: 'false', summary: 'Shows a progress ring and suppresses both Click and Command.' },
+  { name: 'IsLoading', type: 'bool', default: 'false', summary: 'Shows a progress ring and suppresses both Click and Command. Does not touch IsEnabled.' },
   { name: 'IsFullWidth', type: 'bool', default: 'false', summary: 'Stretches the button across its parent.' },
-  { name: 'Command', type: 'ICommand?', default: 'null', summary: 'Inherited from Avalonia\'s Button, along with Click, ClickMode, IsDefault and IsCancel.' },
+  { name: 'Command', type: 'ICommand?', default: 'null', summary: 'Inherited from Avalonia\'s Button, along with CommandParameter, Click, ClickMode, IsDefault and IsCancel.' },
 ]" />
 
 ## Styling
@@ -99,4 +139,18 @@ override the tokens rather than the template — see [Theming](/guide/theming).
 | `KitBrushOutlineStrong` | The outlined variant's border. |
 | `KitBrushDanger` / `DangerText` | Both danger variants. |
 | `KitControlHeightSm` / `Md` / `Lg` | The size ramp. |
+| `KitTouchTargetMin` | The floor applied on touch. |
 | `KitRadiusSm` / `Md` / `Lg` / `Pill` | Corner treatment per size and shape. |
+
+## Platform notes
+
+<div class="kit-platforms">
+  <div class="kit-platform">
+    <span class="kit-platform__name">Desktop</span>
+    <span>Hover and pressed states transition over <code>KitDurationFast</code>. The focus ring is drawn outside the fill so it stays legible on the filled variant.</span>
+  </div>
+  <div class="kit-platform">
+    <span class="kit-platform__name">Mobile</span>
+    <span>Every size is raised to the 44px touch floor once the last input was a finger, and hover styles switch off rather than firing on a tap. See <a href="/guide/adaptive">the adaptive axis</a>.</span>
+  </div>
+</div>

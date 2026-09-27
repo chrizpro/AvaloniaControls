@@ -112,3 +112,45 @@ public enum FieldVariant
     /// <summary>Tinted fill with no outline until focused.</summary>
     Filled,
 }
+
+/// <summary>Outline shape of an <see cref="Avatar"/>.</summary>
+public enum AvatarShape
+{
+    /// <summary>A circular avatar.</summary>
+    Circle,
+
+    /// <summary>A rounded-square avatar.</summary>
+    Square,
+}
+
+/// <summary>Optional presence indicator on an <see cref="Avatar"/>.</summary>
+public enum AvatarStatus
+{
+    /// <summary>No status indicator.</summary>
+    None,
+
+    /// <summary>Available or successful.</summary>
+    Success,
+
+    /// <summary>Away or needs attention.</summary>
+    Warning,
+
+    /// <summary>Unavailable or in an error state.</summary>
+    Danger,
+}
+
+/// <summary>Semantic meaning and visual treatment of an <see cref="Alert"/>.</summary>
+public enum AlertSeverity
+{
+    /// <summary>Neutral informational message.</summary>
+    Info,
+
+    /// <summary>Successful outcome.</summary>
+    Success,
+
+    /// <summary>Condition requiring attention.</summary>
+    Warning,
+
+    /// <summary>Error or destructive condition.</summary>
+    Error,
+}

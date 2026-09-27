@@ -4,6 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:vm="using:AvaloniaControls.ViewModels"
              xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:docs="using:AvaloniaControls.Docs"
              mc:Ignorable="d" d:DesignWidth="1000" d:DesignHeight="620"
              x:Class="AvaloniaControls.Views.MainView"
              x:DataType="vm:MainViewModel"
@@ -16,7 +17,10 @@
 
         <!-- The control picker is a kit:Dropdown and the theme switch a kit:Button: the shell around
              the playground is built from the same library it demonstrates. -->
+        <!-- Hidden for an embedded example: the documentation section around it already names the
+             control and carries the site's own theme toggle. -->
         <Border Grid.Row="0"
+                IsVisible="{Binding !IsFocused}"
                 Background="{DynamicResource KitBrushSurfaceRaised}"
                 BorderBrush="{DynamicResource KitBrushOutline}"
                 BorderThickness="0,0,0,1"
@@ -26,7 +30,7 @@
                               Width="180"
                               Size="Small"
                               ItemsSource="{Binding Entries}"
-                              SelectedItem="{Binding Current}" />
+                              SelectedItem="{Binding PickerSelection}" />
 
                 <kit:Button Grid.Column="2"
                             Variant="Text"
@@ -39,7 +43,8 @@
         </Border>
 
         <ScrollViewer Grid.Row="1">
-            <ContentControl Content="{Binding CurrentPage}" Margin="20" />
+            <ContentControl Content="{Binding CurrentPage}"
+                            Margin="{Binding IsFocused, Converter={x:Static docs:DocsConverters.ContentMargin}}" />
         </ScrollViewer>
     </Grid>
 </UserControl>
