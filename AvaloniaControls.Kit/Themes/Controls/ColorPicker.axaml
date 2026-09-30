@@ -1,0 +1,233 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+
+    <!-- Dial -->
+    <ControlTheme x:Key="{x:Type kit:Dial}" TargetType="kit:Dial">
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" />
+        <Setter Property="Diameter" Value="80" />
+        <Setter Property="TrackThickness" Value="6" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="4">
+                    <Panel Width="{TemplateBinding Diameter}" Height="{TemplateBinding Diameter}" HorizontalAlignment="Center">
+                        <kit:DialGauge Name="PART_Gauge"
+                                       Fraction="{TemplateBinding Fraction}"
+                                       StartAngle="{TemplateBinding StartAngle}"
+                                       SweepAngle="{TemplateBinding SweepAngle}"
+                                       Thickness="{TemplateBinding TrackThickness}"
+                                       TickCount="{TemplateBinding TickCount}"
+                                       TrackBrush="{DynamicResource KitBrushSurfaceVariant}"
+                                       ValueBrush="{DynamicResource KitBrushPrimary}"
+                                       ThumbBrush="{DynamicResource KitBrushSurfaceRaised}" />
+                        <TextBlock Text="{TemplateBinding ValueText}"
+                                   FontWeight="SemiBold"
+                                   HorizontalAlignment="Center"
+                                   VerticalAlignment="Center"
+                                   IsHitTestVisible="False"
+                                   IsVisible="{TemplateBinding ShowValue}" />
+                    </Panel>
+                    <TextBlock Name="PART_Label"
+                               Text="{TemplateBinding Label}"
+                               FontSize="{DynamicResource KitFontSizeSm}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource KitBrushForegroundMuted}"
+                               HorizontalAlignment="Center"
+                               IsVisible="False" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:has-label /template/ TextBlock#PART_Label">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:small">
+            <Setter Property="Diameter" Value="56" />
+            <Setter Property="TrackThickness" Value="4" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+        </Style>
+        <Style Selector="^:large">
+            <Setter Property="Diameter" Value="116" />
+            <Setter Property="TrackThickness" Value="8" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSize2Xl}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ kit|DialGauge#PART_Gauge">
+            <Setter Property="FocusBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:disabled /template/ kit|DialGauge#PART_Gauge">
+            <Setter Property="ValueBrush" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- ColorPalette / ColorSwatch -->
+    <ControlTheme x:Key="{x:Type kit:ColorPalette}" TargetType="kit:ColorPalette">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <WrapPanel />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:ColorSwatch}" TargetType="kit:ColorSwatch">
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <!-- 36px with nothing between neighbours: the ring is the gap, and the whole square
+                     takes the press. -->
+                <Panel Width="36" Height="36" Background="Transparent">
+                    <Ellipse Name="PART_Ring" StrokeThickness="2" Stroke="Transparent" />
+                    <Ellipse Margin="5"
+                             Fill="{TemplateBinding Fill}"
+                             Stroke="{DynamicResource KitBrushOutlineStrong}"
+                             StrokeThickness="1" />
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:selected /template/ Ellipse#PART_Ring">
+            <Setter Property="Stroke" Value="{DynamicResource KitBrushPrimary}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Ellipse#PART_Ring">
+            <Setter Property="Stroke" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- ColorPicker -->
+    <ControlTheme x:Key="{x:Type kit:ColorPicker}" TargetType="kit:ColorPicker">
+        <Setter Property="MinWidth" Value="232" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="12">
+                    <kit:ColorSpectrum Height="150"
+                                       Hue="{TemplateBinding Hue}"
+                                       Saturation="{TemplateBinding Saturation, Mode=TwoWay}"
+                                       Brightness="{TemplateBinding Brightness, Mode=TwoWay}"
+                                       IsVisible="{TemplateBinding ShowSpectrum}" />
+
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12" IsVisible="{TemplateBinding ShowSpectrum}">
+                        <Border Width="40"
+                                Height="40"
+                                CornerRadius="20"
+                                VerticalAlignment="Center"
+                                Background="{TemplateBinding PreviewBrush}"
+                                BorderBrush="{DynamicResource KitBrushOutlineStrong}"
+                                BorderThickness="1" />
+                        <StackPanel Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                            <kit:ColorTrack Kind="Hue" Height="22" Maximum="360" Value="{TemplateBinding Hue, Mode=TwoWay}" />
+                            <kit:ColorTrack Kind="Alpha"
+                                            Height="22"
+                                            Color="{TemplateBinding OpaqueColor}"
+                                            Value="{TemplateBinding Alpha, Mode=TwoWay}"
+                                            IsVisible="{TemplateBinding IsAlphaEnabled}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <kit:TextField Name="PART_Hex" Size="Small" MaxLength="9" IsVisible="{TemplateBinding ShowHex}" />
+
+                    <kit:ColorPalette Name="PART_Palette"
+                                      ItemsSource="{TemplateBinding Palette}"
+                                      IsVisible="{TemplateBinding ShowPalette}" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <!-- ColorField -->
+    <ControlTheme x:Key="KitColorFieldButton" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+        <Setter Property="Padding" Value="10,0,12,0" />
+        <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightMd}" />
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        MinHeight="{TemplateBinding MinHeight}">
+                    <ContentPresenter Content="{TemplateBinding Content}" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
+        </Style>
+        <Style Selector="^:focus-visible">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:ColorField}" TargetType="kit:ColorField">
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="6">
+                    <TextBlock Name="PART_Label" Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" IsVisible="False" />
+                    <Button Name="PART_Button" Theme="{StaticResource KitColorFieldButton}">
+                        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+                            <Ellipse Width="20"
+                                     Height="20"
+                                     Fill="{TemplateBinding PreviewBrush}"
+                                     Stroke="{DynamicResource KitBrushOutlineStrong}"
+                                     StrokeThickness="1" />
+                            <TextBlock Grid.Column="1" Text="{TemplateBinding HexText}" VerticalAlignment="Center" />
+                            <Path Grid.Column="2"
+                                  Data="M0,0 L4,4 L8,0"
+                                  Stroke="{DynamicResource KitBrushForegroundMuted}"
+                                  StrokeThickness="1.5"
+                                  VerticalAlignment="Center" />
+                        </Grid>
+                    </Button>
+                    <Popup Name="PART_Popup" Placement="BottomEdgeAlignedLeft" IsLightDismissEnabled="True">
+                        <Border Width="292"
+                                Margin="0,4"
+                                Padding="14"
+                                Background="{DynamicResource KitBrushPopupBackground}"
+                                BorderBrush="{DynamicResource KitBrushPopupBorder}"
+                                BorderThickness="{DynamicResource KitBorderThin}"
+                                CornerRadius="{DynamicResource KitRadiusLg}">
+                            <kit:ColorPicker Name="PART_Picker" />
+                        </Border>
+                    </Popup>
+                    <TextBlock Name="PART_Helper" Text="{TemplateBinding SupportingText}" FontSize="{DynamicResource KitFontSizeSm}" TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundSubtle}" IsVisible="False" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:has-label /template/ TextBlock#PART_Label, ^:has-helper /template/ TextBlock#PART_Helper">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:error /template/ TextBlock#PART_Helper">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
+        </Style>
+        <Style Selector="^:error /template/ Button#PART_Button">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>
