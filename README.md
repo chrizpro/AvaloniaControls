@@ -38,6 +38,7 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 | **Snackbar** | Two-way transient message with an optional recovery action. |
 | **Dialog / AlertDialog** | In-tree modal surfaces with two-way open state, headings, and dismiss events. |
 | **Tooltip** | Compact contextual-label surface for icon-only actions and flyouts. |
+| **DataGrid** | Sortable, searchable, pageable table with single, multiple and toggle selection, resizable and flexible columns, formatted or templated cells, striping, density, and loading and empty states. Its rows are a `ListBox`. |
 
 Plus the primitives they are built from: `ProgressRing`, `Skeleton`, `SelectionSheet`.
 
@@ -85,6 +86,11 @@ Two things hang off it that are not cosmetic:
 `Button`, `Dropdown`, `Slider`, `CheckBox` and `RadioButton` derive from Avalonia's own controls, so commands, selection,
  keyboard navigation, virtualization, snapping and drag handling are the framework's rather than a
 reimplementation. `Card` and `Sheet` are new because there was nothing to derive from.
+
+`DataGrid` is the in-between case. Avalonia's own grid ships in a separate package, and this library
+references only the core one, so the grid is new — but its rows are a `ListBox`, which is where
+selection, keyboard navigation and virtualization come from. Only the columns, the header and the
+filter-sort-page view in front of the rows are this library's.
 
 The rich text editor is the clearest case. A true what-you-see editor needs a document model of
 formatted runs and a caret that moves through them, and Avalonia has no `RichTextBox`. Storing
@@ -140,7 +146,7 @@ npm run docs:playground   # republish the WebAssembly app the site embeds
 ```
 AvaloniaControls.Kit/          the library — the only thing that ships
   Adaptive/                    FormFactor, InputMode, the attached properties
-  Controls/                    Button, Card, Dropdown, Slider, Sheet, RichTextEditor
+  Controls/                    Button, Card, Dropdown, Slider, Sheet, RichTextEditor, DataGrid
   Primitives/                  ProgressRing, Skeleton, SelectionSheet, PanTracker
   Text/                        MarkdownSyntax, MarkdownRenderer
   Themes/Tokens/               colours, metrics, elevation, motion
@@ -165,7 +171,7 @@ reference, so editing a control is immediately visible in it.
 
 ```sh
 dotnet build AvaloniaControls.slnx -c Release
-dotnet test                                        # ~120 tests, and regenerates every figure
+dotnet test                                        # ~235 tests, and regenerates every figure
 dotnet run --project AvaloniaControls.Desktop      # the playground
 dotnet pack AvaloniaControls.Kit -c Release        # the nupkg
 ```
@@ -185,7 +191,10 @@ Not assertions about pixels. They cover the things that break silently:
 - **Regressions with a story.** A vertical slider is asserted to have a track *and* a fill with
   non-zero bounds at all three sizes, because two separate bugs during its build both rendered as
   "a thumb floating in space". The editor's preview is asserted to fit inside its own pane, because
-  it once measured against the full width and was then arranged into half of it.
+  it once measured against the full width and was then arranged into half of it. The data grid's
+  header cells are asserted to share their left edge and width with the cells under them, because
+  a header laid out by one panel and rows by another drift apart the moment either rounds
+  differently.
 
 ---
 
@@ -200,6 +209,9 @@ Stated so they read as decisions rather than oversights:
   the handle rather than anywhere in the content — arbitrating "scroll the list" against "close the
   sheet" mid-gesture needs a gesture layer this does not have.
 - **`RichTextEditor`** renders a markdown subset: no tables, nested lists, footnotes or inline HTML.
+- **`DataGrid`** has no in-place edit mode, multi-column sort, grouping, frozen columns or column
+  reordering, and pages only the collection it is given. A cell template can hold a two-way bound
+  editor, which covers the common editing case without a commit/cancel cycle.
 - **Safe-area insets.** Nothing yet insets itself for a notch or a home indicator. This is the next
   piece of platform work, and it is the one thing the device frame on the site cannot show the
   absence of.

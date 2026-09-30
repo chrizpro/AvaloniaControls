@@ -34,7 +34,7 @@
         <kit:DataGridColumn Header="Total" Binding="{Binding Total}" Format="N2" Alignment="Right" Width="96"/>
         <kit:DataGridColumn Header="Status" Binding="{Binding Status}" Width="108" IsResizable="False">
           <kit:DataGridColumn.CellTemplate>
-            <DataTemplate x:DataType="vm:OrderRow">
+            <DataTemplate>
               <Border Background="{DynamicResource KitBrushPrimarySubtle}" CornerRadius="{DynamicResource KitRadiusPill}" Padding="10,2">
                 <TextBlock Text="{Binding Status}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushPrimaryText}"/>
               </Border>

@@ -92,6 +92,7 @@ export default defineConfig({
           { text: 'Settings row', link: '/components/settings-row' },
           { text: 'Divider', link: '/components/divider' },
           { text: 'Badge', link: '/components/badge' },
+          { text: 'Data grid', link: '/components/data-grid' },
           { text: 'Card', link: '/components/card' },
           { text: 'Rich text editor', link: '/components/rich-text-editor' },
           { text: 'Sheet', link: '/components/sheet' },
