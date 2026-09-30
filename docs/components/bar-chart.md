@@ -9,3 +9,14 @@ Use `BarChart` to compare discrete categories. Each value becomes a separate ver
 ```
 
 Set `Accent` to give the series a semantic color; otherwise the active theme's primary color is used.
+
+## API
+
+| Property | Default | Purpose |
+| --- | --- | --- |
+| `Orientation` | `Vertical` | Switches between vertical and horizontal bars. |
+| `BarWidthRatio` | `0.62` | Controls the portion of each category slot occupied by its bar. |
+| `BarCornerRadius` | `4` | Rounds each bar. |
+| `Minimum` / `Maximum` | Auto | Fixes the value scale and supports negative ranges. |
+| `GridLineCount` | `5` | Sets 2–12 reference lines. |
+| `PlotPadding` | `12` | Insets the plotting surface. |

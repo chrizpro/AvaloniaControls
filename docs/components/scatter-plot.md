@@ -9,3 +9,9 @@ Use `ScatterPlot` to reveal correlation, clusters, and outliers across paired nu
 ```
 
 Each item is a `ChartPoint` containing an `X` and `Y` value.
+
+## API
+
+`MinimumX` and `MaximumX` fix the horizontal domain; inherited `Minimum` and `Maximum` fix the
+vertical domain. `MarkerSize`, `MarkerFill`, `MarkerOutline`, and `MarkerOutlineThickness` control
+point appearance. Grid count, brush, thickness, and plot padding are inherited from `ChartBase`.

@@ -26,6 +26,22 @@ public partial class GraphsPageViewModel : ViewModelBase
         GraphExample.Area => "Area chart", _ => "Scatter plot",
     };
     [ObservableProperty] private bool _showGridLines = true;
+    [ObservableProperty] private int _gridLineCount = 5;
+    [ObservableProperty] private ChartOrientation _barOrientation;
+    [ObservableProperty] private double _barWidthRatio = .62;
+    [ObservableProperty] private double _barCornerRadius = 4;
+    [ObservableProperty] private double _binGap;
+    [ObservableProperty] private double _lineStrokeThickness = 3;
+    [ObservableProperty] private bool _showMarkers = true;
+    [ObservableProperty] private double _lineMarkerSize = 8;
+    [ObservableProperty] private double _innerRadiusRatio;
+    [ObservableProperty] private double _startAngle = -90;
+    [ObservableProperty] private double _sliceOutlineThickness;
+    [ObservableProperty] private double _areaStrokeThickness = 3;
+    [ObservableProperty] private double _scatterMarkerSize = 10;
+    [ObservableProperty] private double _scatterOutlineThickness = 3;
+
+    public ChartOrientation[] Orientations { get; } = Enum.GetValues<ChartOrientation>();
 
     public IReadOnlyList<double> Revenue { get; } = [28, 46, 39, 68, 57, 82, 74];
     public IReadOnlyList<double> Distribution { get; } = [4, 11, 24, 31, 19, 8, 3];

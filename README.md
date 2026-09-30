@@ -1,149 +1,210 @@
 # AvaloniaControls.Kit
 
-A cross-platform Avalonia control library built on design tokens. The same assembly runs on
-desktop, Android, iOS and WebAssembly.
+A cross-platform Avalonia control library built on design tokens, with a documentation site whose
+figures and demos are the real controls rather than pictures of them.
 
-The first release ships three controls:
+Desktop first, mobile second, one assembly for both. The library references **only** the core
+`Avalonia` package — no `Avalonia.Desktop`, no `Avalonia.Browser` — which is what lets the same
+binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platform-specific variant.
 
-| Control | What it does |
-|---|---|
+```xml
+<Application.Styles>
+    <FluentTheme />
+    <kit:KitTheme />
+</Application.Styles>
+```
+
+---
+
+## The controls
+
+| Control | What it is |
+| --- | --- |
 | **Button** | Six emphasis variants, three sizes, an icon slot on either side, pill/square shapes, and a loading state that suppresses both `Click` and `Command`. |
-| **Dropdown** | Single-select field with label, helper and error text, two field treatments, a leading icon, a clear button and a loading state. Derives from `ComboBox`. |
+| **Dropdown** | Single-select field with label, helper and error text, two treatments, a leading icon, a clear button and a loading state. Opens a **sheet** instead of a popup on a phone. Derives from `ComboBox`. |
 | **Card** | Header, media, body, expandable region, footer and action slots; three surface variants with an elevation ramp; click, selection, loading, busy and empty states. |
+| **Slider** | Label with a live value readout, helper and error text, three sizes, ticks with optional snapping, both orientations, and a value bubble while dragging. Derives from `Slider`. |
+| **Sheet** | A panel that rises from the bottom over a scrim, dismissed by dragging it down, tapping outside, or Escape. The library's one mobile-first control. |
+| **RichTextEditor** | Markdown editor with a formatting toolbar, keyboard shortcuts and a live preview beside the source. Not a what-you-see editor — see its page for why. |
+| **Rating** | Keyboard-operable bounded star selector with a two-way value, configurable maximum, shared size ramp and display-only state. |
+| **Avatar** | Image or initials identity surface with circle/square forms and semantic presence indicators. |
+| **Alert** | In-context info, success, warning and error message with an optional title and two-way dismiss state. |
+| **TextField family** | `TextField`, multiline `TextArea`, `PasswordField`, `SearchBar`, and bounded `NumericField` share labels, helper/error text, filled/outlined variants, and size ramps. |
+| **Switch** | Immediate binary-setting control with compact, standard, and large touch-friendly tracks. |
+| **SegmentedButton** | Compact selectable segment for composing single- or multi-select choices. |
+| **ListItem / SettingsRow** | Touch-friendly application and settings rows with leading, supporting, trailing, value, and selected-state affordances. |
+| **Divider / Badge** | Horizontal or vertical content separation and compact count/status adornments. |
+| **LinearProgress** | Determinate or indeterminate horizontal activity indicator. |
+| **Snackbar** | Two-way transient message with an optional recovery action. |
+| **Dialog / AlertDialog** | In-tree modal surfaces with two-way open state, headings, and dismiss events. |
+| **Tooltip** | Compact contextual-label surface for icon-only actions and flyouts. |
 
-Plus two primitives — `ProgressRing` and `Skeleton` — and the token set everything resolves through.
+Plus the primitives they are built from: `ProgressRing`, `Skeleton`, `SelectionSheet`.
 
-## Install
+---
 
-```
-dotnet add package AvaloniaControls.Kit
-```
+## Four ideas the library is built on
 
-## Set up
+### 1. No control template contains a literal colour
 
-Add `KitTheme` to your application styles, after whichever base theme styles the built-in Avalonia
-controls. The library themes its own controls and leaves the rest to your base theme.
-
-```xml
-<Application xmlns="https://github.com/avaloniaui"
-             xmlns:kit="https://schemas.avaloniacontrols.dev/kit">
-    <Application.Styles>
-        <FluentTheme />
-        <kit:KitTheme />
-    </Application.Styles>
-</Application>
-```
-
-One XAML namespace covers the whole library:
-
-```xml
-xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
-```
-
-## Use
+Every visual value resolves through a named token. Restyling the whole set is a matter of
+redefining a handful of resources, not forking a template.
 
 ```xml
-<kit:Card Title="Quarterly report" Subtitle="Updated 2 minutes ago" IsExpandable="True">
-    <TextBlock Text="Revenue is up 12% on the previous quarter." TextWrapping="Wrap" />
-
-    <kit:Card.ExpandedContent>
-        <TextBlock Text="Growth came mostly from renewals." TextWrapping="Wrap" />
-    </kit:Card.ExpandedContent>
-
-    <kit:Card.Actions>
-        <StackPanel Orientation="Horizontal" Spacing="8">
-            <kit:Button Content="Dismiss" Variant="Text" Size="Small" />
-            <kit:Button Content="Open" Size="Small" />
-        </StackPanel>
-    </kit:Card.Actions>
-</kit:Card>
-```
-
-## Theming
-
-No control template in this library contains a literal colour. Every value resolves through a named
-token, so restyling the whole set means redefining a handful of resources rather than forking a
-template. Override any token by declaring a resource with the same key:
-
-```xml
-<Application.Resources>
-    <ResourceDictionary>
-        <ResourceDictionary.ThemeDictionaries>
-            <ResourceDictionary x:Key="Light">
-                <SolidColorBrush x:Key="KitBrushPrimary" Color="#FF0E7C66" />
-                <SolidColorBrush x:Key="KitBrushPrimaryHover" Color="#FF0B6754" />
-                <SolidColorBrush x:Key="KitBrushPrimaryText" Color="#FF0B6754" />
-            </ResourceDictionary>
-            <ResourceDictionary x:Key="Dark">
-                <SolidColorBrush x:Key="KitBrushPrimary" Color="#FF2AA189" />
-                <SolidColorBrush x:Key="KitBrushPrimaryHover" Color="#FF3FB89F" />
-                <SolidColorBrush x:Key="KitBrushPrimaryText" Color="#FF3FB89F" />
-            </ResourceDictionary>
-        </ResourceDictionary.ThemeDictionaries>
+<ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+        <SolidColorBrush x:Key="KitBrushPrimary" Color="#FF0E7C66" />
     </ResourceDictionary>
-</Application.Resources>
+</ResourceDictionary.ThemeDictionaries>
 ```
 
-Token families: `KitBrush*` (surfaces, outlines, foreground, accent, status, states),
-`KitSpacing1`–`8`, `KitRadiusSm`/`Md`/`Lg`/`Xl`/`Pill`, `KitFontSizeXs`–`2Xl`,
-`KitControlHeightSm`/`Md`/`Lg`, `KitShadow0`–`4`, `KitDurationFast`/`Normal`/`Slow`.
+The documentation site's CSS palette is **generated from those same resource dictionaries** by a
+test that asks the live theme for each value. The site's colours cannot drift from the library's,
+because there is one source and the site is a projection of it.
 
-## This repository
+### 2. Controls adapt on window width and input, never on the operating system
 
-| Project | Purpose |
-|---|---|
-| `AvaloniaControls.Kit` | The library. Packs to NuGet. References only the core `Avalonia` package, which is what lets one assembly serve every target. |
-| `AvaloniaControls.Kit.Tests` | Headless tests. Beyond the behaviour assertions they generate the documentation site's token stylesheet and every figure it embeds. |
-| `AvaloniaControls` | The playground application — the interactive part of the docs, embedded in each component page. |
-| `AvaloniaControls.Desktop` / `.Browser` / `.Android` / `.iOS` | Heads that host the playground. |
-| `docs/` | The documentation site: VitePress, static HTML, with the playground embedded per page. |
+`OperatingSystem.IsAndroid()` is the obvious thing to reach for and it is wrong in more cases than
+it is right: a snapped desktop window is 700px wide and wants the compact layout; a Windows tablet
+wants 44px targets; a WebAssembly build reports its platform as *the browser* whatever size it is.
 
-### The documentation site
+So every adaptive control switches on two values instead — `FormFactor` (from the window's width)
+and `InputMode` (from the last pointer event). Both are inherited attached properties, so an
+application, a test, or the device frame on the documentation site can force either one.
 
-Prose and API reference are static HTML, so they load instantly, deep-link, and answer `Ctrl+F`.
-The interactive playgrounds are the Avalonia application compiled to WebAssembly and embedded in an
-iframe, downloaded only when someone asks for it.
+Two things hang off it that are not cosmetic:
 
-Nothing on the site is hand-copied from the library:
+- **Hover stops being an affordance.** Every hover style is gated on `:pointer`, so a tap never
+  fires one. A hover state that never runs on the device it was meant for is an affordance you
+  think you have and do not.
+- **Targets clear the touch floor.** `:touch` raises every interactive control to 44px, overriding
+  the size ramp — and the slider's *knob itself* grows, not an invisible box behind it.
 
-- **Figures** are frames painted by the real controls, rendered headlessly at 2x by the test suite
-  into `docs/public/snapshots`.
-- **The palette** is resolved from the live theme by `TokenCssExport` and written out as CSS custom
-  properties, so the site cannot drift from the library.
+### 3. Derive from the framework wherever it already has the hard part
+
+`Button`, `Dropdown`, `Slider`, `CheckBox` and `RadioButton` derive from Avalonia's own controls, so commands, selection,
+ keyboard navigation, virtualization, snapping and drag handling are the framework's rather than a
+reimplementation. `Card` and `Sheet` are new because there was nothing to derive from.
+
+The rich text editor is the clearest case. A true what-you-see editor needs a document model of
+formatted runs and a caret that moves through them, and Avalonia has no `RichTextBox`. Storing
+**markdown** instead means caret, selection, undo, clipboard, input methods and accessibility all
+come from `TextBox`. What you give up is seeing bold as bold while you type it; what you get is a
+document that is a `string`. That trade is stated at the top of its documentation page, not buried.
+
+### 4. Every figure is a frame the real controls painted
+
+The images on the site are rendered by the test suite from the actual controls, in both theme
+variants, on every run. A figure cannot show something the library no longer does.
+
+This is also how the visual review happens. Rendering to PNG and *looking at the result* caught
+things that reading AXAML never would: a busy scrim that did not dim because `Opacity` on a shared
+brush does not composite, white-on-red at 4.37:1, a footer divider hanging over nothing, and a
+selection sheet that opened showing one list row out of four.
+
+---
+
+## The documentation site
+
+Static HTML with the Avalonia app embedded only where interaction is the point.
+
+An Avalonia application renders to a `<canvas>`, which means the browser cannot see inside it: text
+is not selectable, `Ctrl+F` finds nothing, and screen readers get nothing from the DOM. So the prose,
+tables and figures are documents, and only the playgrounds are a canvas.
+
+Each component page is **overview → examples → API**, and each example section carries only its own
+properties rather than one panel with everything on it. Press **Try it** and the real controls start
+running in place, compiled to WebAssembly. **Desktop / Tablet / Phone** runs that same example at
+real device dimensions with the touch code path forced.
+
+Only one example runs at a time per page — each live one is a whole WebAssembly runtime, and several
+idling behind scrolled-past headings would make the page worse than the figures it replaced.
+
+`docs:playground` versions the otherwise stable Browser bootstrap URLs on every publish. The runtime
+assets themselves are fingerprinted, so this prevents a cached older loader from requesting WASM
+files replaced by a newer deploy.
+
+Two examples prove a documented claim rather than asserting it: the button's states example counts
+command runs, so turning `IsLoading` on visibly stops the count; the card's does the same for
+"a button inside the card does not activate the card".
 
 ```sh
-dotnet test              # regenerate the token stylesheet and every figure
-npm run docs:playground  # publish the WebAssembly playground (slow; only when the app changes)
-npm run docs:dev         # serve the site with hot reload
-npm run docs:full        # playground + static build, as CI does it
+npm run docs:dev          # the documentation site
+npm run docs:playground   # republish the WebAssembly app the site embeds
 ```
 
-### Tests and snapshots
+---
+
+## Repository layout
+
+```
+AvaloniaControls.Kit/          the library — the only thing that ships
+  Adaptive/                    FormFactor, InputMode, the attached properties
+  Controls/                    Button, Card, Dropdown, Slider, Sheet, RichTextEditor
+  Primitives/                  ProgressRing, Skeleton, SelectionSheet, PanTracker
+  Text/                        MarkdownSyntax, MarkdownRenderer
+  Themes/Tokens/               colours, metrics, elevation, motion
+  Themes/Controls/             one ControlTheme per control
+
+AvaloniaControls/              the playground application, shared by every head
+AvaloniaControls.Desktop/      \
+AvaloniaControls.Browser/       |  the four heads
+AvaloniaControls.Android/       |
+AvaloniaControls.iOS/          /
+
+AvaloniaControls.Kit.Tests/    behaviour tests and the figure renderer
+docs/                          the VitePress site
+```
+
+The library never references the playground. The playground references the library by project
+reference, so editing a control is immediately visible in it.
+
+---
+
+## Building
 
 ```sh
-dotnet test
+dotnet build AvaloniaControls.slnx -c Release
+dotnet test                                        # ~120 tests, and regenerates every figure
+dotnet run --project AvaloniaControls.Desktop      # the playground
+dotnet pack AvaloniaControls.Kit -c Release        # the nupkg
 ```
 
-Writes published figures to `docs/public/snapshots` and review-only images to
-`artifacts/snapshots` — the latter is how the control themes get reviewed without launching a UI.
+Figures land in `docs/public/snapshots`; review-only images in `artifacts/snapshots`.
 
-### Running the app directly
+### What the tests actually cover
 
-```sh
-dotnet run --project AvaloniaControls.Desktop   # the playground, natively
-dotnet run --project AvaloniaControls.Browser   # the playground, in a browser
-```
+Not assertions about pixels. They cover the things that break silently:
 
-### Packing
+- **Pure logic**, with no UI at all — every markdown formatting command, including toggling off,
+  empty selections and multi-line prefixes.
+- **Behaviour a screenshot cannot show** — `IsLoading` swallowing activation, a press on a button
+  inside a card not activating the card, the dropdown opening a sheet instead of a popup below
+  600px, the sheet springing back from a short drag and leaving on a long one (driven by synthetic
+  mouse input, end to end).
+- **Regressions with a story.** A vertical slider is asserted to have a track *and* a fill with
+  non-zero bounds at all three sizes, because two separate bugs during its build both rendered as
+  "a thumb floating in space". The editor's preview is asserted to fit inside its own pane, because
+  it once measured against the full width and was then arranged into half of it.
 
-```sh
-dotnet pack AvaloniaControls.Kit -c Release
-```
+---
 
-## Requirements
+## Things that are deliberately not here
 
-- .NET 10
-- Avalonia 11.3
+Stated so they read as decisions rather than oversights:
+
+- **`Dropdown`** has no type-ahead search and no multi-select. Both change the selection model
+  rather than the template.
+- **`Slider`** is single-value. A range slider is a different value model, not a flag on this one.
+- **`Sheet`** has one resting detent, not a set of stops to drag between, and dragging works from
+  the handle rather than anywhere in the content — arbitrating "scroll the list" against "close the
+  sheet" mid-gesture needs a gesture layer this does not have.
+- **`RichTextEditor`** renders a markdown subset: no tables, nested lists, footnotes or inline HTML.
+- **Safe-area insets.** Nothing yet insets itself for a notch or a home indicator. This is the next
+  piece of platform work, and it is the one thing the device frame on the site cannot show the
+  absence of.
+
+---
 
 ## Licence
 

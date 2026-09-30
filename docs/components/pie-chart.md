@@ -8,3 +8,9 @@ precise comparisons or many categories, prefer a bar chart.
 ```xml
 <kit:PieChart Values="{Binding ChannelShare}" />
 ```
+
+## API
+
+`InnerRadiusRatio` turns a pie into a donut from `0` through `0.9`. `StartAngle` rotates the first
+slice. Supply `Palette` for application colors, or use `SliceOutline` and `SliceOutlineThickness`
+to separate adjacent slices. `PlotPadding` controls the space around the circle.

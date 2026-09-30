@@ -33,22 +33,22 @@
           </Border>
         </Grid>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBar}">
-          <kit:BarChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+          <kit:BarChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" Orientation="{Binding BarOrientation}" BarWidthRatio="{Binding BarWidthRatio}" BarCornerRadius="{Binding BarCornerRadius}" MinHeight="360"/>
         </Border>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowHistogram}">
-          <kit:Histogram Values="{Binding Distribution}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+          <kit:Histogram Values="{Binding Distribution}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" BinGap="{Binding BinGap}" MinHeight="360"/>
         </Border>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowLine}">
-          <kit:LineChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+          <kit:LineChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" StrokeThickness="{Binding LineStrokeThickness}" ShowMarkers="{Binding ShowMarkers}" MarkerSize="{Binding LineMarkerSize}" MinHeight="360"/>
         </Border>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowPie}">
-          <kit:PieChart Values="{Binding Share}" MinHeight="360"/>
+          <kit:PieChart Values="{Binding Share}" InnerRadiusRatio="{Binding InnerRadiusRatio}" StartAngle="{Binding StartAngle}" SliceOutlineThickness="{Binding SliceOutlineThickness}" MinHeight="360"/>
         </Border>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowArea}">
-          <kit:AreaChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+          <kit:AreaChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" StrokeThickness="{Binding AreaStrokeThickness}" MinHeight="360"/>
         </Border>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowScatter}">
-          <kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}" MinHeight="360"/>
+          <kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" MarkerSize="{Binding ScatterMarkerSize}" MarkerOutlineThickness="{Binding ScatterOutlineThickness}" MinHeight="360"/>
         </Border>
       </StackPanel>
       <Border Grid.Column="1" Padding="18" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" VerticalAlignment="Top">
@@ -58,6 +58,28 @@
             <TextBlock Text="Grid lines" VerticalAlignment="Center"/>
             <kit:Switch Grid.Column="1" IsChecked="{Binding ShowGridLines}"/>
           </Grid>
+          <StackPanel IsVisible="{Binding SupportsGrid}" Spacing="4"><TextBlock Text="Grid line count"/><Slider Minimum="2" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding GridLineCount}"/></StackPanel>
+          <StackPanel IsVisible="{Binding ShowBar}" Spacing="10">
+            <TextBlock Text="Orientation"/><ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding BarOrientation}"/>
+            <TextBlock Text="Bar width"/><Slider Minimum="0.1" Maximum="1" Value="{Binding BarWidthRatio}"/>
+            <TextBlock Text="Corner radius"/><Slider Minimum="0" Maximum="20" Value="{Binding BarCornerRadius}"/>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowHistogram}" Spacing="4"><TextBlock Text="Bin gap"/><Slider Minimum="0" Maximum="0.8" Value="{Binding BinGap}"/></StackPanel>
+          <StackPanel IsVisible="{Binding ShowLine}" Spacing="10">
+            <CheckBox Content="Show markers" IsChecked="{Binding ShowMarkers}"/>
+            <TextBlock Text="Stroke thickness"/><Slider Minimum="1" Maximum="10" Value="{Binding LineStrokeThickness}"/>
+            <TextBlock Text="Marker size"/><Slider Minimum="2" Maximum="24" Value="{Binding LineMarkerSize}"/>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowPie}" Spacing="10">
+            <TextBlock Text="Inner radius"/><Slider Minimum="0" Maximum="0.9" Value="{Binding InnerRadiusRatio}"/>
+            <TextBlock Text="Start angle"/><Slider Minimum="-180" Maximum="180" Value="{Binding StartAngle}"/>
+            <TextBlock Text="Slice outline"/><Slider Minimum="0" Maximum="8" Value="{Binding SliceOutlineThickness}"/>
+          </StackPanel>
+          <StackPanel IsVisible="{Binding ShowArea}" Spacing="4"><TextBlock Text="Stroke thickness"/><Slider Minimum="0" Maximum="10" Value="{Binding AreaStrokeThickness}"/></StackPanel>
+          <StackPanel IsVisible="{Binding ShowScatter}" Spacing="10">
+            <TextBlock Text="Marker size"/><Slider Minimum="2" Maximum="30" Value="{Binding ScatterMarkerSize}"/>
+            <TextBlock Text="Outline thickness"/><Slider Minimum="0" Maximum="10" Value="{Binding ScatterOutlineThickness}"/>
+          </StackPanel>
           <TextBlock Text="The controls use the active theme colors automatically. Set Accent when a series needs a semantic color."
                      TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
         </StackPanel>

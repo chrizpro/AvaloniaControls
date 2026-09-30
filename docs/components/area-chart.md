@@ -8,3 +8,8 @@ scan while preserving the shape of change.
 ```xml
 <kit:AreaChart Values="{Binding RequestsPerMinute}" ShowGridLines="False" />
 ```
+
+## API
+
+`StrokeThickness` controls the trend edge and `AreaFill` replaces the theme's subtle fill brush.
+The shared scale, accent, padding, and complete grid-line API remain available.
