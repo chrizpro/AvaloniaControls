@@ -102,4 +102,32 @@ public class SmallControlTests
         Assert.Equal(Track(bare).Bounds.Size, Track(labelled).Bounds.Size);
         Assert.True(labelled.Bounds.Width > bare.Bounds.Width);
     }
+
+    private sealed class ProbeChart : ChartBase
+    {
+        public Avalonia.Media.IBrush Series => Primary;
+    }
+
+    [AvaloniaFact]
+    public void Charts_draw_in_the_theme_colour_not_the_fallback()
+    {
+        // The lookup once checked only the chart's own resources, so every chart was royal blue.
+        var chart = new ProbeChart();
+        Show(new StackPanel { Children = { chart } });
+
+        Assert.True(Avalonia.Application.Current!.TryFindResource("KitBrushPrimary", chart.ActualThemeVariant, out var primary));
+        Assert.Same(primary, chart.Series);
+    }
+
+    [AvaloniaFact]
+    public void Rating_draws_its_stars_without_depending_on_a_font()
+    {
+        var rating = new Rating { Value = 2, Maximum = 5 };
+        Show(new StackPanel { Children = { rating } });
+
+        var stars = rating.GetVisualDescendants().OfType<Avalonia.Controls.Shapes.Path>().ToList();
+        Assert.Equal(5, stars.Count);
+        Assert.All(stars, star => Assert.NotNull(star.Fill));
+        Assert.NotEqual(stars[1].Fill, stars[2].Fill);
+    }
 }

@@ -138,20 +138,30 @@ public class Rating : TemplatedControl
         }
 
         _stars.Children.Clear();
-        TryGetResource("KitBrushPrimary", ActualThemeVariant, out var filled);
-        TryGetResource("KitBrushOutlineStrong", ActualThemeVariant, out var empty);
-        var fontSize = Size switch { ControlSize.Small => 16, ControlSize.Large => 28, _ => 22 };
+        var size = Size switch { ControlSize.Small => 16, ControlSize.Large => 28, _ => 22 };
+
         for (var index = 1; index <= Maximum; index++)
         {
-            _stars.Children.Add(new TextBlock
+            // A drawn star rather than a glyph: the glyph depends on a fallback font that a
+            // WebAssembly build does not have, and the brush was read once, so it neither drew in
+            // every environment nor followed a theme change. The resource binding does both.
+            var star = new Avalonia.Controls.Shapes.Path
             {
-                Text = "★",
-                FontSize = fontSize,
-                Foreground = (IBrush?)(index <= Value ? filled : empty),
+                Data = StarGeometry,
+                Stretch = Stretch.Uniform,
+                Width = size,
+                Height = size,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
-            });
+            };
+
+            star.Bind(Avalonia.Controls.Shapes.Shape.FillProperty, star.GetResourceObservable(index <= Value ? "KitBrushPrimary" : "KitBrushOutlineStrong"));
+            _stars.Children.Add(star);
         }
     }
+
+    private static readonly Geometry StarGeometry =
+        Geometry.Parse("M 12,1.5 L 15.1,8.3 L 22.5,9 L 16.9,14 L 18.5,21.3 L 12,17.5 L 5.5,21.3 L 7.1,14 L 1.5,9 L 8.9,8.3 Z");
+
     private void UpdatePseudoClasses()
     {
         PseudoClasses.Set(":small", Size == ControlSize.Small);

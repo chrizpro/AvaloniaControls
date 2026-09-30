@@ -29,6 +29,8 @@
                         <Grid>
                             <Path Name="PART_Checkmark"
                                   Data="M 3,9 L 7,13 L 15,4"
+                                  Stretch="Uniform"
+                                  Margin="3"
                                   Stroke="{DynamicResource KitBrushForegroundOnAccent}"
                                   StrokeThickness="2"
                                   StrokeLineCap="Round"

@@ -45,7 +45,9 @@ public abstract class ChartBase : Control
     protected double Normalize(double value) => Math.Clamp((value - EffectiveMinimum) / (EffectiveMaximum - EffectiveMinimum), 0, 1);
     protected Point PointAt(int i, double value) { var p = Plot; return new Point(Values.Count <= 1 ? p.Center.X : p.X + p.Width * i / (Values.Count - 1), p.Bottom - p.Height * Normalize(value)); }
     protected void DrawGrid(DrawingContext c, bool vertical = false) { if (!ShowGridLines || GridLineThickness <= 0) return; var p = Plot; var pen = new Pen(DefaultGrid, GridLineThickness); for (var i = 0; i < GridLineCount; i++) { var r = i / (double)(GridLineCount - 1); if (vertical) { var x = p.X + p.Width * r; c.DrawLine(pen, new Point(x, p.Y), new Point(x, p.Bottom)); } else { var y = p.Y + p.Height * r; c.DrawLine(pen, new Point(p.X, y), new Point(p.Right, y)); } } }
-    protected IBrush ResourceBrush(string key, IBrush fallback) => TryGetResource(key, ActualThemeVariant, out var value) && value is IBrush brush ? brush : fallback;
+    // TryFindResource, not TryGetResource: the latter looks only at this control's own resources, so
+    // the theme tokens were never found and every chart drew in the fallback colours.
+    protected IBrush ResourceBrush(string key, IBrush fallback) => this.TryFindResource(key, ActualThemeVariant, out var value) && value is IBrush brush ? brush : fallback;
 }
 
 public sealed class BarChart : ChartBase
