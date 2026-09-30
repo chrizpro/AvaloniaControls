@@ -27,6 +27,7 @@
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Slider.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/RichTextEditor.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Mobile.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/DataGrid.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

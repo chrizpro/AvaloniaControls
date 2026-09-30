@@ -1,0 +1,259 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls"
+                    xmlns:prim="clr-namespace:AvaloniaControls.Kit.Primitives">
+
+    <ControlTheme x:Key="{x:Type kit:DataGrid}" TargetType="kit:DataGrid">
+        <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusLg}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        ClipToBounds="True">
+                    <Grid RowDefinitions="*,Auto">
+                        <!-- Horizontal scrolling wraps the header and the rows together, so the
+                             header cannot drift from the columns under it. Vertical scrolling is the
+                             row list's own, which is what keeps the header pinned. -->
+                        <ScrollViewer Name="PART_HorizontalScroll"
+                                      HorizontalScrollBarVisibility="Auto"
+                                      VerticalScrollBarVisibility="Disabled">
+                            <Grid RowDefinitions="Auto,*">
+                                <Border Name="PART_HeaderRow"
+                                        Background="{DynamicResource KitBrushSurfaceSunken}"
+                                        BorderBrush="{DynamicResource KitBrushOutline}"
+                                        BorderThickness="0,0,0,1">
+                                    <kit:DataGridHeadersPresenter Name="PART_Headers" />
+                                </Border>
+                                <kit:DataGridRowsPresenter Name="PART_Rows" Grid.Row="1" />
+                            </Grid>
+                        </ScrollViewer>
+
+                        <ContentPresenter Name="PART_Empty"
+                                          Content="{TemplateBinding EmptyContent}"
+                                          Foreground="{DynamicResource KitBrushForegroundMuted}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          Margin="24,64,24,24"
+                                          IsHitTestVisible="False"
+                                          IsVisible="False" />
+
+                        <Border Name="PART_Busy"
+                                Background="{DynamicResource KitBrushScrim}"
+                                IsVisible="False">
+                            <prim:ProgressRing Diameter="28" StrokeThickness="3" />
+                        </Border>
+
+                        <Border Name="PART_Footer"
+                                Grid.Row="1"
+                                BorderBrush="{DynamicResource KitBrushOutline}"
+                                BorderThickness="0,1,0,0"
+                                Padding="12,6"
+                                IsVisible="False">
+                            <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="4">
+                                <TextBlock Text="{TemplateBinding PageSummary}"
+                                           FontSize="{DynamicResource KitFontSizeSm}"
+                                           Foreground="{DynamicResource KitBrushForegroundMuted}"
+                                           VerticalAlignment="Center" />
+                                <kit:Button Name="PART_PreviousPage" Grid.Column="1" Content="Previous" Variant="Text" Size="Small" />
+                                <kit:Button Name="PART_NextPage" Grid.Column="2" Content="Next" Variant="Text" Size="Small" />
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:empty /template/ ContentPresenter#PART_Empty">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:loading /template/ Border#PART_Busy">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:paged /template/ Border#PART_Footer">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:no-header /template/ Border#PART_HeaderRow">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:no-header /template/ ContentPresenter#PART_Empty">
+            <Setter Property="Margin" Value="24" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:DataGridRowsPresenter}" TargetType="kit:DataGridRowsPresenter">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ScrollViewer Name="PART_ScrollViewer"
+                              Background="{TemplateBinding Background}"
+                              HorizontalScrollBarVisibility="Disabled"
+                              VerticalScrollBarVisibility="Auto">
+                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                </ScrollViewer>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:DataGridRow}" TargetType="kit:DataGridRow">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{DynamicResource KitBrushOutline}"
+                        BorderThickness="0"
+                        MinHeight="{TemplateBinding MinHeight}">
+                    <Panel>
+                        <!-- Hover and selection are an overlay rather than the background, so they
+                             tint a striped row instead of replacing its stripe. -->
+                        <Border Name="PART_State" Background="Transparent" BorderThickness="2" BorderBrush="Transparent" />
+                        <kit:DataGridCellsPresenter Name="PART_Cells" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:alt">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceSunken}" />
+        </Style>
+        <Style Selector="^:lines /template/ Border#PART_Root">
+            <Setter Property="BorderThickness" Value="0,0,0,1" />
+        </Style>
+        <Style Selector="^:not(:touch):pointerover /template/ Border#PART_State">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_State">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_State">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+        <Style Selector="^:small">
+            <Setter Property="MinHeight" Value="32" />
+        </Style>
+        <Style Selector="^:touch">
+            <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+        <Style Selector="^:large">
+            <Setter Property="MinHeight" Value="52" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:DataGridCell}" TargetType="kit:DataGridCell">
+        <Setter Property="Padding" Value="12,6" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{DynamicResource KitBrushOutline}"
+                        BorderThickness="0"
+                        Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                      VerticalAlignment="{TemplateBinding VerticalContentAlignment}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:divided /template/ Border#PART_Root">
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:DataGridColumnHeader}" TargetType="kit:DataGridColumnHeader">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="MinHeight" Value="40" />
+        <Setter Property="ClipToBounds" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root"
+                        Background="{TemplateBinding Background}"
+                        BorderBrush="{DynamicResource KitBrushOutline}"
+                        BorderThickness="0"
+                        MinHeight="{TemplateBinding MinHeight}">
+                    <Panel>
+                        <Border Name="PART_FocusRing" BorderThickness="2" BorderBrush="Transparent" />
+                        <StackPanel Orientation="Horizontal"
+                                    Spacing="6"
+                                    Margin="{TemplateBinding Padding}"
+                                    HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                    VerticalAlignment="Center">
+                            <ContentPresenter Name="PART_ContentPresenter"
+                                              Content="{TemplateBinding Content}"
+                                              ContentTemplate="{TemplateBinding ContentTemplate}"
+                                              VerticalAlignment="Center" />
+                            <Path Name="PART_SortGlyph"
+                                  Data="M0,5 L4,0 L8,5 Z"
+                                  Fill="{DynamicResource KitBrushPrimary}"
+                                  Width="8"
+                                  Height="5"
+                                  VerticalAlignment="Center"
+                                  IsVisible="False" />
+                        </StackPanel>
+                        <Thumb Name="PART_Resize"
+                               Width="9"
+                               HorizontalAlignment="Right"
+                               Cursor="SizeWestEast"
+                               IsVisible="False">
+                            <Thumb.Template>
+                                <ControlTemplate>
+                                    <Border Background="Transparent">
+                                        <Border Width="1"
+                                                Margin="0,10"
+                                                HorizontalAlignment="Right"
+                                                Background="{DynamicResource KitBrushOutlineStrong}" />
+                                    </Border>
+                                </ControlTemplate>
+                            </Thumb.Template>
+                        </Thumb>
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:sortable">
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style Selector="^:sortable:not(:touch):pointerover">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+        <Style Selector="^:asc, ^:desc">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        </Style>
+        <Style Selector="^:asc /template/ Path#PART_SortGlyph, ^:desc /template/ Path#PART_SortGlyph">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:desc /template/ Path#PART_SortGlyph">
+            <Setter Property="RenderTransform" Value="rotate(180deg)" />
+        </Style>
+        <Style Selector="^:resizable /template/ Thumb#PART_Resize">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:divided:not(:resizable) /template/ Border#PART_Root">
+            <Setter Property="BorderThickness" Value="0,0,1,0" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+        <Style Selector="^:touch">
+            <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
+        </Style>
+    </ControlTheme>
+
+</ResourceDictionary>

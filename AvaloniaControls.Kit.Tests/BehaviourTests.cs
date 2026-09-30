@@ -29,6 +29,8 @@ public class BehaviourTests
                      new PasswordField(), new SearchBar(), new NumericField(), new Switch(), new SegmentedButton(),
                      new TopAppBar(), new BottomNavigation(), new BottomNavigationItem(),
                      new FloatingActionButton(), new SwipeActionRow(), new PullToRefresh(),
+                     new AvaloniaControls.Kit.Controls.DataGrid(), new DataGridRowsPresenter(), new DataGridRow(),
+                     new DataGridCell(), new DataGridColumnHeader(),
                  })
         {
             var window = new Window { Content = control };
