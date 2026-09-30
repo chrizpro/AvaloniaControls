@@ -1,0 +1,91 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+
+    <ControlTheme x:Key="KitFileRemoveButton" TargetType="Button">
+        <Setter Property="Width" Value="32" />
+        <Setter Property="Height" Value="32" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root" Background="Transparent" CornerRadius="16">
+                    <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushPressed}" /></Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:FileUpload}" TargetType="kit:FileUpload">
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="12">
+                    <Panel Name="PART_Zone" Background="Transparent">
+                        <!-- A dashed outline is the convention for "drop here"; Border has no dash, the rectangle does. -->
+                        <Rectangle Name="PART_Dash"
+                                   Stroke="{DynamicResource KitBrushOutlineStrong}"
+                                   StrokeThickness="1.5"
+                                   StrokeDashArray="5,4"
+                                   RadiusX="14"
+                                   RadiusY="14" />
+                        <Border Name="PART_Fill" CornerRadius="14" Background="Transparent" />
+                        <StackPanel Name="PART_Prompt" Margin="24,28" Spacing="6" HorizontalAlignment="Center">
+                            <Border Name="PART_Icon" Width="48" Height="48" CornerRadius="24" HorizontalAlignment="Center" Margin="0,0,0,6" Background="{DynamicResource KitBrushPrimarySubtle}">
+                                <Path Data="M 8,0 L 8,13 M 2,6 L 8,0 L 14,6 M 0,17 L 16,17" Stroke="{DynamicResource KitBrushPrimaryText}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                            </Border>
+                            <TextBlock Name="PART_Title" Text="{TemplateBinding Title}" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                            <TextBlock Name="PART_Hint" Text="{TemplateBinding Hint}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushForegroundMuted}" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" />
+                            <kit:Button Name="PART_Browse" Content="{TemplateBinding BrowseText}" Variant="Tonal" Size="Small" HorizontalAlignment="Center" Margin="0,8,0,0" />
+                        </StackPanel>
+                    </Panel>
+
+                    <ItemsControl ItemsSource="{Binding Files, RelativeSource={RelativeSource TemplatedParent}}">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <StackPanel Spacing="8" />
+                            </ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="kit:FileUploadEntry">
+                                <Border Padding="12,10" CornerRadius="{DynamicResource KitRadiusMd}" Background="{DynamicResource KitBrushSurfaceRaised}" BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="1">
+                                    <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+                                        <Border Width="34" Height="34" CornerRadius="{DynamicResource KitRadiusSm}" Background="{DynamicResource KitBrushSurfaceVariant}">
+                                            <Path Data="M 0,0 L 7,0 L 11,4 L 11,14 L 0,14 Z M 7,0 L 7,4 L 11,4" Stroke="{DynamicResource KitBrushForegroundMuted}" StrokeThickness="1.4" StrokeJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        </Border>
+                                        <StackPanel Grid.Column="1" Spacing="4" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                                            <TextBlock Text="{Binding StatusText}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushForegroundMuted}" Classes.failed="{Binding IsFailed}">
+                                                <TextBlock.Styles>
+                                                    <Style Selector="TextBlock.failed"><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+                                                </TextBlock.Styles>
+                                            </TextBlock>
+                                            <kit:LinearProgress Value="{Binding Progress}" IsVisible="{Binding IsUploading}" />
+                                        </StackPanel>
+                                        <Button Grid.Column="2"
+                                                Theme="{StaticResource KitFileRemoveButton}"
+                                                Content="×"
+                                                VerticalAlignment="Center"
+                                                ToolTip.Tip="Remove"
+                                                Command="{Binding $parent[kit:FileUpload].RemoveCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:drag-over /template/ Rectangle#PART_Dash"><Setter Property="Stroke" Value="{DynamicResource KitBrushPrimary}" /></Style>
+        <Style Selector="^:drag-over /template/ Border#PART_Fill"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /></Style>
+        <Style Selector="^:compact /template/ Rectangle#PART_Dash, ^:compact /template/ Border#PART_Icon, ^:compact /template/ TextBlock#PART_Title, ^:compact /template/ TextBlock#PART_Hint"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:compact /template/ StackPanel#PART_Prompt"><Setter Property="Margin" Value="0" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+        <Style Selector="^:compact /template/ kit|Button#PART_Browse"><Setter Property="Margin" Value="0" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.55" /></Style>
+    </ControlTheme>
+
+</ResourceDictionary>

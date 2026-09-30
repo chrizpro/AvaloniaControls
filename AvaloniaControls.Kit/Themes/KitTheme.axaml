@@ -32,6 +32,10 @@
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Navigation.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/MobileExtras.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/ColorPicker.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Menus.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Wayfinding.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Collections.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/FileUpload.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>
