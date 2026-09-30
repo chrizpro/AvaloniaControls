@@ -5,6 +5,18 @@
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" /></ControlTemplate></Setter>
     <Style Selector="^:vertical"><Setter Property="Width" Value="1" /><Setter Property="VerticalAlignment" Value="Stretch" /></Style>
+    <Style Selector="^:has-label">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+            <Border Height="1" Background="{TemplateBinding Background}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" VerticalAlignment="Center" />
+            <Border Grid.Column="2" Height="1" Background="{TemplateBinding Background}" VerticalAlignment="Center" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
   </ControlTheme>
   <ControlTheme x:Key="{x:Type kit:ListItem}" TargetType="kit:ListItem">
     <Setter Property="Padding" Value="16,12" /><Setter Property="MinHeight" Value="56" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
@@ -16,8 +28,36 @@
   <ControlTheme x:Key="{x:Type kit:SettingsRow}" TargetType="kit:SettingsRow" BasedOn="{StaticResource {x:Type kit:ListItem}}">
     <Setter Property="Template"><ControlTemplate><Border Background="Transparent" CornerRadius="{DynamicResource KitRadiusMd}" Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><StackPanel Spacing="2" VerticalAlignment="Center"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" /><TextBlock Text="{TemplateBinding SupportingText}" Foreground="{DynamicResource KitBrushForegroundMuted}" FontSize="{DynamicResource KitFontSizeSm}" /></StackPanel><TextBlock Grid.Column="1" Text="{TemplateBinding Value}" Foreground="{DynamicResource KitBrushForegroundMuted}" VerticalAlignment="Center" /></Grid></Border></ControlTemplate></Setter>
   </ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:Badge}" TargetType="kit:Badge"><Setter Property="Background" Value="{DynamicResource KitBrushDanger}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" /><Setter Property="Padding" Value="6,1" /><Setter Property="MinWidth" Value="18" /><Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" CornerRadius="99" Padding="{TemplateBinding Padding}" MinWidth="{TemplateBinding MinWidth}"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" /></Border></ControlTemplate></Setter><Style Selector="^:dot"><Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" /><Setter Property="Padding" Value="0" /></Style></ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:LinearProgress}" TargetType="kit:LinearProgress"><Setter Property="Height" Value="4" /><Setter Property="Template"><ControlTemplate><Border Background="{DynamicResource KitBrushSurfaceVariant}" CornerRadius="99" Height="{TemplateBinding Height}"><Border Name="PART_Value" Background="{DynamicResource KitBrushPrimary}" CornerRadius="99" Width="{TemplateBinding Value}" HorizontalAlignment="Left" /></Border></ControlTemplate></Setter><Style Selector="^:indeterminate /template/ Border#PART_Value"><Setter Property="Width" Value="40" /></Style></ControlTheme>
+  <ControlTheme x:Key="{x:Type kit:Badge}" TargetType="kit:Badge"><Setter Property="Background" Value="{DynamicResource KitBrushDanger}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeXs}" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Padding" Value="6,1" /><Setter Property="MinWidth" Value="18" /><Setter Property="MinHeight" Value="18" /><Setter Property="HorizontalAlignment" Value="Left" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" CornerRadius="99" Padding="{TemplateBinding Padding}" MinWidth="{TemplateBinding MinWidth}"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" /></Border></ControlTemplate></Setter><Style Selector="^:dot"><Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" /><Setter Property="MinWidth" Value="8" /><Setter Property="MinHeight" Value="8" /><Setter Property="Padding" Value="0" /></Style><Style Selector="^:primary"><Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" /></Style><Style Selector="^:success"><Setter Property="Background" Value="{DynamicResource KitBrushSuccess}" /></Style><Style Selector="^:warning"><Setter Property="Background" Value="{DynamicResource KitBrushWarning}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style><Style Selector="^:neutral"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style><Style Selector="^:hidden"><Setter Property="IsVisible" Value="False" /></Style></ControlTheme>
+  <ControlTheme x:Key="{x:Type kit:LinearProgress}" TargetType="kit:LinearProgress">
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimary}" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="6">
+          <Grid Name="PART_Header" ColumnDefinitions="*,Auto" IsVisible="False">
+            <TextBlock Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" />
+            <TextBlock Grid.Column="1" Text="{TemplateBinding ValueText}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushForegroundMuted}" IsVisible="{TemplateBinding ShowValue}" />
+          </Grid>
+          <Border Name="PART_Track" Background="{DynamicResource KitBrushSurfaceVariant}" CornerRadius="99" Height="{TemplateBinding MinHeight}" ClipToBounds="True">
+            <Border Name="PART_Value" Background="{TemplateBinding Foreground}" CornerRadius="99" HorizontalAlignment="Left" />
+          </Border>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:has-header /template/ Grid#PART_Header"><Setter Property="IsVisible" Value="True" /></Style>
+    <!-- Indeterminate: a segment sweeping the track, translated rather than resized, which is cheap and
+         reliable on every backend, as the skeleton shimmer is. -->
+    <Style Selector="^:indeterminate /template/ Border#PART_Value">
+      <Setter Property="Width" Value="96" />
+      <Style.Animations>
+        <Animation Duration="0:0:1.3" IterationCount="Infinite" Easing="CubicEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="TranslateTransform.X" Value="-100" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="TranslateTransform.X" Value="720" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+  </ControlTheme>
   <ControlTheme x:Key="{x:Type kit:Snackbar}" TargetType="kit:Snackbar"><Setter Property="IsVisible" Value="False" /><Setter Property="Template"><ControlTemplate><Border Background="{DynamicResource KitBrushForeground}" CornerRadius="{DynamicResource KitRadiusMd}" Padding="16,12" HorizontalAlignment="Center"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{DynamicResource KitBrushSurface}" /><Button Name="PART_ActionButton" Grid.Column="1" Content="{TemplateBinding ActionText}" IsVisible="False" /></Grid></Border></ControlTemplate></Setter><Style Selector="^:open"><Setter Property="IsVisible" Value="True" /></Style><Style Selector="^:has-action /template/ Button#PART_ActionButton"><Setter Property="IsVisible" Value="True" /></Style></ControlTheme>
   <ControlTheme x:Key="{x:Type kit:Dialog}" TargetType="kit:Dialog">
     <Setter Property="IsVisible" Value="False" />

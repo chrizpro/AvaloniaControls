@@ -1,11 +1,16 @@
 <ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
   <ControlTheme x:Key="{x:Type kit:Switch}" TargetType="kit:Switch">
-    <Setter Property="Width" Value="44" /><Setter Property="Height" Value="26" /><Setter Property="Padding" Value="3" /><Setter Property="Cursor" Value="Hand" />
-    <Setter Property="Template"><ControlTemplate><Border Name="PART_Track" Background="{DynamicResource KitBrushOutlineStrong}" CornerRadius="{DynamicResource KitRadiusPill}" Padding="{TemplateBinding Padding}"><Panel Name="PART_MovingKnobs"><Ellipse Name="PART_Thumb" Width="20" Height="20" Fill="{DynamicResource KitBrushSurfaceRaised}" HorizontalAlignment="Left" /></Panel></Border></ControlTemplate></Setter>
+    <Setter Property="Padding" Value="3" /><Setter Property="Cursor" Value="Hand" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /><Setter Property="HorizontalAlignment" Value="Left" />
+    <!-- Content, when set, names the setting, to the left of the track: the row a settings screen is
+         made of. The track keeps its own size, so a labelled switch lines up with a bare one. -->
+    <Setter Property="Template"><ControlTemplate><Grid ColumnDefinitions="*,Auto" ColumnSpacing="12" Background="Transparent"><ContentPresenter Name="PART_Label" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" IsVisible="{TemplateBinding Content, Converter={x:Static ObjectConverters.IsNotNull}}" /><Border Name="PART_Track" Grid.Column="1" Width="44" Height="26" Background="{DynamicResource KitBrushOutlineStrong}" CornerRadius="{DynamicResource KitRadiusPill}" Padding="{TemplateBinding Padding}" VerticalAlignment="Center"><Panel Name="PART_MovingKnobs"><Ellipse Name="PART_Thumb" Width="20" Height="20" Fill="{DynamicResource KitBrushSurfaceRaised}" HorizontalAlignment="Left" /></Panel></Border></Grid></ControlTemplate></Setter>
     <Style Selector="^:checked /template/ Border#PART_Track"><Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" /></Style>
     <Style Selector="^:checked /template/ Ellipse#PART_Thumb"><Setter Property="HorizontalAlignment" Value="Right" /></Style>
-    <Style Selector="^:small"><Setter Property="Width" Value="36" /><Setter Property="Height" Value="22" /></Style>
-    <Style Selector="^:large"><Setter Property="Width" Value="52" /><Setter Property="Height" Value="30" /></Style>
+    <Style Selector="^:small /template/ Border#PART_Track"><Setter Property="Width" Value="36" /><Setter Property="Height" Value="22" /></Style>
+    <Style Selector="^:small /template/ Ellipse#PART_Thumb"><Setter Property="Width" Value="16" /><Setter Property="Height" Value="16" /></Style>
+    <Style Selector="^:large /template/ Border#PART_Track"><Setter Property="Width" Value="52" /><Setter Property="Height" Value="30" /></Style>
+    <Style Selector="^:large /template/ Ellipse#PART_Thumb"><Setter Property="Width" Value="24" /><Setter Property="Height" Value="24" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Track"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /><Setter Property="Padding" Value="1" /></Style>
     <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.55" /><Setter Property="Cursor" Value="Arrow" /></Style>
   </ControlTheme>
   <ControlTheme x:Key="{x:Type kit:SegmentedButton}" TargetType="kit:SegmentedButton">
