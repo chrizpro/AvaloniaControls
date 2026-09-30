@@ -14,7 +14,9 @@ keyboard shortcut, or why something is unavailable.
 <Figure src="/snapshots/fig-tooltip-light.png" dark="/snapshots/fig-tooltip-dark.png" alt="Tooltips holding a single label, a sentence, and a shortcut with its description" />
 
 `Tooltip` is the surface, not the behaviour: put it in `ToolTip.Tip` on any control and Avalonia
-decides when to show it, or in a flyout of your own. `Content` can be any content, so a shortcut and
+decides when to show it, or in a flyout of your own. In `ToolTip.Tip` the application theme still
+draws its own tooltip frame around it; restyle `ToolTip` in your app if you want the kit surface
+alone. `Content` can be any content, so a shortcut and
 its description can sit on two lines.
 
 Keep it short. A tooltip that needs a paragraph is help text, and belongs on the page where it can
