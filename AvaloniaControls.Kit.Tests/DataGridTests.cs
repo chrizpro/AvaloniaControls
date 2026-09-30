@@ -375,9 +375,9 @@ public class DataGridTests
         grid.Columns[1].Format = "{0} years";
         Dispatcher.UIThread.RunJobs();
 
-        string?[] Texts() => grid.GetVisualDescendants().OfType<DataGridRow>().First()
+        string[] Texts() => grid.GetVisualDescendants().OfType<DataGridRow>().First()
             .GetVisualDescendants().OfType<DataGridCell>()
-            .Select(c => (c.Content as TextBlock)?.Text).ToArray();
+            .Select(c => (c.Content as TextBlock)?.Text ?? string.Empty).ToArray();
 
         Assert.Equal(["Mara", "41 years", "Oslo"], Texts());
 

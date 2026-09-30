@@ -28,6 +28,8 @@
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/RichTextEditor.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Mobile.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/DataGrid.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Navigation.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/MobileExtras.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

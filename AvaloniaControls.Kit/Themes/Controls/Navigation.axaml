@@ -1,0 +1,158 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+
+    <ControlTheme x:Key="{x:Type kit:NavigationStack}" TargetType="kit:NavigationStack">
+        <Setter Property="Background" Value="{DynamicResource KitBrushSurface}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}" ClipToBounds="True">
+                    <TransitioningContentControl Name="PART_Host"
+                                                 Content="{TemplateBinding CurrentPage}"
+                                                 ContentTemplate="{TemplateBinding PageTemplate}">
+                        <TransitioningContentControl.PageTransition>
+                            <PageSlide Duration="0:0:0.22" Orientation="Horizontal" />
+                        </TransitioningContentControl.PageTransition>
+                    </TransitioningContentControl>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:NavigationDrawer}" TargetType="kit:NavigationDrawer">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel ClipToBounds="True">
+                    <ContentPresenter Name="PART_ContentPresenter"
+                                      Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}" />
+                    <Border Name="PART_Scrim"
+                            Background="{DynamicResource KitBrushScrim}"
+                            Opacity="0"
+                            IsHitTestVisible="False">
+                        <Border.Transitions>
+                            <Transitions>
+                                <DoubleTransition Property="Opacity" Duration="0:0:0.2" Easing="CubicEaseOut" />
+                            </Transitions>
+                        </Border.Transitions>
+                    </Border>
+                    <!-- Translated off the edge while closed, from code: the distance is the width
+                         of the drawer itself, which a setter has no way to compute. -->
+                    <Border Name="PART_Drawer"
+                            Width="{TemplateBinding DrawerWidth}"
+                            HorizontalAlignment="Left"
+                            Background="{DynamicResource KitBrushSurfaceRaised}"
+                            BoxShadow="{DynamicResource KitShadow4}">
+                        <Border.Transitions>
+                            <Transitions>
+                                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.24" Easing="CubicEaseOut" />
+                            </Transitions>
+                        </Border.Transitions>
+                        <ContentPresenter Content="{TemplateBinding Drawer}"
+                                          ContentTemplate="{TemplateBinding DrawerTemplate}" />
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:open /template/ Border#PART_Scrim">
+            <Setter Property="Opacity" Value="1" />
+            <Setter Property="IsHitTestVisible" Value="True" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:Tabs}" TargetType="kit:Tabs">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <UniformGrid Rows="1" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid RowDefinitions="Auto,*" Background="{TemplateBinding Background}">
+                    <Border Background="{DynamicResource KitBrushSurfaceRaised}"
+                            BorderBrush="{DynamicResource KitBrushOutline}"
+                            BorderThickness="0,0,0,1">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </Border>
+                    <ContentPresenter Name="PART_SelectedContentHost"
+                                      Grid.Row="1"
+                                      Background="Transparent"
+                                      Content="{TemplateBinding SelectedContent}"
+                                      ContentTemplate="{TemplateBinding SelectedContentTemplate}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:Tab}" TargetType="kit:Tab">
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="MinHeight" Value="48" />
+        <Setter Property="Padding" Value="12,0" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root" Background="Transparent" MinHeight="{TemplateBinding MinHeight}">
+                    <Panel>
+                        <ContentPresenter Name="PART_ContentPresenter"
+                                          Content="{TemplateBinding Header}"
+                                          ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                          Margin="{TemplateBinding Padding}"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center" />
+                        <Border Name="PART_Indicator"
+                                Height="3"
+                                Margin="16,0"
+                                VerticalAlignment="Bottom"
+                                CornerRadius="3,3,0,0"
+                                Background="{DynamicResource KitBrushPrimary}"
+                                IsVisible="False" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:selected">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
+        </Style>
+        <Style Selector="^:selected /template/ Border#PART_Indicator">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:Pager}" TargetType="kit:Pager">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="PageTransition">
+            <PageSlide Duration="0:0:0.25" Orientation="Horizontal" />
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Grid RowDefinitions="*,Auto" Background="{TemplateBinding Background}">
+                    <ScrollViewer Name="PART_ScrollViewer"
+                                  HorizontalScrollBarVisibility="Hidden"
+                                  VerticalScrollBarVisibility="Hidden">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+                    </ScrollViewer>
+                    <kit:PageIndicator Grid.Row="1"
+                                       HorizontalAlignment="Center"
+                                       Count="{TemplateBinding ItemCount}"
+                                       SelectedIndex="{TemplateBinding SelectedIndex, Mode=TwoWay}"
+                                       IsVisible="{TemplateBinding ShowIndicator}" />
+                </Grid>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+</ResourceDictionary>

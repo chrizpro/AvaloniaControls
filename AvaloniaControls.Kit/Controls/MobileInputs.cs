@@ -1,0 +1,719 @@
+using System.Globalization;
+using System.Windows.Input;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Controls.Metadata;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Input.TextInput;
+using Avalonia.Interactivity;
+
+namespace AvaloniaControls.Kit.Controls;
+
+/// <summary>
+/// A compact pill for a filter, a choice or an entered value. Toggles like a filter chip by default;
+/// turn <see cref="IsSelectable"/> off and <see cref="IsRemovable"/> on for an input chip.
+/// </summary>
+[TemplatePart("PART_RemoveButton", typeof(Avalonia.Controls.Button))]
+[PseudoClasses(":has-icon", ":removable")]
+public class Chip : ToggleButton
+{
+    /// <summary>Defines the <see cref="Icon"/> property.</summary>
+    public static readonly StyledProperty<object?> IconProperty =
+        AvaloniaProperty.Register<Chip, object?>(nameof(Icon));
+
+    /// <summary>Defines the <see cref="IsSelectable"/> property.</summary>
+    public static readonly StyledProperty<bool> IsSelectableProperty =
+        AvaloniaProperty.Register<Chip, bool>(nameof(IsSelectable), true);
+
+    /// <summary>Defines the <see cref="IsRemovable"/> property.</summary>
+    public static readonly StyledProperty<bool> IsRemovableProperty =
+        AvaloniaProperty.Register<Chip, bool>(nameof(IsRemovable));
+
+    /// <summary>Defines the <see cref="RemoveCommand"/> property.</summary>
+    public static readonly StyledProperty<ICommand?> RemoveCommandProperty =
+        AvaloniaProperty.Register<Chip, ICommand?>(nameof(RemoveCommand));
+
+    /// <summary>Defines the <see cref="RemoveCommandParameter"/> property.</summary>
+    public static readonly StyledProperty<object?> RemoveCommandParameterProperty =
+        AvaloniaProperty.Register<Chip, object?>(nameof(RemoveCommandParameter));
+
+    /// <summary>Defines the <see cref="Removed"/> event.</summary>
+    public static readonly RoutedEvent<RoutedEventArgs> RemovedEvent =
+        RoutedEvent.Register<Chip, RoutedEventArgs>(nameof(Removed), RoutingStrategies.Bubble);
+
+    private Avalonia.Controls.Button? _remove;
+
+    /// <summary>Creates a <see cref="Chip"/>.</summary>
+    public Chip() => UpdatePseudoClasses();
+
+    /// <summary>Raised when the remove button is pressed. The chip does not remove itself.</summary>
+    public event EventHandler<RoutedEventArgs> Removed
+    {
+        add => AddHandler(RemovedEvent, value);
+        remove => RemoveHandler(RemovedEvent, value);
+    }
+
+    /// <summary>Content shown before the label.</summary>
+    public object? Icon
+    {
+        get => GetValue(IconProperty);
+        set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>Whether a press toggles <c>IsChecked</c>.</summary>
+    public bool IsSelectable
+    {
+        get => GetValue(IsSelectableProperty);
+        set => SetValue(IsSelectableProperty, value);
+    }
+
+    /// <summary>Shows a remove button after the label.</summary>
+    public bool IsRemovable
+    {
+        get => GetValue(IsRemovableProperty);
+        set => SetValue(IsRemovableProperty, value);
+    }
+
+    /// <summary>Run when the remove button is pressed.</summary>
+    public ICommand? RemoveCommand
+    {
+        get => GetValue(RemoveCommandProperty);
+        set => SetValue(RemoveCommandProperty, value);
+    }
+
+    /// <summary>Passed to <see cref="RemoveCommand"/>.</summary>
+    public object? RemoveCommandParameter
+    {
+        get => GetValue(RemoveCommandParameterProperty);
+        set => SetValue(RemoveCommandParameterProperty, value);
+    }
+
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(Chip);
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        if (_remove is not null) _remove.Click -= OnRemoveClick;
+        base.OnApplyTemplate(e);
+        _remove = e.NameScope.Find<Avalonia.Controls.Button>("PART_RemoveButton");
+        if (_remove is not null) _remove.Click += OnRemoveClick;
+    }
+
+    /// <inheritdoc />
+    protected override void Toggle()
+    {
+        if (IsSelectable)
+        {
+            base.Toggle();
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == IconProperty || change.Property == IsRemovableProperty)
+        {
+            UpdatePseudoClasses();
+        }
+    }
+
+    private void OnRemoveClick(object? sender, RoutedEventArgs e)
+    {
+        // The remove button is inside the chip, so without this its click would toggle the chip too.
+        e.Handled = true;
+
+        if (RemoveCommand?.CanExecute(RemoveCommandParameter) == true)
+        {
+            RemoveCommand.Execute(RemoveCommandParameter);
+        }
+
+        RaiseEvent(new RoutedEventArgs(RemovedEvent));
+    }
+
+    private void UpdatePseudoClasses()
+    {
+        PseudoClasses.Set(":has-icon", Icon is not null);
+        PseudoClasses.Set(":removable", IsRemovable);
+    }
+}
+
+/// <summary>A track of mutually exclusive segments, one of which is selected.</summary>
+/// <remarks>
+/// The container <see cref="SegmentedButton"/> never had. It derives from <see cref="ListBox"/>, so
+/// <c>ItemsSource</c>, <c>SelectedItem</c>, <c>SelectedIndex</c> and arrow-key navigation are the
+/// framework's.
+/// </remarks>
+public class SegmentedControl : ListBox
+{
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(SegmentedControl);
+
+    /// <inheritdoc />
+    protected override Control CreateContainerForItemOverride(object? item, int index, object? recycleKey) =>
+        new SegmentedControlItem();
+
+    /// <inheritdoc />
+    protected override bool NeedsContainerOverride(object? item, int index, out object? recycleKey) =>
+        NeedsContainer<SegmentedControlItem>(item, out recycleKey);
+}
+
+/// <summary>One segment of a <see cref="SegmentedControl"/>.</summary>
+public class SegmentedControlItem : ListBoxItem
+{
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(SegmentedControlItem);
+}
+
+/// <summary>A bounded number moved one step at a time with a minus and a plus button.</summary>
+/// <remarks>
+/// For small counts a thumb can reach: quantity, guests, copies. <see cref="NumericField"/> is the
+/// one to use when the value is typed.
+/// </remarks>
+[TemplatePart("PART_Decrease", typeof(Avalonia.Controls.Button))]
+[TemplatePart("PART_Increase", typeof(Avalonia.Controls.Button))]
+public class Stepper : RangeBase
+{
+    /// <summary>Defines the <see cref="FormatString"/> property.</summary>
+    public static readonly StyledProperty<string> FormatStringProperty =
+        AvaloniaProperty.Register<Stepper, string>(nameof(FormatString), "0.##");
+
+    /// <summary>Defines the <see cref="ValueText"/> property.</summary>
+    public static readonly DirectProperty<Stepper, string> ValueTextProperty =
+        AvaloniaProperty.RegisterDirect<Stepper, string>(nameof(ValueText), o => o.ValueText);
+
+    private Avalonia.Controls.Button? _decrease;
+    private Avalonia.Controls.Button? _increase;
+    private string _valueText = "0";
+
+    /// <summary>Creates a <see cref="Stepper"/>.</summary>
+    public Stepper() => Sync();
+
+    /// <summary>Numeric format for the value between the buttons.</summary>
+    public string FormatString
+    {
+        get => GetValue(FormatStringProperty);
+        set => SetValue(FormatStringProperty, value);
+    }
+
+    /// <summary>The value as the control shows it.</summary>
+    public string ValueText
+    {
+        get => _valueText;
+        private set => SetAndRaise(ValueTextProperty, ref _valueText, value);
+    }
+
+    /// <summary>Adds <c>SmallChange</c>, stopping at <c>Maximum</c>.</summary>
+    public void Increase() => SetCurrentValue(ValueProperty, Math.Min(Maximum, Value + SmallChange));
+
+    /// <summary>Subtracts <c>SmallChange</c>, stopping at <c>Minimum</c>.</summary>
+    public void Decrease() => SetCurrentValue(ValueProperty, Math.Max(Minimum, Value - SmallChange));
+
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(Stepper);
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        if (_decrease is not null) _decrease.Click -= OnDecreaseClick;
+        if (_increase is not null) _increase.Click -= OnIncreaseClick;
+
+        base.OnApplyTemplate(e);
+        _decrease = e.NameScope.Find<Avalonia.Controls.Button>("PART_Decrease");
+        _increase = e.NameScope.Find<Avalonia.Controls.Button>("PART_Increase");
+
+        if (_decrease is not null) _decrease.Click += OnDecreaseClick;
+        if (_increase is not null) _increase.Click += OnIncreaseClick;
+        Sync();
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+
+        if (e.Key is Key.Up or Key.Right or Key.Add)
+        {
+            Increase();
+            e.Handled = true;
+        }
+        else if (e.Key is Key.Down or Key.Left or Key.Subtract)
+        {
+            Decrease();
+            e.Handled = true;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == ValueProperty || change.Property == MinimumProperty ||
+            change.Property == MaximumProperty || change.Property == FormatStringProperty)
+        {
+            Sync();
+        }
+    }
+
+    private void OnDecreaseClick(object? sender, RoutedEventArgs e) => Decrease();
+
+    private void OnIncreaseClick(object? sender, RoutedEventArgs e) => Increase();
+
+    private void Sync()
+    {
+        ValueText = Value.ToString(FormatString, CultureInfo.CurrentCulture);
+        if (_decrease is not null) _decrease.IsEnabled = Value > Minimum;
+        if (_increase is not null) _increase.IsEnabled = Value < Maximum;
+    }
+}
+
+/// <summary>One box of a <see cref="PinField"/>.</summary>
+/// <param name="Text">What the box shows: the character, its mask, or nothing.</param>
+/// <param name="IsActive">Whether the next character typed lands here.</param>
+/// <param name="IsFilled">Whether the box holds a character.</param>
+public sealed record PinCell(string Text, bool IsActive, bool IsFilled);
+
+/// <summary>A one-time code or PIN entered into a row of single-character boxes.</summary>
+/// <remarks>
+/// Derives from <see cref="TextBox"/> and keeps a real, invisible text presenter, so the soft
+/// keyboard, paste, and one-time-code autofill are the platform's. The boxes are a drawing of
+/// <c>Text</c>, not separate fields with focus hopping between them.
+/// </remarks>
+[PseudoClasses(":error", ":complete")]
+public class PinField : TextBox
+{
+    /// <summary>Defines the <see cref="Length"/> property.</summary>
+    public static readonly StyledProperty<int> LengthProperty =
+        AvaloniaProperty.Register<PinField, int>(nameof(Length), 6, coerce: (_, v) => Math.Clamp(v, 1, 12));
+
+    /// <summary>Defines the <see cref="IsMasked"/> property.</summary>
+    public static readonly StyledProperty<bool> IsMaskedProperty =
+        AvaloniaProperty.Register<PinField, bool>(nameof(IsMasked));
+
+    /// <summary>Defines the <see cref="DigitsOnly"/> property.</summary>
+    public static readonly StyledProperty<bool> DigitsOnlyProperty =
+        AvaloniaProperty.Register<PinField, bool>(nameof(DigitsOnly), true);
+
+    /// <summary>Defines the <see cref="HasError"/> property.</summary>
+    public static readonly StyledProperty<bool> HasErrorProperty =
+        AvaloniaProperty.Register<PinField, bool>(nameof(HasError));
+
+    /// <summary>Defines the <see cref="Cells"/> property.</summary>
+    public static readonly DirectProperty<PinField, IReadOnlyList<PinCell>> CellsProperty =
+        AvaloniaProperty.RegisterDirect<PinField, IReadOnlyList<PinCell>>(nameof(Cells), o => o.Cells);
+
+    private IReadOnlyList<PinCell> _cells = [];
+    private bool _sanitizing;
+
+    /// <summary>Creates a <see cref="PinField"/>.</summary>
+    public PinField()
+    {
+        MaxLength = Length;
+        TextInputOptions.SetContentType(this, TextInputContentType.Digits);
+        UpdateCells();
+    }
+
+    /// <summary>Raised when the last box is filled.</summary>
+    public event EventHandler? Completed;
+
+    /// <summary>How many characters the code has.</summary>
+    public int Length
+    {
+        get => GetValue(LengthProperty);
+        set => SetValue(LengthProperty, value);
+    }
+
+    /// <summary>Shows a dot in place of each character.</summary>
+    public bool IsMasked
+    {
+        get => GetValue(IsMaskedProperty);
+        set => SetValue(IsMaskedProperty, value);
+    }
+
+    /// <summary>Accepts digits alone, and asks the platform for its numeric keyboard.</summary>
+    public bool DigitsOnly
+    {
+        get => GetValue(DigitsOnlyProperty);
+        set => SetValue(DigitsOnlyProperty, value);
+    }
+
+    /// <summary>Switches the boxes to their error appearance, for a code that was rejected.</summary>
+    public bool HasError
+    {
+        get => GetValue(HasErrorProperty);
+        set => SetValue(HasErrorProperty, value);
+    }
+
+    /// <summary>The boxes, as the template draws them.</summary>
+    public IReadOnlyList<PinCell> Cells
+    {
+        get => _cells;
+        private set => SetAndRaise(CellsProperty, ref _cells, value);
+    }
+
+    /// <summary>Whether every box is filled.</summary>
+    public bool IsComplete => (Text?.Length ?? 0) == Length;
+
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(PinField);
+
+    /// <inheritdoc />
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        // The base class would put the caret wherever the press landed in the invisible text. There
+        // is one place to type here, and it is the end.
+        Focus();
+        MoveCaretToEnd();
+        e.Handled = true;
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        base.OnKeyDown(e);
+        MoveCaretToEnd();
+    }
+
+    /// <inheritdoc />
+    protected override void OnGotFocus(GotFocusEventArgs e)
+    {
+        base.OnGotFocus(e);
+        MoveCaretToEnd();
+        UpdateCells();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(RoutedEventArgs e)
+    {
+        base.OnLostFocus(e);
+        UpdateCells();
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == TextProperty)
+        {
+            if (Sanitize())
+            {
+                return;
+            }
+
+            UpdateCells();
+
+            if (IsComplete)
+            {
+                Completed?.Invoke(this, EventArgs.Empty);
+            }
+        }
+        else if (change.Property == LengthProperty)
+        {
+            MaxLength = Length;
+
+            if (!Sanitize())
+            {
+                UpdateCells();
+            }
+        }
+        else if (change.Property == DigitsOnlyProperty)
+        {
+            TextInputOptions.SetContentType(this, DigitsOnly ? TextInputContentType.Digits : TextInputContentType.Normal);
+
+            if (!Sanitize())
+            {
+                UpdateCells();
+            }
+        }
+        else if (change.Property == IsMaskedProperty)
+        {
+            UpdateCells();
+        }
+        else if (change.Property == HasErrorProperty)
+        {
+            PseudoClasses.Set(":error", HasError);
+        }
+    }
+
+    /// <summary>
+    /// Drops what the field does not accept: a pasted code arrives with spaces, dashes, or more
+    /// characters than there are boxes.
+    /// </summary>
+    /// <returns>True if the text was rewritten, in which case this runs again for the new text.</returns>
+    private bool Sanitize()
+    {
+        if (_sanitizing)
+        {
+            return false;
+        }
+
+        var text = Text ?? string.Empty;
+        var kept = new string(text.Where(c => DigitsOnly ? char.IsDigit(c) : !char.IsWhiteSpace(c)).Take(Length).ToArray());
+
+        if (kept == text)
+        {
+            return false;
+        }
+
+        // Setting the text re-enters the property change, which draws the boxes and reports
+        // completion for the cleaned value; none of that is repeated here.
+        _sanitizing = true;
+        SetCurrentValue(TextProperty, kept);
+        _sanitizing = false;
+
+        MoveCaretToEnd();
+        return true;
+    }
+
+    private void MoveCaretToEnd()
+    {
+        var end = Text?.Length ?? 0;
+        SelectionStart = SelectionEnd = CaretIndex = end;
+    }
+
+    private void UpdateCells()
+    {
+        var text = Text ?? string.Empty;
+        var active = IsFocused ? Math.Min(text.Length, Length - 1) : -1;
+
+        Cells = Enumerable.Range(0, Length)
+            .Select(i => new PinCell(
+                i < text.Length ? (IsMasked ? "●" : text[i].ToString()) : string.Empty,
+                i == active,
+                i < text.Length))
+            .ToList();
+
+        PseudoClasses.Set(":complete", IsComplete);
+    }
+}
+
+/// <summary>Shared surface of <see cref="DateField"/> and <see cref="TimeField"/>: the field furniture around a picker.</summary>
+[PseudoClasses(":has-label", ":has-helper", ":error")]
+public abstract class PickerField : TemplatedControl
+{
+    /// <summary>Defines the <see cref="Label"/> property.</summary>
+    public static readonly StyledProperty<string?> LabelProperty =
+        AvaloniaProperty.Register<PickerField, string?>(nameof(Label));
+
+    /// <summary>Defines the <see cref="HelperText"/> property.</summary>
+    public static readonly StyledProperty<string?> HelperTextProperty =
+        AvaloniaProperty.Register<PickerField, string?>(nameof(HelperText));
+
+    /// <summary>Defines the <see cref="ErrorText"/> property.</summary>
+    public static readonly StyledProperty<string?> ErrorTextProperty =
+        AvaloniaProperty.Register<PickerField, string?>(nameof(ErrorText));
+
+    /// <summary>Defines the <see cref="SupportingText"/> property.</summary>
+    public static readonly DirectProperty<PickerField, string?> SupportingTextProperty =
+        AvaloniaProperty.RegisterDirect<PickerField, string?>(nameof(SupportingText), o => o.SupportingText);
+
+    private string? _supportingText;
+
+    /// <summary>Creates the field.</summary>
+    protected PickerField() => UpdateFieldState();
+
+    /// <summary>Caption above the picker.</summary>
+    public string? Label
+    {
+        get => GetValue(LabelProperty);
+        set => SetValue(LabelProperty, value);
+    }
+
+    /// <summary>Guidance below the picker.</summary>
+    public string? HelperText
+    {
+        get => GetValue(HelperTextProperty);
+        set => SetValue(HelperTextProperty, value);
+    }
+
+    /// <summary>Validation message. Non-empty switches to the error appearance and replaces <see cref="HelperText"/>.</summary>
+    public string? ErrorText
+    {
+        get => GetValue(ErrorTextProperty);
+        set => SetValue(ErrorTextProperty, value);
+    }
+
+    /// <summary>The line under the picker: the error if there is one, the helper text otherwise.</summary>
+    public string? SupportingText
+    {
+        get => _supportingText;
+        private set => SetAndRaise(SupportingTextProperty, ref _supportingText, value);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == LabelProperty || change.Property == HelperTextProperty || change.Property == ErrorTextProperty)
+        {
+            UpdateFieldState();
+        }
+    }
+
+    private void UpdateFieldState()
+    {
+        var hasError = !string.IsNullOrWhiteSpace(ErrorText);
+        SupportingText = hasError ? ErrorText : HelperText;
+        PseudoClasses.Set(":has-label", !string.IsNullOrWhiteSpace(Label));
+        PseudoClasses.Set(":has-helper", !string.IsNullOrWhiteSpace(SupportingText));
+        PseudoClasses.Set(":error", hasError);
+    }
+}
+
+/// <summary>A labelled date picker: day, month and year wheels behind a field.</summary>
+/// <remarks>
+/// The picker inside is the framework's <see cref="DatePicker"/>, whose wheels are already sized for
+/// a finger. This adds the label, helper and error text every other field in the library has.
+/// </remarks>
+public class DateField : PickerField
+{
+    /// <summary>Defines the <see cref="SelectedDate"/> property.</summary>
+    public static readonly StyledProperty<DateTimeOffset?> SelectedDateProperty =
+        AvaloniaProperty.Register<DateField, DateTimeOffset?>(nameof(SelectedDate), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+
+    /// <summary>Defines the <see cref="MinYear"/> property.</summary>
+    public static readonly StyledProperty<DateTimeOffset> MinYearProperty =
+        AvaloniaProperty.Register<DateField, DateTimeOffset>(nameof(MinYear), new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero));
+
+    /// <summary>Defines the <see cref="MaxYear"/> property.</summary>
+    public static readonly StyledProperty<DateTimeOffset> MaxYearProperty =
+        AvaloniaProperty.Register<DateField, DateTimeOffset>(nameof(MaxYear), new DateTimeOffset(2100, 12, 31, 0, 0, 0, TimeSpan.Zero));
+
+    /// <summary>The chosen date, or null. Binds two-way.</summary>
+    public DateTimeOffset? SelectedDate
+    {
+        get => GetValue(SelectedDateProperty);
+        set => SetValue(SelectedDateProperty, value);
+    }
+
+    /// <summary>The earliest year offered.</summary>
+    public DateTimeOffset MinYear
+    {
+        get => GetValue(MinYearProperty);
+        set => SetValue(MinYearProperty, value);
+    }
+
+    /// <summary>The latest year offered.</summary>
+    public DateTimeOffset MaxYear
+    {
+        get => GetValue(MaxYearProperty);
+        set => SetValue(MaxYearProperty, value);
+    }
+
+    private DatePicker? _picker;
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        if (_picker is not null) _picker.SelectedDateChanged -= OnPickerChanged;
+        base.OnApplyTemplate(e);
+        _picker = e.NameScope.Find<DatePicker>("PART_Picker");
+
+        if (_picker is not null)
+        {
+            _picker.SelectedDate = SelectedDate;
+            _picker.SelectedDateChanged += OnPickerChanged;
+        }
+    }
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == SelectedDateProperty && _picker is not null && _picker.SelectedDate != SelectedDate)
+        {
+            _picker.SelectedDate = SelectedDate;
+        }
+    }
+
+    // Wired by hand rather than with a two-way template binding: the picker assigns its own value
+    // when the wheels are confirmed, and an assignment would replace a binding on that property.
+    private void OnPickerChanged(object? sender, DatePickerSelectedValueChangedEventArgs e) =>
+        SetCurrentValue(SelectedDateProperty, _picker?.SelectedDate);
+}
+
+/// <summary>A labelled time picker: hour and minute wheels behind a field.</summary>
+public class TimeField : PickerField
+{
+    /// <summary>Defines the <see cref="SelectedTime"/> property.</summary>
+    public static readonly StyledProperty<TimeSpan?> SelectedTimeProperty =
+        AvaloniaProperty.Register<TimeField, TimeSpan?>(nameof(SelectedTime), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+
+    /// <summary>Defines the <see cref="MinuteIncrement"/> property.</summary>
+    public static readonly StyledProperty<int> MinuteIncrementProperty =
+        AvaloniaProperty.Register<TimeField, int>(nameof(MinuteIncrement), 1, coerce: (_, v) => Math.Clamp(v, 1, 59));
+
+    /// <summary>Defines the <see cref="Is24Hour"/> property.</summary>
+    public static readonly StyledProperty<bool> Is24HourProperty =
+        AvaloniaProperty.Register<TimeField, bool>(nameof(Is24Hour));
+
+    /// <summary>Defines the <see cref="ClockIdentifier"/> property.</summary>
+    public static readonly DirectProperty<TimeField, string> ClockIdentifierProperty =
+        AvaloniaProperty.RegisterDirect<TimeField, string>(nameof(ClockIdentifier), o => o.ClockIdentifier);
+
+    /// <summary>The chosen time of day, or null. Binds two-way.</summary>
+    public TimeSpan? SelectedTime
+    {
+        get => GetValue(SelectedTimeProperty);
+        set => SetValue(SelectedTimeProperty, value);
+    }
+
+    /// <summary>Step between the minutes offered: 5 or 15 for appointments.</summary>
+    public int MinuteIncrement
+    {
+        get => GetValue(MinuteIncrementProperty);
+        set => SetValue(MinuteIncrementProperty, value);
+    }
+
+    /// <summary>Uses a 24-hour clock instead of AM and PM.</summary>
+    public bool Is24Hour
+    {
+        get => GetValue(Is24HourProperty);
+        set => SetValue(Is24HourProperty, value);
+    }
+
+    /// <summary>What the inner picker is told, derived from <see cref="Is24Hour"/>.</summary>
+    public string ClockIdentifier => Is24Hour ? "24HourClock" : "12HourClock";
+
+    private TimePicker? _picker;
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        if (_picker is not null) _picker.SelectedTimeChanged -= OnPickerChanged;
+        base.OnApplyTemplate(e);
+        _picker = e.NameScope.Find<TimePicker>("PART_Picker");
+
+        if (_picker is not null)
+        {
+            _picker.SelectedTime = SelectedTime;
+            _picker.SelectedTimeChanged += OnPickerChanged;
+        }
+    }
+
+    private void OnPickerChanged(object? sender, TimePickerSelectedValueChangedEventArgs e) =>
+        SetCurrentValue(SelectedTimeProperty, _picker?.SelectedTime);
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+
+        if (change.Property == SelectedTimeProperty && _picker is not null && _picker.SelectedTime != SelectedTime)
+        {
+            _picker.SelectedTime = SelectedTime;
+        }
+
+        if (change.Property == Is24HourProperty)
+        {
+            RaisePropertyChanged(ClockIdentifierProperty, Is24Hour ? "12HourClock" : "24HourClock", ClockIdentifier);
+        }
+    }
+}
