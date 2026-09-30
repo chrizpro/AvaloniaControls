@@ -5,8 +5,8 @@ turn — volume, temperature, a bearing — and takes less room than a slider of
 
 <Example
   example="dial"
-  poster="/snapshots/dial-light.png"
-  posterDark="/snapshots/dial-dark.png"
+  poster="/snapshots/fig-dial-light.png"
+  posterDark="/snapshots/fig-dial-dark.png"
   :height="460"
   caption="Drag round a dial. Heating snaps to its ticks; Bearing goes all the way round." />
 

@@ -35,8 +35,8 @@ if it is taller than the panel. The grab handle and the title come from the cont
 
 <Example
   example="sheet-basics"
-  poster="/snapshots/sheet-anatomy-light.png"
-  posterDark="/snapshots/sheet-anatomy-dark.png"
+  poster="/snapshots/fig-sheet-anatomy-light.png"
+  posterDark="/snapshots/fig-sheet-anatomy-dark.png"
   :height="620"
   caption="Open it, then drag the handle down to close it. Watch the counter — a drag, a tap on the scrim and Escape all arrive the same way." />
 

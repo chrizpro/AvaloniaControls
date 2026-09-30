@@ -19,6 +19,8 @@ footer regions, and dismiss reasons. Put it last in a root `Panel` so it renders
 </kit:Dialog>
 ```
 
+<Figure src="/snapshots/fig-dialog-light.png" dark="/snapshots/fig-dialog-dark.png" alt="A rename dialog and a destructive AlertDialog, each over a page behind a scrim" />
+
 ## State and intent
 
 Bind `IsOpen` when dialog visibility is application state. Call `Open()` or `Close()` when handling

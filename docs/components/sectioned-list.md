@@ -5,8 +5,8 @@ and says so when it has nothing to show. Settings, contacts and feeds are all bu
 
 <Example
   example="sectioned-list"
-  poster="/snapshots/sectioned-list-light.png"
-  posterDark="/snapshots/sectioned-list-dark.png"
+  poster="/snapshots/fig-sectioned-list-light.png"
+  posterDark="/snapshots/fig-sectioned-list-dark.png"
   :height="600"
   caption="Scroll to the end and more sections arrive. Empty it to see the empty state."
   phoneOnly />
@@ -46,6 +46,14 @@ useful on its own for a failed load or a search with no results.
 ```xml
 <kit:EmptyState Icon="☁" Title="You are offline" Description="Check the connection and try again.">
     <kit:Button Content="Retry" Command="{Binding RetryCommand}" />
+</kit:EmptyState>
+```
+
+<Figure src="/snapshots/fig-empty-state-light.png" dark="/snapshots/fig-empty-state-dark.png" alt="Two empty states: offline, and no search results with a Clear search action" />
+
+```xml
+<kit:EmptyState Icon="⌕" Title="No results" Description="Nothing matched “borealis”.">
+    <kit:Button Content="Clear search" Variant="Tonal" Command="{Binding ClearSearchCommand}" />
 </kit:EmptyState>
 ```
 

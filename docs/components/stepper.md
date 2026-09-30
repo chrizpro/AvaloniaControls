@@ -5,8 +5,8 @@ counts a thumb can reach — quantity, guests, copies — where typing would be 
 
 <Example
   example="stepper"
-  poster="/snapshots/stepper-light.png"
-  posterDark="/snapshots/stepper-dark.png"
+  poster="/snapshots/fig-stepper-light.png"
+  posterDark="/snapshots/fig-stepper-dark.png"
   :height="600" />
 
 ```xml

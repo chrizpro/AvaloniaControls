@@ -5,8 +5,8 @@ queues what does not fit and dismisses each after its time.
 
 <Example
   example="toast-host"
-  poster="/snapshots/toast-host-light.png"
-  posterDark="/snapshots/toast-host-dark.png"
+  poster="/snapshots/fig-toast-host-light.png"
+  posterDark="/snapshots/fig-toast-host-dark.png"
   :height="600"
   caption="Press the buttons quickly: three show at once and the rest take a place as one leaves."
   phoneOnly />

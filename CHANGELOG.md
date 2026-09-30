@@ -6,6 +6,23 @@ All notable changes to AvaloniaControls.Kit are recorded here. This project foll
 ## [Unreleased]
 
 ### Added
+- `Badge` — `Count` capped at `MaxCount` (shown as `99+`) and hidden at zero unless `ShowZero`,
+  and `Variant` (Danger, Primary, Neutral, Success, Warning).
+- `Divider` — `Label` for a labelled break in a horizontal divider.
+- `Switch` — `Content` is shown as the setting's name beside the track.
+- `LinearProgress` — `Label`, `ShowValue`, `Fraction` and `ValueText`; the indeterminate state animates.
+- Documentation: one-component figures for every component page, and pages for `LinearProgress`
+  and `Tooltip`. The combined lists-and-feedback page is retired in their favour.
+
+### Fixed
+- `LinearProgress` bound its fill width to `Value`, so a value of 50 drew fifty pixels.
+- Charts looked their theme brushes up without walking the tree and always drew in fallback colours.
+- `Rating` stars did not render; they are now drawn paths bound to the theme.
+- `Badge` stretched to the height of its row.
+- The checkmark overflowed a small `CheckBox`.
+- The `Snackbar` action was an unstyled framework button, unreadable on the snackbar surface.
+- `TopAppBar` reserved an empty navigation slot beside a bare title.
+
 - `Button` — `Variant` (Filled, Tonal, Outlined, Text, Danger, DangerOutlined), `Size`, `Shape`,
   `Icon`/`IconTemplate`/`IconPlacement`, `IsLoading`, `IsFullWidth`.
 - `Dropdown` — `Label`, `HelperText`, `ErrorText`, `Variant`, `Size`, `Icon`, `IsClearable`,

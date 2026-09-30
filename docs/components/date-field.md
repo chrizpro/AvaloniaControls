@@ -5,8 +5,8 @@ picker, so they sit in a form like every other field in the library.
 
 <Example
   example="date-field"
-  poster="/snapshots/date-field-light.png"
-  posterDark="/snapshots/date-field-dark.png"
+  poster="/snapshots/fig-date-field-light.png"
+  posterDark="/snapshots/fig-date-field-dark.png"
   :height="600"
   caption="Press a field to open its wheels." />
 

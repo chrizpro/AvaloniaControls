@@ -5,8 +5,8 @@ switcher, a time range, a unit.
 
 <Example
   example="segmented-control"
-  poster="/snapshots/segmented-control-light.png"
-  posterDark="/snapshots/segmented-control-dark.png"
+  poster="/snapshots/fig-segmented-control-light.png"
+  posterDark="/snapshots/fig-segmented-control-dark.png"
   :height="600" />
 
 ```xml

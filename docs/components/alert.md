@@ -15,8 +15,8 @@ return. `Dismissing` is cancellable; derived alert families can override `OnDism
 `OnDismissed`, and `OnRestored` while ordinary screens use events.
 
 <Example example="alert"
-  poster="/snapshots/feedback-components-light.png"
-  posterDark="/snapshots/feedback-components-dark.png"
+  poster="/snapshots/fig-alert-severities-light.png"
+  posterDark="/snapshots/fig-alert-severities-dark.png"
   :height="560"
   caption="Change severity, edit the message, or dismiss the live alert." />
 

@@ -20,7 +20,7 @@ public class GraphComponentSnapshots
     [InlineData(GraphExample.Area, "area-chart", "Dark")]
     [InlineData(GraphExample.Scatter, "scatter-plot", "Light")]
     [InlineData(GraphExample.Scatter, "scatter-plot", "Dark")]
-    public void Focused_graph(GraphExample example, string name, string theme) => SnapshotHarness.CaptureFigure(
+    public void Focused_graph(GraphExample example, string name, string theme) => SnapshotHarness.Capture(
         $"{name}-{theme.ToLowerInvariant()}", theme, 900, 620,
         new GraphsPageView { DataContext = new GraphsPageViewModel(example) });
 }

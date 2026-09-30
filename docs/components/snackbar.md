@@ -21,6 +21,8 @@ For reusable variants, override `OnOpening`, `OnOpened`, `OnClosing`, `OnClosed`
 `OnActionInvoked`. For many fire-and-forget messages, use [`ToastHost`](/components/toast-host)
 instead.
 
+<Figure src="/snapshots/fig-snackbar-light.png" dark="/snapshots/fig-snackbar-dark.png" alt="A snackbar with a message, and one with an Undo action" />
+
 ## API
 
 <Api :rows="[

@@ -106,6 +106,8 @@ export default defineConfig({
           { text: 'Avatar', link: '/components/avatar' },
           { text: 'Alert', link: '/components/alert' },
           { text: 'Snackbar', link: '/components/snackbar' },
+          { text: 'Linear progress', link: '/components/linear-progress' },
+          { text: 'Tooltip', link: '/components/tooltip' },
           { text: 'List item', link: '/components/list-item' },
           { text: 'Settings row', link: '/components/settings-row' },
           { text: 'Divider', link: '/components/divider' },

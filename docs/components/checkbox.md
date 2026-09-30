@@ -22,8 +22,8 @@ Use the mixed state only to report a partial selection, usually on a parent sett
 
 <Example
   example="checkbox-states"
-  poster="/snapshots/toggles-states-light.png"
-  posterDark="/snapshots/toggles-states-dark.png"
+  poster="/snapshots/fig-checkbox-states-light.png"
+  posterDark="/snapshots/fig-checkbox-states-dark.png"
   :height="480"
   caption="Enable three-state, then clear IsChecked to display the mixed mark." />
 
@@ -37,6 +37,22 @@ Use the mixed state only to report a partial selection, usually on a parent sett
 Set `IsThreeState="True"` before allowing `IsChecked` to be `null`. The underlying Avalonia control
 continues to cycle and announce the state correctly.
 
+## A group
+
+A set of independent options is a column of checkboxes under one caption. Each binds to its own
+property; nothing links them.
+
+<Figure src="/snapshots/fig-checkbox-group-light.png" dark="/snapshots/fig-checkbox-group-dark.png" alt="A caption above four checkboxes, two of them checked" />
+
+```xml
+<StackPanel Spacing="10">
+    <TextBlock Text="Notify me about" />
+    <kit:CheckBox Content="Mentions" IsChecked="{Binding NotifyMentions}" />
+    <kit:CheckBox Content="Replies to my comments" IsChecked="{Binding NotifyReplies}" />
+    <kit:CheckBox Content="New followers" IsChecked="{Binding NotifyFollowers}" />
+</StackPanel>
+```
+
 ## Size and touch
 
 `Size` changes the visible indicator and type size together. It shares the `Small`, `Medium` and
@@ -45,8 +61,8 @@ minimum target; density is a pointer concern, not something a phone user should 
 
 <Example
   example="checkbox-sizing"
-  poster="/snapshots/toggles-sizing-light.png"
-  posterDark="/snapshots/toggles-sizing-dark.png"
+  poster="/snapshots/fig-checkbox-sizing-light.png"
+  posterDark="/snapshots/fig-checkbox-sizing-dark.png"
   :height="420" />
 
 ## API

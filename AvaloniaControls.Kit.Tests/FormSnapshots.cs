@@ -6,7 +6,7 @@ using Xunit;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>Published light and dark visual coverage for the Phase 1 form-control family.</summary>
+/// <summary>Review-only render (the published figure is drawn by <see cref="DocsFigures"/>). Published light and dark visual coverage for the Phase 1 form-control family.</summary>
 public class FormSnapshots
 {
     [AvaloniaTheory]
@@ -14,7 +14,7 @@ public class FormSnapshots
     [InlineData("Dark")]
     public void Fields(string theme)
     {
-        SnapshotHarness.CaptureFigure($"form-controls-{theme.ToLowerInvariant()}", theme, 560, 500,
+        SnapshotHarness.Capture($"form-controls-{theme.ToLowerInvariant()}", theme, 560, 500,
             new StackPanel
             {
                 Margin = new Thickness(24), Spacing = 14,

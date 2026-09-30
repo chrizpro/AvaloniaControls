@@ -5,8 +5,8 @@ answer to a context menu.
 
 <Example
   example="action-sheet"
-  poster="/snapshots/action-sheet-light.png"
-  posterDark="/snapshots/action-sheet-dark.png"
+  poster="/snapshots/fig-action-sheet-light.png"
+  posterDark="/snapshots/fig-action-sheet-dark.png"
   :height="600"
   caption="Press Show actions, then choose one."
   phoneOnly />

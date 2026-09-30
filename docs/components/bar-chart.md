@@ -2,7 +2,7 @@
 
 Use `BarChart` to compare discrete categories. Each value becomes a separate vertical bar.
 
-<Example example="bar-chart" poster="/snapshots/bar-chart-light.png" posterDark="/snapshots/bar-chart-dark.png" :height="620" />
+<Example example="bar-chart" poster="/snapshots/fig-bar-chart-light.png" posterDark="/snapshots/fig-bar-chart-dark.png" :height="620" />
 
 ```xml
 <kit:BarChart Values="{Binding QuarterlyRevenue}" ShowGridLines="True" />
@@ -23,3 +23,14 @@ Set `Accent` to give the series a semantic color; otherwise the active theme's p
 
 All chart types inherit `SetValues()`, `ClearValues()`, `TryGetValue()`, and `DataChanged`. These are
 useful for streaming or imperative data sources while `Values` remains the normal bindable API.
+
+## Variations
+
+```xml
+<kit:BarChart Values="{Binding Revenue}" Orientation="Horizontal" />
+<kit:BarChart Values="{Binding Margin}" Minimum="-10" Maximum="20" />
+<kit:BarChart Values="{Binding Revenue}" BarCornerRadius="0" BarWidthRatio="0.35" ShowGridLines="False" />
+```
+
+With a fixed `Minimum` below zero, bars grow up or down from the zero line rather than from the
+bottom of the plot.

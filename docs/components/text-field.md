@@ -6,7 +6,27 @@ A single-line field with label, helper/error text, filled and outlined treatment
 <kit:TextField Label="Name" Text="{Binding Name}" HelperText="Shown to your team" IsClearable="True" />
 ```
 
-<Example example="text-field" poster="/snapshots/text-field-light.png" posterDark="/snapshots/text-field-dark.png" :height="360" caption="The same native editing, selection, IME and keyboard behavior is retained from Avalonia TextBox." />
+<Example example="text-field" poster="/snapshots/fig-text-field-variants-light.png" posterDark="/snapshots/fig-text-field-variants-dark.png" :height="360" caption="The same native editing, selection, IME and keyboard behavior is retained from Avalonia TextBox." />
+
+## Validation and disabled
+
+`ErrorText` is the switch: a non-empty value turns the outline to the danger colour and takes the
+place of `HelperText`, so there is nothing to clear to show one or the other.
+
+<Figure src="/snapshots/fig-text-field-validation-light.png" dark="/snapshots/fig-text-field-validation-dark.png" alt="A field in its error state beside a disabled field" />
+
+```xml
+<kit:TextField Label="Email"
+               Text="{Binding Email}"
+               HelperText="We never share it"
+               ErrorText="{Binding EmailError}" />
+```
+
+## Sizes
+
+<Figure src="/snapshots/fig-text-field-sizes-light.png" dark="/snapshots/fig-text-field-sizes-dark.png" alt="Small, medium and large text fields" />
+
+`Size` sets the height and type together. On touch, every size is raised to the 44px target floor.
 
 ## API
 

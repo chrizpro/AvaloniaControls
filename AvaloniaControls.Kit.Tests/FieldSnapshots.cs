@@ -6,7 +6,7 @@ using Xunit;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>Dedicated documentation posters keep each field discoverable on its own page.</summary>
+/// <summary>Review-only render (the published figure is drawn by <see cref="DocsFigures"/>). Dedicated documentation posters keep each field discoverable on its own page.</summary>
 public class FieldSnapshots
 {
     [AvaloniaTheory]
@@ -23,7 +23,7 @@ public class FieldSnapshots
         Capture(theme, "segmented-button", new SegmentedButton { Content = "Grid", IsChecked = true });
     }
 
-    private static void Capture(string theme, string name, Control control) => SnapshotHarness.CaptureFigure(
+    private static void Capture(string theme, string name, Control control) => SnapshotHarness.Capture(
         $"{name}-{theme.ToLowerInvariant()}", theme, 520, 180,
         new Border { Padding = new Thickness(24), Child = control });
 }

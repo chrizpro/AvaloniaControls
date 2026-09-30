@@ -25,13 +25,26 @@ radio button answers a question, so "Express delivery" is better than "Option 2"
 
 <Example
   example="radio-button-states"
-  poster="/snapshots/toggles-states-light.png"
-  posterDark="/snapshots/toggles-states-dark.png"
+  poster="/snapshots/fig-radio-button-states-light.png"
+  posterDark="/snapshots/fig-radio-button-states-dark.png"
   :height="480"
   caption="Choose an option, then turn Enabled off to inspect the disabled treatment." />
 
 A group should normally have one checked option when it becomes usable. If no selection is valid,
 make the field required and explain what must be selected instead of disguising a missing value.
+
+## A group
+
+<Figure src="/snapshots/fig-radio-button-group-light.png" dark="/snapshots/fig-radio-button-group-dark.png" alt="Three radio buttons under a caption, the middle one selected" />
+
+```xml
+<kit:RadioButton Content="Monthly" GroupName="Billing" IsChecked="{Binding IsMonthly}" />
+<kit:RadioButton Content="Yearly — two months free" GroupName="Billing" IsChecked="{Binding IsYearly}" />
+<kit:RadioButton Content="Lifetime" GroupName="Billing" IsChecked="{Binding IsLifetime}" />
+```
+
+For two to five short options shown side by side, a
+[segmented control](/components/segmented-control) takes less room and says the same thing.
 
 ## Size and touch
 
@@ -40,8 +53,8 @@ then the entire row is raised to the 44px target when the last input was a finge
 
 <Example
   example="radio-button-sizing"
-  poster="/snapshots/toggles-sizing-light.png"
-  posterDark="/snapshots/toggles-sizing-dark.png"
+  poster="/snapshots/fig-radio-button-sizing-light.png"
+  posterDark="/snapshots/fig-radio-button-sizing-dark.png"
   :height="420" />
 
 ## API

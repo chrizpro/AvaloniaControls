@@ -5,8 +5,8 @@ strip, a hex field, and a palette of swatches. All of them edit the one `Color`.
 
 <Example
   example="color-picker"
-  poster="/snapshots/color-picker-light.png"
-  posterDark="/snapshots/color-picker-dark.png"
+  poster="/snapshots/fig-color-picker-light.png"
+  posterDark="/snapshots/fig-color-picker-dark.png"
   :height="600"
   caption="Drag in the square, move the hue strip, type a hex value or press a swatch." />
 
@@ -57,8 +57,8 @@ picker when pressed. It has the same `Label`, `HelperText` and `ErrorText` as ev
 
 <Example
   example="color-field"
-  poster="/snapshots/color-field-light.png"
-  posterDark="/snapshots/color-field-dark.png"
+  poster="/snapshots/fig-color-field-light.png"
+  posterDark="/snapshots/fig-color-field-dark.png"
   :height="440"
   caption="Press a field to open the picker. On a phone it opens in a sheet." />
 

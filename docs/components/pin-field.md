@@ -4,8 +4,8 @@
 
 <Example
   example="pin-field"
-  poster="/snapshots/pin-field-light.png"
-  posterDark="/snapshots/pin-field-dark.png"
+  poster="/snapshots/fig-pin-field-light.png"
+  posterDark="/snapshots/fig-pin-field-dark.png"
   :height="600"
   caption="Type, paste a code with spaces in it, or turn masking on." />
 

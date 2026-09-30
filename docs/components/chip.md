@@ -4,8 +4,8 @@ A `Chip` is a compact pill for a filter, a choice, or an entered value.
 
 <Example
   example="chip"
-  poster="/snapshots/chip-light.png"
-  posterDark="/snapshots/chip-dark.png"
+  poster="/snapshots/fig-chip-light.png"
+  posterDark="/snapshots/fig-chip-dark.png"
   :height="600"
   caption="Filter chips toggle. Input chips do not, and carry a remove button." />
 

@@ -9,8 +9,8 @@ A compact person or entity representation with image, initials fallback, shape a
 When `Source` is supplied it fills the avatar; `Initials` remains the lightweight fallback for unavailable images.
 
 <Example example="avatar"
-  poster="/snapshots/feedback-components-light.png"
-  posterDark="/snapshots/feedback-components-dark.png"
+  poster="/snapshots/fig-avatar-light.png"
+  posterDark="/snapshots/fig-avatar-dark.png"
   :height="500"
   caption="Change initials, shape, status and size in the live control." />
 

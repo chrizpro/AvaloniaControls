@@ -37,8 +37,8 @@ order they arrived in.
 
 <Example
   example="data-grid-basics"
-  poster="/snapshots/data-grid-basics-light.png"
-  posterDark="/snapshots/data-grid-basics-dark.png"
+  poster="/snapshots/fig-data-grid-basics-light.png"
+  posterDark="/snapshots/fig-data-grid-basics-dark.png"
   :height="620"
   caption="Sorted by Total, descending. Type in the search field to filter across every column." />
 
@@ -75,8 +75,8 @@ A column is not a control. It describes cells and the grid builds them, which is
 
 <Example
   example="data-grid-columns"
-  poster="/snapshots/data-grid-columns-light.png"
-  posterDark="/snapshots/data-grid-columns-dark.png"
+  poster="/snapshots/fig-data-grid-columns-light.png"
+  posterDark="/snapshots/fig-data-grid-columns-dark.png"
   :height="620"
   caption="Drag the edge of a header to resize. Status uses a cell template and is not resizable." />
 
@@ -118,8 +118,8 @@ raised when either moves.
 
 <Example
   example="data-grid-selection"
-  poster="/snapshots/data-grid-selection-light.png"
-  posterDark="/snapshots/data-grid-selection-dark.png"
+  poster="/snapshots/fig-data-grid-selection-light.png"
+  posterDark="/snapshots/fig-data-grid-selection-dark.png"
   :height="620"
   caption="Double-click a row, or select one and press Enter, to raise RowActivated." />
 
@@ -144,14 +144,16 @@ separate from selection so that arrowing through a list does not open everything
 
 <Example
   example="data-grid-paging"
-  poster="/snapshots/data-grid-paging-light.png"
-  posterDark="/snapshots/data-grid-paging-dark.png"
+  poster="/snapshots/fig-data-grid-paging-light.png"
+  posterDark="/snapshots/fig-data-grid-paging-dark.png"
   :height="620"
   caption="Set rows per page to 0 to turn paging off. Search for something absent to see the empty state." />
 
 Paging is the last step of the view, so it pages what the filter left and in the order the sort put
 it. Changing the filter, the sort or the page size returns to the first page, because "page 4" of a
 different result set is not a place anyone meant to be.
+
+<Figure src="/snapshots/fig-data-grid-states-light.png" dark="/snapshots/fig-data-grid-states-dark.png" alt="A grid showing its empty content after a search that matches nothing, beside a grid covered by its loading scrim" />
 
 `IsLoading` covers the rows with a scrim and a progress ring. `EmptyContent` is shown when there are
 no rows — including when a filter matches nothing, which is the case worth wording specifically.

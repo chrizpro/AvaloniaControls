@@ -30,11 +30,11 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 | **Avatar** | Image or initials identity surface with circle/square forms and semantic presence indicators. |
 | **Alert** | In-context info, success, warning and error message with an optional title and two-way dismiss state. |
 | **TextField family** | `TextField`, multiline `TextArea`, `PasswordField`, `SearchBar`, and bounded `NumericField` share labels, helper/error text, filled/outlined variants, and size ramps. |
-| **Switch** | Immediate binary-setting control with compact, standard, and large touch-friendly tracks. |
+| **Switch** | Immediate binary-setting control with three track sizes, and an optional label that turns it into a full settings row. |
 | **SegmentedButton** | Compact selectable segment for composing single- or multi-select choices. |
 | **ListItem / SettingsRow** | Touch-friendly application and settings rows with leading, supporting, trailing, value, and selected-state affordances. |
-| **Divider / Badge** | Horizontal or vertical content separation and compact count/status adornments. |
-| **LinearProgress** | Determinate or indeterminate horizontal activity indicator. |
+| **Divider / Badge** | Horizontal or vertical separation, optionally labelled (`OR`, a date); and counts capped at `99+` that hide at zero, dots and short text in five colour variants. |
+| **LinearProgress** | Determinate or indeterminate horizontal progress, with an optional label and percentage. |
 | **Snackbar** | Two-way transient message with an optional recovery action. |
 | **Dialog / AlertDialog** | In-tree modal surfaces with two-way open state, headings, and dismiss events. |
 | **Tooltip** | Compact contextual-label surface for icon-only actions and flyouts. |
@@ -116,6 +116,13 @@ document that is a `string`. That trade is stated at the top of its documentatio
 The images on the site are rendered by the test suite from the actual controls, in both theme
 variants, on every run. A figure cannot show something the library no longer does.
 
+Each figure shows **one component**, in the configurations its page talks about: no option panels,
+no neighbouring controls. They are composed in `DocsFigures` rather than taken from the playground
+views, because a playground is the right shape for trying a control and the wrong one for a picture
+of it. Drawing them that way found four bugs the playground screenshots had been hiding: charts that
+never picked up the theme colour, rating stars that did not render, a checkmark that overflowed the
+small checkbox, and a snackbar action drawn dark on dark.
+
 This is also how the visual review happens. Rendering to PNG and *looking at the result* caught
 things that reading AXAML never would: a busy scrim that did not dim because `Opacity` on a shared
 brush does not composite, white-on-red at 4.37:1, a footer divider hanging over nothing, and a
@@ -185,7 +192,7 @@ reference, so editing a control is immediately visible in it.
 
 ```sh
 dotnet build AvaloniaControls.slnx -c Release
-dotnet test                                        # ~300 tests, and regenerates every figure
+dotnet test                                        # ~350 tests, and regenerates every figure
 dotnet run --project AvaloniaControls.Desktop      # the playground
 dotnet pack AvaloniaControls.Kit -c Release        # the nupkg
 ```

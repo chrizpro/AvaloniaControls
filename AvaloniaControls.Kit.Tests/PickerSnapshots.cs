@@ -16,7 +16,7 @@ public class PickerSnapshots
     [InlineData(PickerExample.ColorField, "color-field", "Light", 660, 400)]
     [InlineData(PickerExample.ColorField, "color-field", "Dark", 660, 400)]
     public void Focused_picker(PickerExample example, string name, string theme, double width, double height) =>
-        SnapshotHarness.CaptureFigure(
+        SnapshotHarness.Capture(
             $"{name}-{theme.ToLowerInvariant()}", theme, width, height,
             new Panel { Children = { new PickersPageView { DataContext = new PickersPageViewModel(example) } } });
 }

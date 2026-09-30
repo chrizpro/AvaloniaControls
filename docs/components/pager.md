@@ -5,8 +5,8 @@ Onboarding, image galleries and card carousels are all this.
 
 <Example
   example="pager"
-  poster="/snapshots/pager-light.png"
-  posterDark="/snapshots/pager-dark.png"
+  poster="/snapshots/fig-pager-light.png"
+  posterDark="/snapshots/fig-pager-dark.png"
   :height="600"
   caption="Swipe between the pages, or press a dot."
   phoneOnly />

@@ -5,8 +5,8 @@ sideways to move between them.
 
 <Example
   example="tabs"
-  poster="/snapshots/tabs-light.png"
-  posterDark="/snapshots/tabs-dark.png"
+  poster="/snapshots/fig-tabs-light.png"
+  posterDark="/snapshots/fig-tabs-dark.png"
   :height="600"
   caption="Swipe the page, or press a tab. The button inside the first page still takes an ordinary press."
   phoneOnly />

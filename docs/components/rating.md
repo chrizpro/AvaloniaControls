@@ -9,8 +9,8 @@ A keyboard-operable, bounded star rating.
 `Value` is two-way and always constrained from zero through `Maximum`. Click a star or use arrow keys; Home clears and End selects the maximum.
 
 <Example example="rating"
-  poster="/snapshots/feedback-components-light.png"
-  posterDark="/snapshots/feedback-components-dark.png"
+  poster="/snapshots/fig-rating-light.png"
+  posterDark="/snapshots/fig-rating-dark.png"
   :height="520"
   caption="Try pointer and keyboard selection, then switch it to display-only." />
 

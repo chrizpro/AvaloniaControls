@@ -10,7 +10,7 @@ using KitRadioButton = AvaloniaControls.Kit.Controls.RadioButton;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>Published visual coverage for the check box and radio button themes.</summary>
+/// <summary>Review-only render (the published figure is drawn by <see cref="DocsFigures"/>). Published visual coverage for the check box and radio button themes.</summary>
 public class ToggleSnapshots
 {
     [AvaloniaTheory]
@@ -18,7 +18,7 @@ public class ToggleSnapshots
     [InlineData("Dark")]
     public void States(string theme)
     {
-        SnapshotHarness.CaptureFigure($"toggles-states-{theme.ToLowerInvariant()}", theme, 560, 210,
+        SnapshotHarness.Capture($"toggles-states-{theme.ToLowerInvariant()}", theme, 560, 210,
             new StackPanel
             {
                 Spacing = 18,
@@ -43,7 +43,7 @@ public class ToggleSnapshots
     [InlineData("Dark")]
     public void Sizing(string theme)
     {
-        SnapshotHarness.CaptureFigure($"toggles-sizing-{theme.ToLowerInvariant()}", theme, 560, 170,
+        SnapshotHarness.Capture($"toggles-sizing-{theme.ToLowerInvariant()}", theme, 560, 170,
             new StackPanel
             {
                 Spacing = 18,

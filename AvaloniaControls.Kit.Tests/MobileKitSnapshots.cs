@@ -44,7 +44,7 @@ public class MobileKitSnapshots
         // effective viewport comes out short and anything virtualized or scrolled is cut off.
         var host = new Panel { Children = { view } };
 
-        SnapshotHarness.CaptureFigure($"{name}-{theme.ToLowerInvariant()}", theme, 390, 580, host, after: () =>
+        SnapshotHarness.Capture($"{name}-{theme.ToLowerInvariant()}", theme, 390, 580, host, after: () =>
         {
             // Each figure shows its control doing the thing it is for, not waiting to be pressed.
             switch (example)

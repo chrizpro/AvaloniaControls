@@ -42,7 +42,7 @@ public class DataGridSnapshots
         // virtualizing row list realizes half its rows. One plain element in between fixes it.
         var host = new Panel { Children = { view } };
 
-        SnapshotHarness.CaptureFigure($"{name}-{theme.ToLowerInvariant()}", theme, 900, 620, host, after: () =>
+        SnapshotHarness.Capture($"{name}-{theme.ToLowerInvariant()}", theme, 900, 620, host, after: () =>
         {
             if (example == DataGridExample.Basics &&
                 view.FindControl<Kit.Controls.DataGrid>("OrdersGrid") is { } grid)

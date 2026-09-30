@@ -5,8 +5,8 @@ between them. It is the piece every phone app otherwise writes for itself.
 
 <Example
   example="navigation-stack"
-  poster="/snapshots/navigation-stack-light.png"
-  posterDark="/snapshots/navigation-stack-dark.png"
+  poster="/snapshots/fig-navigation-stack-light.png"
+  posterDark="/snapshots/fig-navigation-stack-dark.png"
   :height="600"
   caption="Open a project, go a level deeper, then come back with the bar button."
   phoneOnly />

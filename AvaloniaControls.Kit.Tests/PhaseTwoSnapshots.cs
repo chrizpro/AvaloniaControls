@@ -6,7 +6,7 @@ using Xunit;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>One visual poster per Phase 2 component for individual documentation pages.</summary>
+/// <summary>Review-only render (the published figure is drawn by <see cref="DocsFigures"/>). One visual poster per Phase 2 component for individual documentation pages.</summary>
 public class PhaseTwoSnapshots
 {
     [AvaloniaTheory]
@@ -23,6 +23,6 @@ public class PhaseTwoSnapshots
         Capture(theme, "tooltip", new Tooltip { Content = "Helpful context" });
     }
 
-    private static void Capture(string theme, string name, Control control) => SnapshotHarness.CaptureFigure($"{name}-{theme.ToLowerInvariant()}", theme, 520, 160, new Border { Padding = new Thickness(24), Child = control });
+    private static void Capture(string theme, string name, Control control) => SnapshotHarness.Capture($"{name}-{theme.ToLowerInvariant()}", theme, 520, 160, new Border { Padding = new Thickness(24), Child = control });
 }
 

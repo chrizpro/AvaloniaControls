@@ -5,8 +5,8 @@ destinations that do not fit in a `BottomNavigation`.
 
 <Example
   example="navigation-drawer"
-  poster="/snapshots/navigation-drawer-light.png"
-  posterDark="/snapshots/navigation-drawer-dark.png"
+  poster="/snapshots/fig-navigation-drawer-light.png"
+  posterDark="/snapshots/fig-navigation-drawer-dark.png"
   :height="600"
   caption="Press outside the drawer, or Escape, to close it. The menu button opens it again."
   phoneOnly />

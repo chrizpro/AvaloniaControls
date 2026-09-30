@@ -24,8 +24,8 @@ public static class SnapshotHarness
     private const double FigureScale = 2;
 
     /// <summary>A review image, for looking at a control theme without launching a UI.</summary>
-    public static void Capture(string name, string themeVariant, double width, double height, Control content) =>
-        Render(Path.Combine(RepoRoot(), "artifacts", "snapshots"), name, themeVariant, width, height, content, 1);
+    public static void Capture(string name, string themeVariant, double width, double height, Control content, Action? after = null) =>
+        Render(Path.Combine(RepoRoot(), "artifacts", "snapshots"), name, themeVariant, width, height, content, 1, after);
 
     /// <summary>A figure the documentation site embeds.</summary>
     /// <param name="after">
