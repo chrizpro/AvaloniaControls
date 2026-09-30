@@ -61,6 +61,7 @@ public partial class MainViewModel : ViewModelBase
             new PlaygroundEntry("feedback", "Lists and feedback", () => new FeedbackPageViewModel()),
             new PlaygroundEntry("mobile", "Mobile components", () => new MobilePageViewModel()),
             new PlaygroundEntry("graphs", "Graphs", () => new GraphsPageViewModel()),
+            new PlaygroundEntry("data-grid", "Data grid", () => new DataGridPageViewModel()),
             new PlaygroundEntry("card", "Card", () => new CardPageViewModel()),
             new PlaygroundEntry("dropdown", "Dropdown", () => new DropdownPageViewModel()),
             new PlaygroundEntry("slider", "Slider", () => new SliderPageViewModel()),
@@ -152,6 +153,10 @@ public partial class MainViewModel : ViewModelBase
             new PlaygroundEntry("pie-chart", "Pie chart", () => new GraphsPageViewModel(GraphExample.Pie), isFocused: true),
             new PlaygroundEntry("area-chart", "Area chart", () => new GraphsPageViewModel(GraphExample.Area), isFocused: true),
             new PlaygroundEntry("scatter-plot", "Scatter plot", () => new GraphsPageViewModel(GraphExample.Scatter), isFocused: true),
+            new PlaygroundEntry("data-grid-basics", "Data grid sorting and search", () => new DataGridPageViewModel(DataGridExample.Basics), isFocused: true),
+            new PlaygroundEntry("data-grid-columns", "Data grid columns", () => new DataGridPageViewModel(DataGridExample.Columns), isFocused: true),
+            new PlaygroundEntry("data-grid-selection", "Data grid selection", () => new DataGridPageViewModel(DataGridExample.Selection), isFocused: true),
+            new PlaygroundEntry("data-grid-paging", "Data grid paging", () => new DataGridPageViewModel(DataGridExample.Paging), isFocused: true),
         ];
 
         Current = Routes[0];

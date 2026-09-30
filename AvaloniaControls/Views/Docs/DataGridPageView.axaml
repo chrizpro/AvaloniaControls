@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:vm="clr-namespace:AvaloniaControls.ViewModels.Docs"
+             x:Class="AvaloniaControls.Views.Docs.DataGridPageView"
+             x:DataType="vm:DataGridPageViewModel">
+  <Grid Margin="24" ColumnDefinitions="*,230" ColumnSpacing="20">
+    <StackPanel Spacing="16">
+      <StackPanel Spacing="4">
+        <TextBlock Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock Text="Press a header to sort, drag a header's edge to resize, and search across every column."
+                   Foreground="{DynamicResource KitBrushForegroundMuted}" TextWrapping="Wrap"/>
+      </StackPanel>
+      <kit:SearchBar IsVisible="{Binding ShowBasics}" Watermark="Search orders" Text="{Binding FilterText, Mode=TwoWay}" MaxWidth="320" HorizontalAlignment="Left" MinWidth="240"/>
+      <kit:DataGrid Name="OrdersGrid" Height="400"
+                    ItemsSource="{Binding Orders}"
+                    SelectedItem="{Binding Selected}"
+                    SelectionMode="{Binding SelectionMode}"
+                    FilterText="{Binding FilterText}"
+                    Size="{Binding Size}"
+                    IsStriped="{Binding IsStriped}"
+                    GridLines="{Binding GridLines}"
+                    ShowHeader="{Binding ShowHeader}"
+                    CanUserSort="{Binding CanUserSort}"
+                    CanUserResizeColumns="{Binding CanUserResizeColumns}"
+                    PageSize="{Binding PageSize}"
+                    IsLoading="{Binding IsLoading}"
+                    EmptyContent="No orders match that search"
+                    RowActivated="OnRowActivated">
+        <kit:DataGridColumn Header="Order" Binding="{Binding Id}" Width="88"/>
+        <kit:DataGridColumn Header="Customer" Binding="{Binding Customer}" Flex="2" MinWidth="110"/>
+        <kit:DataGridColumn Header="Region" Binding="{Binding Region}"/>
+        <kit:DataGridColumn Header="Placed" Binding="{Binding Placed}" Format="d MMM yyyy" Width="112"/>
+        <kit:DataGridColumn Header="Total" Binding="{Binding Total}" Format="N2" Alignment="Right" Width="96"/>
+        <kit:DataGridColumn Header="Status" Binding="{Binding Status}" Width="108" IsResizable="False">
+          <kit:DataGridColumn.CellTemplate>
+            <DataTemplate x:DataType="vm:OrderRow">
+              <Border Background="{DynamicResource KitBrushPrimarySubtle}" CornerRadius="{DynamicResource KitRadiusPill}" Padding="10,2">
+                <TextBlock Text="{Binding Status}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushPrimaryText}"/>
+              </Border>
+            </DataTemplate>
+          </kit:DataGridColumn.CellTemplate>
+        </kit:DataGridColumn>
+      </kit:DataGrid>
+      <TextBlock IsVisible="{Binding ShowSelection}" Text="{Binding SelectedText}" FontWeight="SemiBold"/>
+      <TextBlock IsVisible="{Binding ShowSelection}" Text="{Binding ActivatedText}" Foreground="{DynamicResource KitBrushForegroundMuted}" TextWrapping="Wrap"/>
+    </StackPanel>
+    <Border Grid.Column="1" Padding="18" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" VerticalAlignment="Top">
+      <StackPanel Spacing="14">
+        <TextBlock Text="Options" FontSize="18" FontWeight="SemiBold"/>
+        <StackPanel IsVisible="{Binding ShowBasics}" Spacing="10">
+          <TextBlock Text="Size"/><ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" HorizontalAlignment="Stretch"/>
+          <TextBlock Text="Grid lines"/><ComboBox ItemsSource="{Binding LineOptions}" SelectedItem="{Binding GridLines}" HorizontalAlignment="Stretch"/>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Striped rows" VerticalAlignment="Center"/><kit:Switch Grid.Column="1" IsChecked="{Binding IsStriped}"/></Grid>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding ShowColumns}" Spacing="10">
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Sort from headers" VerticalAlignment="Center"/><kit:Switch Grid.Column="1" IsChecked="{Binding CanUserSort}"/></Grid>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Resize columns" VerticalAlignment="Center"/><kit:Switch Grid.Column="1" IsChecked="{Binding CanUserResizeColumns}"/></Grid>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Region column" VerticalAlignment="Center"/><kit:Switch Grid.Column="1" IsChecked="{Binding ShowRegion}"/></Grid>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Header row" VerticalAlignment="Center"/><kit:Switch Grid.Column="1" IsChecked="{Binding ShowHeader}"/></Grid>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding ShowSelection}" Spacing="10">
+          <TextBlock Text="Selection mode"/><ComboBox ItemsSource="{Binding SelectionModes}" SelectedItem="{Binding SelectionMode}" HorizontalAlignment="Stretch"/>
+        </StackPanel>
+        <StackPanel IsVisible="{Binding ShowPaging}" Spacing="10">
+          <TextBlock Text="Rows per page (0 turns paging off)" TextWrapping="Wrap"/><Slider Minimum="0" Maximum="20" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding PageSize}"/>
+          <Grid ColumnDefinitions="*,Auto"><TextBlock Text="Loading" VerticalAlignment="Center"/><kit:Switch Grid.Column="1" IsChecked="{Binding IsLoading}"/></Grid>
+          <kit:TextField Label="Search" Watermark="Try something absent" Text="{Binding FilterText, Mode=TwoWay}" IsVisible="{Binding !ShowBasics}"/>
+        </StackPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</UserControl>
