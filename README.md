@@ -24,7 +24,7 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 | **Dropdown** | Single-select field with label, helper and error text, two treatments, a leading icon, a clear button and a loading state. Opens a **sheet** instead of a popup on a phone. Derives from `ComboBox`. |
 | **Card** | Header, media, body, expandable region, footer and action slots; three surface variants with an elevation ramp; click, selection, loading, busy and empty states. |
 | **Slider** | Label with a live value readout, helper and error text, three sizes, ticks with optional snapping, both orientations, and a value bubble while dragging. Derives from `Slider`. |
-| **Sheet** | A panel that rises from the bottom over a scrim, dismissed by dragging it down, tapping outside, or Escape. The library's one mobile-first control. |
+| **Sheet** | A panel that rises from the bottom over a scrim, dismissed by dragging it down, tapping outside, or Escape. |
 | **RichTextEditor** | Markdown editor with a formatting toolbar, keyboard shortcuts and a live preview beside the source. Not a what-you-see editor — see its page for why. |
 | **Rating** | Keyboard-operable bounded star selector with a two-way value, configurable maximum, shared size ramp and display-only state. |
 | **Avatar** | Image or initials identity surface with circle/square forms and semantic presence indicators. |
@@ -38,6 +38,17 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 | **Snackbar** | Two-way transient message with an optional recovery action. |
 | **Dialog / AlertDialog** | In-tree modal surfaces with two-way open state, headings, and dismiss events. |
 | **Tooltip** | Compact contextual-label surface for icon-only actions and flyouts. |
+| **NavigationStack** | Push and pop pages with a slide between them. The platform back request (the Android back button and gesture) and Alt+Left both pop one, and only when there is one to pop. |
+| **NavigationDrawer** | A panel of top-level destinations that slides in from the leading edge over a scrim, with a two-way open state. |
+| **Tabs / Pager** | A tab strip over swipeable content, and full-width swipeable pages with a `PageIndicator`. Derive from `TabControl` and `Carousel`. |
+| **ActionSheet** | A `Sheet` of full-width actions that closes when one is chosen, with destructive and stay-open items. |
+| **SectionedList / ListSection / EmptyState** | Captioned groups of rows that ask for more near the end of the scroll, and what to show when there is nothing to list. |
+| **ToastHost** | Queued, auto-dismissing messages with severity and an optional action, shown with one method call. |
+| **Chip** | Filter chips that toggle and input chips that can be removed. Derives from `ToggleButton`. |
+| **SegmentedControl** | A single-select track of equal segments. Derives from `ListBox`. |
+| **Stepper** | A bounded number moved one step at a time with touch-sized minus and plus buttons. Derives from `RangeBase`. |
+| **PinField** | One-time code and PIN entry into a row of boxes, backed by a real `TextBox` so the numeric keyboard and paste work. |
+| **DateField / TimeField** | Label, helper and error text around the framework date and time wheels. |
 | **DataGrid** | Sortable, searchable, pageable table with single, multiple and toggle selection, resizable and flexible columns, formatted or templated cells, striping, density, and loading and empty states. Its rows are a `ListBox`. |
 
 Plus the primitives they are built from: `ProgressRing`, `Skeleton`, `SelectionSheet`.
@@ -146,7 +157,8 @@ npm run docs:playground   # republish the WebAssembly app the site embeds
 ```
 AvaloniaControls.Kit/          the library — the only thing that ships
   Adaptive/                    FormFactor, InputMode, the attached properties
-  Controls/                    Button, Card, Dropdown, Slider, Sheet, RichTextEditor, DataGrid
+  Controls/                    Button, Card, Dropdown, Slider, Sheet, RichTextEditor, DataGrid,
+                               and the navigation, list and input controls a phone screen is built from
   Primitives/                  ProgressRing, Skeleton, SelectionSheet, PanTracker
   Text/                        MarkdownSyntax, MarkdownRenderer
   Themes/Tokens/               colours, metrics, elevation, motion
@@ -171,7 +183,7 @@ reference, so editing a control is immediately visible in it.
 
 ```sh
 dotnet build AvaloniaControls.slnx -c Release
-dotnet test                                        # ~235 tests, and regenerates every figure
+dotnet test                                        # ~280 tests, and regenerates every figure
 dotnet run --project AvaloniaControls.Desktop      # the playground
 dotnet pack AvaloniaControls.Kit -c Release        # the nupkg
 ```
@@ -212,6 +224,11 @@ Stated so they read as decisions rather than oversights:
 - **`DataGrid`** has no in-place edit mode, multi-column sort, grouping, frozen columns or column
   reordering, and pages only the collection it is given. A cell template can hold a two-way bound
   editor, which covers the common editing case without a commit/cancel cycle.
+- **The app-structure controls are complete in behaviour and plain in motion.** `NavigationStack` has
+  no edge swipe that follows the finger, `Tabs` and `Pager` commit a swipe on release rather than
+  dragging the page, `NavigationDrawer` cannot be pulled open from the edge, `SectionedList` has no
+  sticky headers or virtualization, and `DateField` / `TimeField` show the application theme's wheels
+  in a popup rather than tokenised ones in a sheet. Each page says so under "Not in this version".
 - **Safe-area insets.** Nothing yet insets itself for a notch or a home indicator. This is the next
   piece of platform work, and it is the one thing the device frame on the site cannot show the
   absence of.

@@ -1,0 +1,29 @@
+# Segmented control
+
+`SegmentedControl` is a track of mutually exclusive segments, one of which is selected: a view
+switcher, a time range, a unit.
+
+<Example
+  example="segmented-control"
+  poster="/snapshots/segmented-control-light.png"
+  posterDark="/snapshots/segmented-control-dark.png"
+  :height="600" />
+
+```xml
+<kit:SegmentedControl ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range}" />
+```
+
+It is the container [`SegmentedButton`](/components/segmented-button) never had. A row of
+`SegmentedButton`s leaves the exclusivity to you; this derives from `ListBox`, so one segment is
+selected, `SelectedItem` and `SelectedIndex` bind two-way, and keyboard navigation is the framework's.
+
+Segments share the width equally. Keep to two to five short labels; past that a `Dropdown` reads
+better.
+
+## API
+
+<Api :rows="[
+  { name: 'ItemsSource', type: 'IEnumerable?', default: 'null', summary: 'The segments. Inline SegmentedControlItem children work too.' },
+  { name: 'SelectedItem / SelectedIndex', type: '—', summary: 'Inherited from ListBox. Both bind two-way.' },
+  { name: 'ItemTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Builds the content of a segment.' },
+]" />

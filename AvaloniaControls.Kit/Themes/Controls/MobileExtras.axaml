@@ -226,7 +226,7 @@
                     </ItemsControl>
 
                     <!-- The text box is still here and still the thing being typed into, so the soft
-                         keyboard, paste and code autofill all work. It is only never seen. -->
+                         keyboard and paste both work. It is only never seen. -->
                     <ScrollViewer Name="PART_ScrollViewer"
                                   Opacity="0"
                                   IsHitTestVisible="False"

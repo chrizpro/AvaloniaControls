@@ -280,7 +280,7 @@ public sealed record PinCell(string Text, bool IsActive, bool IsFilled);
 /// <summary>A one-time code or PIN entered into a row of single-character boxes.</summary>
 /// <remarks>
 /// Derives from <see cref="TextBox"/> and keeps a real, invisible text presenter, so the soft
-/// keyboard, paste, and one-time-code autofill are the platform's. The boxes are a drawing of
+/// keyboard and paste are the platform's. The boxes are a drawing of
 /// <c>Text</c>, not separate fields with focus hopping between them.
 /// </remarks>
 [PseudoClasses(":error", ":complete")]

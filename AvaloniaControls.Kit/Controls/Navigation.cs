@@ -202,7 +202,7 @@ public class NavigationStack : TemplatedControl
         }
     }
 
-    // The system back button, the Android back gesture and the browser's back all arrive here. It is
+    // The system back button and the Android back gesture arrive here. It is
     // only claimed when there is somewhere to go, so on the root it still leaves the application.
     private void OnBackRequested(object? sender, RoutedEventArgs e)
     {
