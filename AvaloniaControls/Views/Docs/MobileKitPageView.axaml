@@ -1,0 +1,213 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:vm="clr-namespace:AvaloniaControls.ViewModels.Docs"
+             x:Class="AvaloniaControls.Views.Docs.MobileKitPageView"
+             x:DataType="vm:MobileKitPageViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.phone">
+      <Setter Property="Width" Value="358"/>
+      <Setter Property="Height" Value="480"/>
+      <Setter Property="Margin" Value="0,0,16,16"/>
+      <Setter Property="Background" Value="{DynamicResource KitBrushSurface}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}"/>
+      <Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="CornerRadius" Value="24"/>
+      <Setter Property="ClipToBounds" Value="True"/>
+    </Style>
+    <Style Selector="Border.form">
+      <Setter Property="Height" Value="NaN"/>
+      <Setter Property="Padding" Value="20"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Margin="16" Spacing="14">
+    <TextBlock Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold"/>
+    <WrapPanel>
+
+      <!-- NavigationStack -->
+      <Border Classes="phone" IsVisible="{Binding ShowNavigationStack}">
+        <Grid RowDefinitions="Auto,*">
+          <kit:TopAppBar Name="StackBar" Content="Projects" IsElevated="True">
+            <kit:TopAppBar.NavigationContent>
+              <kit:Button Name="StackBack" Icon="‹" Variant="Text" Shape="Pill"/>
+            </kit:TopAppBar.NavigationContent>
+          </kit:TopAppBar>
+          <kit:NavigationStack Name="Stack" Grid.Row="1"/>
+        </Grid>
+      </Border>
+
+      <!-- NavigationDrawer -->
+      <Border Classes="phone" IsVisible="{Binding ShowNavigationDrawer}">
+        <kit:NavigationDrawer IsOpen="{Binding IsDrawerOpen}" DrawerWidth="260">
+          <kit:NavigationDrawer.Drawer>
+            <StackPanel Margin="8,20,8,8" Spacing="2">
+              <TextBlock Text="Workspace" FontSize="20" FontWeight="SemiBold" Margin="16,0,0,12"/>
+              <kit:ListItem LeadingContent="⌂" IsSelected="True">Home</kit:ListItem>
+              <kit:ListItem LeadingContent="✉" TrailingContent="3">Inbox</kit:ListItem>
+              <kit:ListItem LeadingContent="☆">Saved</kit:ListItem>
+              <kit:Divider Margin="8"/>
+              <kit:ListItem LeadingContent="⚙">Settings</kit:ListItem>
+            </StackPanel>
+          </kit:NavigationDrawer.Drawer>
+          <Grid RowDefinitions="Auto,*">
+            <kit:TopAppBar Content="Home">
+              <kit:TopAppBar.NavigationContent>
+                <kit:Button Name="DrawerToggle" Icon="☰" Variant="Text" Shape="Pill"/>
+              </kit:TopAppBar.NavigationContent>
+            </kit:TopAppBar>
+            <TextBlock Grid.Row="1" Classes="muted" Margin="20" Text="Press the menu button to open the drawer. Press outside it, or Escape, to close it."/>
+          </Grid>
+        </kit:NavigationDrawer>
+      </Border>
+
+      <!-- Tabs -->
+      <Border Classes="phone" IsVisible="{Binding ShowTabs}">
+        <kit:Tabs>
+          <kit:Tab Header="Overview">
+            <StackPanel Margin="20" Spacing="12">
+              <TextBlock Text="Overview" FontSize="20" FontWeight="SemiBold"/>
+              <TextBlock Classes="muted" Text="Swipe sideways, or press a tab. A button inside the page still takes an ordinary press."/>
+              <kit:Button Content="A button in the page"/>
+            </StackPanel>
+          </kit:Tab>
+          <kit:Tab Header="Activity">
+            <StackPanel Margin="8,12">
+              <kit:ListItem SupportingText="2 minutes ago">Build passed</kit:ListItem>
+              <kit:ListItem SupportingText="Yesterday">Design review scheduled</kit:ListItem>
+              <kit:ListItem SupportingText="Monday">Release 0.4 tagged</kit:ListItem>
+            </StackPanel>
+          </kit:Tab>
+          <kit:Tab Header="Files">
+            <TextBlock Classes="muted" Margin="20" Text="Nothing uploaded yet."/>
+          </kit:Tab>
+        </kit:Tabs>
+      </Border>
+
+      <!-- Pager -->
+      <Border Classes="phone" IsVisible="{Binding ShowPager}">
+        <kit:Pager Margin="0,0,0,12">
+          <kit:EmptyState Icon="✦" Title="Plan the week" Description="Drop tasks onto days and see what fits."/>
+          <kit:EmptyState Icon="✉" Title="Stay in the loop" Description="Mentions and reviews arrive in one inbox."/>
+          <kit:EmptyState Icon="✓" Title="Ship it" Description="Swipe between these pages, or press a dot.">
+            <kit:Button Content="Get started"/>
+          </kit:EmptyState>
+        </kit:Pager>
+      </Border>
+
+      <!-- ActionSheet -->
+      <Border Classes="phone" IsVisible="{Binding ShowActionSheet}">
+        <Panel>
+          <StackPanel Margin="20" Spacing="12">
+            <kit:Button Name="OpenActions" Content="Show actions"/>
+            <TextBlock Classes="muted" Text="{Binding LastAction}"/>
+          </StackPanel>
+          <kit:ActionSheet Name="Actions" Title="Design review.pdf" IsOpen="{Binding IsActionSheetOpen}">
+            <StackPanel Margin="8,0,8,8">
+              <kit:ActionSheetItem Icon="↗" Content="Share"/>
+              <kit:ActionSheetItem Icon="✎" Content="Rename"/>
+              <kit:ActionSheetItem Icon="☆" Content="Add to saved"/>
+              <kit:ActionSheetItem Icon="✕" Content="Delete" IsDestructive="True"/>
+            </StackPanel>
+          </kit:ActionSheet>
+        </Panel>
+      </Border>
+
+      <!-- SectionedList -->
+      <Border Classes="phone" IsVisible="{Binding ShowSectionedList}">
+        <Grid RowDefinitions="Auto,*">
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="16,12,16,4">
+            <kit:Button Name="ClearList" Content="Empty it" Variant="Outlined" Size="Small"/>
+            <kit:Button Name="ResetList" Content="Reset" Variant="Text" Size="Small"/>
+          </StackPanel>
+          <kit:SectionedList Name="Sections" Grid.Row="1" IsLoadingMore="{Binding IsLoadingMore}">
+            <kit:SectionedList.EmptyContent>
+              <kit:EmptyState Icon="☰" Title="No sections" Description="An empty list says so, instead of showing a blank screen.">
+                <kit:Button Name="RefillList" Content="Add them back" Variant="Tonal"/>
+              </kit:EmptyState>
+            </kit:SectionedList.EmptyContent>
+          </kit:SectionedList>
+        </Grid>
+      </Border>
+
+      <!-- ToastHost -->
+      <Border Classes="phone" IsVisible="{Binding ShowToastHost}">
+        <Panel>
+          <StackPanel Margin="20" Spacing="10">
+            <kit:Button Name="ToastInfo" Content="Show a message" Variant="Tonal"/>
+            <kit:Button Name="ToastSuccess" Content="Show a success" Variant="Tonal"/>
+            <kit:Button Name="ToastUndo" Content="Delete with undo" Variant="DangerOutlined"/>
+            <TextBlock Classes="muted" Text="Three show at once. The rest queue and take a place as one leaves."/>
+          </StackPanel>
+          <kit:ToastHost Name="Toasts"/>
+        </Panel>
+      </Border>
+
+      <!-- Chip -->
+      <Border Classes="phone form" IsVisible="{Binding ShowChip}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Filter chips" FontWeight="SemiBold"/>
+          <WrapPanel>
+            <kit:Chip Content="Unread" IsChecked="{Binding FilterUnread}" Margin="0,0,8,8"/>
+            <kit:Chip Content="Starred" Icon="☆" IsChecked="{Binding FilterStarred}" Margin="0,0,8,8"/>
+            <kit:Chip Content="Attachments" Margin="0,0,8,8"/>
+            <kit:Chip Content="Disabled" IsEnabled="False" Margin="0,0,8,8"/>
+          </WrapPanel>
+          <TextBlock Text="Input chips" FontWeight="SemiBold"/>
+          <WrapPanel Name="InputChips">
+            <kit:Chip Content="mara@example.com" IsSelectable="False" IsRemovable="True" Margin="0,0,8,8"/>
+            <kit:Chip Content="anton@example.com" IsSelectable="False" IsRemovable="True" Margin="0,0,8,8"/>
+            <kit:Chip Content="zofia@example.com" IsSelectable="False" IsRemovable="True" Margin="0,0,8,8"/>
+          </WrapPanel>
+        </StackPanel>
+      </Border>
+
+      <!-- SegmentedControl -->
+      <Border Classes="phone form" IsVisible="{Binding ShowSegmentedControl}">
+        <StackPanel Spacing="12">
+          <kit:SegmentedControl ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range}"/>
+          <TextBlock Classes="muted" Text="{Binding Range, StringFormat='Showing: {0}'}"/>
+        </StackPanel>
+      </Border>
+
+      <!-- Stepper -->
+      <Border Classes="phone form" IsVisible="{Binding ShowStepper}">
+        <StackPanel Spacing="12">
+          <Grid ColumnDefinitions="*,Auto">
+            <StackPanel VerticalAlignment="Center">
+              <TextBlock Text="Guests" FontWeight="SemiBold"/>
+              <TextBlock Classes="muted" Text="Between 1 and 8"/>
+            </StackPanel>
+            <kit:Stepper Grid.Column="1" Minimum="1" Maximum="8" Value="{Binding Guests}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- PinField -->
+      <Border Classes="phone form" IsVisible="{Binding ShowPinField}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Enter the code we sent you" FontWeight="SemiBold"/>
+          <kit:PinField Length="6" Text="{Binding Code}" IsMasked="{Binding IsCodeMasked}"/>
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Text="Mask the digits" VerticalAlignment="Center"/>
+            <kit:Switch Grid.Column="1" IsChecked="{Binding IsCodeMasked}"/>
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- DateField / TimeField -->
+      <Border Classes="phone form" IsVisible="{Binding ShowDateField}">
+        <StackPanel Spacing="16">
+          <kit:DateField Label="Due date" HelperText="Opens day, month and year wheels." SelectedDate="{Binding Due}"/>
+          <kit:TimeField Label="Reminder" MinuteIncrement="5" SelectedTime="{Binding Reminder}"/>
+          <kit:DateField Label="Start date" ErrorText="Choose a start date."/>
+        </StackPanel>
+      </Border>
+
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

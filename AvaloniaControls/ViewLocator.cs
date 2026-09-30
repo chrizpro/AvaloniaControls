@@ -26,6 +26,7 @@ public class ViewLocator : IDataTemplate
         AlertPageViewModel => new AlertPageView(),
         FeedbackPageViewModel => new FeedbackPageView(),
         MobilePageViewModel => new MobilePageView(),
+        MobileKitPageViewModel => new MobileKitPageView(),
         GraphsPageViewModel => new GraphsPageView(),
         DataGridPageViewModel => new DataGridPageView(),
         FormsPageViewModel => new FormsPageView(),
