@@ -129,6 +129,17 @@ public class Button : Avalonia.Controls.Button
         UpdatePseudoClasses();
     }
 
+    /// <summary>Whether <see cref="Invoke"/> can activate the button right now.</summary>
+    public bool CanInvoke => IsEffectivelyEnabled && !IsLoading && (Command?.CanExecute(CommandParameter) ?? true);
+
+    /// <summary>Activates the button through the same click and command path as pointer or keyboard input.</summary>
+    public bool Invoke()
+    {
+        if (!CanInvoke) return false;
+        OnClick();
+        return true;
+    }
+
     /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
     {

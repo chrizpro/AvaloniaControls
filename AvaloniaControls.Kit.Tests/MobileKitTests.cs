@@ -90,6 +90,20 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
+    public void Stack_guard_rejects_navigation_before_it_mutates()
+    {
+        var stack = new NavigationStack { Root = "home" };
+        stack.NavigationGuard = e => !Equals(e.ToPage, "locked");
+        var completed = 0;
+        stack.NavigationCompleted += (_, _) => completed++;
+
+        Assert.False(stack.Push("locked"));
+        Assert.Equal("home", stack.CurrentPage);
+        Assert.True(stack.Push("detail"));
+        Assert.Equal(1, completed);
+    }
+
+    [AvaloniaFact]
     public void The_platform_back_request_pops_and_is_left_alone_on_the_root()
     {
         var stack = new NavigationStack { Root = "home" };
@@ -185,6 +199,20 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
+    public void Tabs_policy_and_pager_looping_apply_to_intent_methods()
+    {
+        var tabs = new Tabs { Items = { "One", "Two", "Three" }, CanSelectIndex = index => index != 1 };
+        Assert.False(tabs.SelectIndex(1));
+        Assert.True(tabs.SelectIndex(2));
+
+        var pager = new Pager { Items = { "One", "Two", "Three" }, IsLooping = true, SelectedIndex = 2 };
+        Assert.True(pager.MoveNext());
+        Assert.Equal(0, pager.SelectedIndex);
+        Assert.True(pager.MovePrevious());
+        Assert.Equal(2, pager.SelectedIndex);
+    }
+
+    [AvaloniaFact]
     public void Chip_toggles_only_when_selectable_and_removing_is_not_a_toggle()
     {
         var removed = 0;
@@ -216,6 +244,34 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
+    public void Mobile_selection_and_refresh_intents_are_policy_aware()
+    {
+        var segmented = new SegmentedControl { ItemsSource = new[] { "Day", "Week", "Month" }, CanSelectIndex = i => i != 1 };
+        Assert.False(segmented.SelectIndex(1));
+        Assert.True(segmented.SelectIndex(2));
+
+        var refresh = new PullToRefresh();
+        var completed = 0;
+        refresh.RefreshCompleted += (_, _) => completed++;
+        Assert.True(refresh.RequestRefresh());
+        Assert.True(refresh.CompleteRefresh());
+        Assert.Equal(1, completed);
+    }
+
+    [AvaloniaFact]
+    public void Swipe_and_drawer_intent_methods_share_their_state()
+    {
+        var row = new SwipeActionRow { CanRevealSide = side => side != SwipeRevealSide.Leading };
+        Assert.False(row.RevealLeading());
+        Assert.True(row.RevealTrailing());
+        Assert.True(row.CloseActions());
+
+        var drawer = new NavigationDrawer();
+        drawer.Opening += (_, e) => e.Cancel = true;
+        Assert.False(drawer.Open());
+    }
+
+    [AvaloniaFact]
     public void Stepper_steps_inside_its_bounds_and_disables_the_button_at_each_end()
     {
         var stepper = new Stepper { Minimum = 1, Maximum = 3, Value = 2 };
@@ -236,6 +292,18 @@ public class MobileKitTests
         Assert.Equal(1, stepper.Value);
         Assert.False(buttons[0].IsEnabled);
         Assert.True(buttons[1].IsEnabled);
+    }
+
+    [AvaloniaFact]
+    public void Stepper_policy_and_cancelable_event_run_before_commit()
+    {
+        var stepper = new Stepper { Minimum = 0, Maximum = 5, Value = 1, CanChangeValue = value => value != 3 };
+        Assert.False(stepper.SetValue(3));
+        Assert.Equal(1, stepper.Value);
+
+        stepper.ValueChanging += (_, e) => e.Cancel = e.NewValue == 4;
+        Assert.False(stepper.SetValue(4));
+        Assert.True(stepper.SetValue(5));
     }
 
     [AvaloniaFact]
@@ -260,6 +328,23 @@ public class MobileKitTests
         pin.Text = "12";
         Assert.Equal([true, true, false, false], pin.Cells.Select(c => c.IsFilled));
         Assert.DoesNotContain(":complete", pin.Classes);
+    }
+
+    [AvaloniaFact]
+    public void Pin_field_supports_code_intent_methods()
+    {
+        var pin = new PinField { Length = 4, HasError = true };
+        var submitted = 0;
+        pin.Submitted += (_, _) => submitted++;
+
+        pin.SetCode("12-34");
+        Assert.True(pin.TrySubmit());
+        Assert.Equal(1, submitted);
+
+        pin.ClearCode();
+        Assert.Equal(string.Empty, pin.Text);
+        Assert.False(pin.HasError);
+        Assert.False(pin.TrySubmit());
     }
 
     [AvaloniaFact]
@@ -375,6 +460,21 @@ public class MobileKitTests
 
         host.Clear();
         Assert.Equal(0, host.ItemCount);
+    }
+
+    [AvaloniaFact]
+    public void Toast_host_exposes_policy_and_dismissal_reason()
+    {
+        var host = new ToastHost { Duration = TimeSpan.Zero, CanShowToast = toast => !Equals(toast.Content, "duplicate") };
+        ToastDismissReason? reason = null;
+        host.ToastDismissed += (_, e) => reason = e.Reason;
+
+        host.Show("duplicate");
+        Assert.Equal(0, host.ItemCount);
+
+        var toast = host.Show("saved");
+        Assert.True(host.Dismiss(toast, ToastDismissReason.Programmatic));
+        Assert.Equal(ToastDismissReason.Programmatic, reason);
     }
 
     [AvaloniaFact]

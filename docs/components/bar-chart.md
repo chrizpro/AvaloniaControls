@@ -20,3 +20,6 @@ Set `Accent` to give the series a semantic color; otherwise the active theme's p
 | `Minimum` / `Maximum` | Auto | Fixes the value scale and supports negative ranges. |
 | `GridLineCount` | `5` | Sets 2–12 reference lines. |
 | `PlotPadding` | `12` | Insets the plotting surface. |
+
+All chart types inherit `SetValues()`, `ClearValues()`, `TryGetValue()`, and `DataChanged`. These are
+useful for streaming or imperative data sources while `Values` remains the normal bindable API.

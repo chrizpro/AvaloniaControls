@@ -109,6 +109,26 @@ The sheet is `SelectionSheet`, a primitive in the library. It lives in the windo
 rather than in a `Popup`, which is what lets it cover the whole window on every target including
 WebAssembly — where a popup is clipped to the application canvas.
 
+## Controlling selection behavior
+
+Sometimes every part of a dropdown is right except which items may be committed. Set
+`CanSelectItem` for a local rule; a rejected candidate returns to the last committed item without
+replacing the `SelectedItem` binding:
+
+```csharp
+environmentDropdown.CanSelectItem = item => ((Environment)item).IsAvailable;
+environmentDropdown.SelectionCommitted += (_, e) => Save(e.Item);
+```
+
+For a reusable control family, derive from `Dropdown` and override `CanCommitSelection`. The
+`OnSelectionCommitted`, `OnOpened`, and `OnClosed` hooks are available when the specialization also
+needs its own lifecycle behavior. This is the same capability through two idioms: a composable
+delegate for a screen-specific rule, or an override for a stable component policy.
+
+Use `Open()` and `Close()` for imperative UI flows. They select the adaptive popup or sheet through
+the same path as user input and return whether that presentation is open. `Opened` and `Closed`
+observe either presentation.
+
 ## Not in this version
 
 Type-ahead search and multi-select are the two obvious gaps. Both change the control's selection
@@ -116,6 +136,8 @@ model rather than just its template, so they are deliberately left out of the fi
 than half-built.
 
 ## API
+
+### Properties
 
 <Api :rows="[
   { name: 'Variant', type: 'FieldVariant', default: 'Outlined', summary: 'Outlined or Filled field treatment.' },
@@ -126,11 +148,25 @@ than half-built.
   { name: 'Icon / IconTemplate', type: 'object?', default: 'null', summary: 'Leading adornment inside the field.' },
   { name: 'IsClearable', type: 'bool', default: 'false', summary: 'Shows a clear button while something is selected.' },
   { name: 'IsLoading', type: 'bool', default: 'false', summary: 'Progress ring in place of the chevron; stops taking input without touching IsEnabled.' },
+  { name: 'CanSelectItem', type: 'Func<object, bool>?', default: 'null', summary: 'Composable policy invoked before a candidate selection is committed.' },
   { name: 'Presentation', type: 'DropdownPresentation', default: 'Auto', summary: 'Auto, Popup or Sheet. Auto uses a sheet in a compact window and a popup everywhere else.' },
   { name: 'SheetTitle', type: 'string?', default: 'null', summary: 'Caption at the top of the sheet. Falls back to Label, then PlaceholderText.' },
   { name: 'UsesSheet', type: 'bool', summary: 'Whether this dropdown would open a sheet rather than a popup right now.' },
-  { name: 'ClearSelection()', type: 'void', summary: 'Resets SelectedItem and SelectedIndex.' },
   { name: 'ItemsSource / SelectedItem', type: '—', summary: 'Inherited from ComboBox, along with PlaceholderText, ItemTemplate, IsDropDownOpen and MaxDropDownHeight.' },
+]" />
+
+### Methods
+
+<Api kind="methods" :rows="[
+  { name: 'Open() / Close()', type: 'bool', summary: 'Opens or closes the current popup/sheet presentation and reports its resulting state.' },
+  { name: 'ClearSelection()', type: 'void', summary: 'Resets SelectedItem and SelectedIndex without replacing their bindings.' },
+]" />
+
+### Events
+
+<Api kind="events" :rows="[
+  { name: 'Opened / Closed', type: 'event', summary: 'The popup or adaptive sheet opened or closed.' },
+  { name: 'SelectionCommitted', type: 'event', summary: 'An allowed selection was committed; exposes the previous and current items.' },
 ]" />
 
 ## Platform notes

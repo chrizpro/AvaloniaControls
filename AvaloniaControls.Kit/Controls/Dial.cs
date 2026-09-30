@@ -18,6 +18,9 @@ namespace AvaloniaControls.Kit.Controls;
 [PseudoClasses(":small", ":medium", ":large", ":has-label", ":dragging")]
 public class Dial : RangeBase
 {
+    /// <summary>Defines the <see cref="CanChangeValue"/> property.</summary>
+    public static readonly StyledProperty<Func<double, bool>?> CanChangeValueProperty =
+        AvaloniaProperty.Register<Dial, Func<double, bool>?>(nameof(CanChangeValue));
     /// <summary>Defines the <see cref="Size"/> property.</summary>
     public static readonly StyledProperty<ControlSize> SizeProperty =
         AvaloniaProperty.Register<Dial, ControlSize>(nameof(Size), ControlSize.Medium);
@@ -149,6 +152,28 @@ public class Dial : RangeBase
         set => SetValue(TrackThicknessProperty, value);
     }
 
+    /// <summary>Composable policy for pointer, keyboard, wheel, and imperative value requests.</summary>
+    public Func<double, bool>? CanChangeValue
+    {
+        get => GetValue(CanChangeValueProperty);
+        set => SetValue(CanChangeValueProperty, value);
+    }
+
+    /// <summary>Raised after a dial value request commits.</summary>
+    public event EventHandler<RangeValueCommittedEventArgs>? ValueCommitted;
+
+    /// <summary>Requests a value through snapping, clamping, and the configured policy.</summary>
+    public bool SetDialValue(double value) => Commit(value);
+
+    /// <summary>Moves one effective step clockwise.</summary>
+    public bool Increase() => Commit(Value + Step);
+
+    /// <summary>Moves one effective step counter-clockwise.</summary>
+    public bool Decrease() => Commit(Value - Step);
+
+    /// <summary>Raises <see cref="ValueCommitted"/>.</summary>
+    protected virtual void OnValueCommitted(RangeValueCommittedEventArgs e) => ValueCommitted?.Invoke(this, e);
+
     /// <summary>How far along the arc the value is, from 0 to 1.</summary>
     public double Fraction
     {
@@ -214,8 +239,7 @@ public class Dial : RangeBase
 
         if (target is { } value)
         {
-            Commit(value);
-            e.Handled = true;
+            e.Handled = Commit(value);
         }
     }
 
@@ -228,8 +252,7 @@ public class Dial : RangeBase
         // nobody meant to change.
         if (IsFocused && e.Delta.Y != 0)
         {
-            Commit(Value + Math.Sign(e.Delta.Y) * Step);
-            e.Handled = true;
+            e.Handled = Commit(Value + Math.Sign(e.Delta.Y) * Step);
         }
     }
 
@@ -313,14 +336,19 @@ public class Dial : RangeBase
         return Minimum + fraction * (Maximum - Minimum);
     }
 
-    private void Commit(double value)
+    private bool Commit(double value)
     {
         if (IsSnapToTickEnabled && TickFrequency > 0)
         {
             value = Minimum + Math.Round((value - Minimum) / TickFrequency) * TickFrequency;
         }
 
-        SetCurrentValue(ValueProperty, Math.Clamp(value, Minimum, Math.Max(Minimum, Maximum)));
+        var requested = Math.Clamp(value, Minimum, Math.Max(Minimum, Maximum));
+        if (requested.Equals(Value) || CanChangeValue?.Invoke(requested) == false) return false;
+        var previous = Value;
+        SetCurrentValue(ValueProperty, requested);
+        OnValueCommitted(new RangeValueCommittedEventArgs(previous, Value));
+        return true;
     }
 
     private void Sync()

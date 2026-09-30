@@ -26,7 +26,10 @@ the preview and copyable XAML update from the same state.
 
 ## ListItem and SettingsRow
 
-`ListItem` provides `LeadingContent`, primary `Content`, `SupportingText`, `TrailingContent`, and a two-way `IsSelected` state. `SettingsRow` is the settings-focused counterpart: it uses the primary content as its title, `SupportingText` for explanation, and `Value` for the trailing detail.
+`ListItem` provides `LeadingContent`, primary `Content`, `SupportingText`, `TrailingContent`, and a
+two-way `IsSelected` state. `Select()`, `Deselect()`, `ToggleSelection()`, and `SelectionChanged`
+provide an intent surface without pretending the row itself is a button. `SettingsRow` is the
+settings-focused counterpart.
 
 ## Divider and Badge
 
@@ -34,15 +37,22 @@ Use `Divider` to separate related content. It supports horizontal and vertical `
 
 ## LinearProgress
 
-`LinearProgress` exposes `Minimum`, `Maximum`, `Value`, and `IsIndeterminate`. Use determinate progress whenever a bounded amount of work can be reported.
+`LinearProgress` exposes `Minimum`, `Maximum`, `Value`, and `IsIndeterminate`. `SetProgress()` and
+`Increment()` preserve bindings; `Completed` and `OnCompleted` observe reaching the maximum. Use
+determinate progress whenever a bounded amount of work can be reported.
 
 ## Snackbar
 
-`Snackbar` is a non-blocking, two-way `IsOpen` message. `ActionText` and `ActionCommand` provide a single optional recovery action. Position it in the root layout above page content so it remains visible during navigation.
+[`Snackbar`](/components/snackbar) is a non-blocking, two-way `IsOpen` message with imperative
+open/close, a cancellable lifecycle, and a parameterized action. Position it in the root layout
+above page content so it remains visible during navigation.
 
 ## Dialog and AlertDialog
 
-`Dialog` is an in-tree modal surface with two-way `IsOpen`, `Title`, `IsDismissible`, and a `Dismissed` event. Put it last in a root `Panel` so it renders above page content. `AlertDialog` is the semantic confirmation variant.
+[`Dialog`](/components/dialog) is an in-tree modal surface with two-way `IsOpen`, imperative
+`Open()` / `Close()` methods, a cancellable lifecycle, custom header and footer regions, and close
+reasons. Put it last in a root `Panel` so it renders above page content. `AlertDialog` is the
+semantic confirmation variant and inherits the same API.
 
 ## Tooltip
 

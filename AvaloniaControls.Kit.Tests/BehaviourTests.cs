@@ -97,6 +97,50 @@ public class BehaviourTests
     }
 
     [AvaloniaFact]
+    public void Form_intent_methods_preserve_state_and_report_commits()
+    {
+        var clicks = 0;
+        var button = new KitButton { Command = new DelegateCommand(() => clicks++) };
+        Assert.True(button.Invoke());
+        Assert.Equal(1, clicks);
+        button.IsLoading = true;
+        Assert.False(button.Invoke());
+
+        var submitted = 0;
+        var field = new TextField { Text = "query" };
+        field.Submitted += (_, _) => submitted++;
+        Assert.True(field.Submit());
+        Assert.True(field.ClearText());
+        Assert.Equal(1, submitted);
+
+        var number = new NumericField { Minimum = 0, Maximum = 10, Value = 2, Step = 3 };
+        Assert.True(number.Increase());
+        Assert.Equal(5, number.Value);
+
+        var password = new PasswordField();
+        Assert.True(password.Reveal());
+        Assert.True(password.Conceal());
+    }
+
+    [AvaloniaFact]
+    public void Display_and_selection_primitives_expose_useful_intent_methods()
+    {
+        var item = new ListItem();
+        Assert.True(item.Select());
+        Assert.True(item.ToggleSelection());
+
+        var progress = new LinearProgress { Maximum = 2 };
+        var completed = 0;
+        progress.Completed += (_, _) => completed++;
+        Assert.True(progress.Increment(2));
+        Assert.Equal(1, completed);
+
+        var rating = new Rating { CanRate = value => value != 3 };
+        Assert.False(rating.SetRating(3));
+        Assert.True(rating.SetRating(4));
+    }
+
+    [AvaloniaFact]
     public void Card_click_requires_IsClickable()
     {
         var runs = 0;
@@ -170,6 +214,49 @@ public class BehaviourTests
     }
 
     [AvaloniaFact]
+    public void Card_expansion_can_be_canceled()
+    {
+        var card = new Card { IsExpandable = true };
+        card.Expanding += (_, e) => e.Cancel = true;
+
+        Assert.False(card.Expand());
+        Assert.False(card.IsExpanded);
+    }
+
+    [AvaloniaFact]
+    public void Alert_dismissal_can_be_canceled_and_restored()
+    {
+        var alert = new Alert();
+        EventHandler<System.ComponentModel.CancelEventArgs> cancel = (_, e) => e.Cancel = true;
+        alert.Dismissing += cancel;
+
+        Assert.False(alert.Dismiss());
+        alert.Dismissing -= cancel;
+        Assert.True(alert.Dismiss());
+
+        var restored = 0;
+        alert.Restored += (_, _) => restored++;
+        Assert.True(alert.Restore());
+        Assert.Equal(1, restored);
+    }
+
+    [AvaloniaFact]
+    public void Snackbar_action_uses_its_parameter_and_closes_by_default()
+    {
+        object? received = null;
+        var snackbar = new Snackbar
+        {
+            ActionCommandParameter = "message-42",
+            ActionCommand = new ParameterCommand(value => received = value),
+        };
+
+        Assert.True(snackbar.Open());
+        Assert.True(snackbar.InvokeAction());
+        Assert.Equal("message-42", received);
+        Assert.False(snackbar.IsOpen);
+    }
+
+    [AvaloniaFact]
     public void Dropdown_error_text_takes_over_from_helper_text()
     {
         var dropdown = new Dropdown { HelperText = "Optional" };
@@ -192,6 +279,46 @@ public class BehaviourTests
         dropdown.ClearSelection();
         Assert.Null(dropdown.SelectedItem);
         Assert.DoesNotContain(":clearable", dropdown.Classes);
+    }
+
+    [AvaloniaFact]
+    public void Dropdown_policy_rejects_a_selection_and_keeps_the_last_commit()
+    {
+        var dropdown = new Dropdown
+        {
+            ItemsSource = new[] { "active", "archived" },
+            CanSelectItem = item => !Equals(item, "archived"),
+        };
+        var committed = new List<object?>();
+        dropdown.SelectionCommitted += (_, e) => committed.Add(e.Item);
+
+        dropdown.SelectedIndex = 0;
+        dropdown.SelectedIndex = 1;
+
+        Assert.Equal("active", dropdown.SelectedItem);
+        Assert.Equal(["active"], committed);
+    }
+
+    [AvaloniaFact]
+    public void Dialog_methods_share_a_cancelable_lifecycle_with_close_reasons()
+    {
+        var dialog = new AvaloniaControls.Kit.Controls.Dialog();
+        var opened = 0;
+        DialogCloseReason? reason = null;
+        dialog.Opened += (_, _) => opened++;
+        dialog.Closed += (_, e) => reason = e.Reason;
+
+        Assert.True(dialog.Open());
+        Assert.Equal(1, opened);
+        Assert.True(dialog.Close(DialogCloseReason.CloseButton));
+        Assert.Equal(DialogCloseReason.CloseButton, reason);
+
+        dialog.Open();
+        dialog.Closing += Cancel;
+        Assert.False(dialog.Close());
+        Assert.True(dialog.IsOpen);
+
+        static void Cancel(object? sender, DialogClosingEventArgs e) => e.Cancel = true;
     }
 
     [AvaloniaFact]
@@ -234,5 +361,14 @@ public class BehaviourTests
         public bool CanExecute(object? parameter) => true;
 
         public void Execute(object? parameter) => action();
+    }
+
+    private sealed class ParameterCommand(Action<object?> action) : System.Windows.Input.ICommand
+    {
+        public event EventHandler? CanExecuteChanged;
+
+        public bool CanExecute(object? parameter) => true;
+
+        public void Execute(object? parameter) => action(parameter);
     }
 }

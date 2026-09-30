@@ -72,7 +72,11 @@ two thumbs.
   { name: 'Diameter / TrackThickness', type: 'double', default: '80 / 6', summary: 'Set by Size through the theme; override for a custom size.' },
   { name: 'Fraction', type: 'double', summary: 'How far along the arc the value is, from 0 to 1.' },
   { name: 'ValueText', type: 'string', summary: 'The value as the dial shows it.' },
+  { name: 'CanChangeValue', type: 'Func<double, bool>?', default: 'null', summary: 'Policy shared by pointer, wheel, keyboard, and imperative requests.' },
 ]" />
+
+`SetDialValue()`, `Increase()`, and `Decrease()` run through snapping, clamping, and
+`CanChangeValue`. `ValueCommitted` and `OnValueCommitted` provide event and inheritance routes.
 
 ## Platform notes
 

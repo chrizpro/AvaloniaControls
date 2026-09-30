@@ -30,9 +30,10 @@ any of them and the same grid starts running in place, compiled to WebAssembly.
 
 ## Sorting and search
 
-Press a header to sort by it: ascending, then descending, then back to the order of the source. One
-column carries the sort at a time. Text is compared ignoring case, everything else by its natural
-order, and rows that compare equal keep the order they arrived in.
+Press a header to sort by it: ascending, then descending, then back to the order of the source. Hold
+Ctrl (Command on macOS) while pressing another header to append it to the ordered sort. Text is
+compared ignoring case, everything else by its natural order, and rows that compare equal keep the
+order they arrived in.
 
 <Example
   example="data-grid-basics"
@@ -51,12 +52,18 @@ cell shows — a date column formatted `d MMM yyyy` matches `mar`, not `03`.
 ```
 
 `Filter` is a predicate for anything a text box cannot express, and the two compose: the predicate
-runs first. Sorting from code is `Sort(column, direction)` and `ClearSort()`.
+runs first. Sorting from code is `Sort(column, direction)` and `ClearSort()`. Pass `append: true` to
+add a secondary sort, or replace the full ordered set with `ApplySorts()`.
 
 ```csharp
 grid.Filter = item => ((Order)item).Total > 1000;
 grid.Sort(grid.Columns[3], DataGridSortDirection.Descending);
+grid.Sort(grid.Columns[1], DataGridSortDirection.Ascending, append: true);
 ```
+
+`SortDescriptions` exposes the active descriptors in priority order and `SortChanged` observes
+changes. Set `CanUserMultiSort="False"` to make modifier-click replace the current sort while
+leaving programmatic multi-sort available.
 
 `Size` sets the row density, `IsStriped` tints every other row, and `GridLines` chooses between no
 separators, a rule under each row, or a full lattice.
@@ -164,14 +171,16 @@ Stated so they read as decisions rather than oversights:
 
 - **In-place editing.** There is no edit mode or commit/cancel cycle. A `CellTemplate` can hold a
   `CheckBox` or a `TextField` bound two-way, which covers the common case without one.
-- **Multi-column sort, grouping, frozen columns and column reordering.** Each changes the view or the
-  layout model rather than adding to it.
+- **Grouping, frozen columns and column reordering.** Each changes the layout model rather than
+  merely adding another option.
 - **Server-side paging.** The view is built from the collection it is given. For a remote source,
   leave `PageSize` at zero and hand the grid one page at a time.
 
 ## API
 
 ### DataGrid
+
+#### Properties
 
 <Api :rows="[
   { name: 'ItemsSource', type: 'IEnumerable?', default: 'null', summary: 'The rows. Followed live if it raises INotifyCollectionChanged.' },
@@ -186,21 +195,35 @@ Stated so they read as decisions rather than oversights:
   { name: 'PageCount / ItemCount', type: 'int', summary: 'Pages, and rows after filtering.' },
   { name: 'PageSummary', type: 'string', summary: 'The range on the current page, as the footer words it.' },
   { name: 'View', type: 'IReadOnlyList<object>', summary: 'The rows currently shown: filtered, sorted and paged.' },
-  { name: 'SortColumn / SortDirection', type: '—', summary: 'The current sort.' },
+  { name: 'SortColumn / SortDirection', type: '—', summary: 'The most recently added active sort.' },
+  { name: 'SortDescriptions', type: 'IReadOnlyList<DataGridSortDescriptor>', summary: 'Active sorts in priority order.' },
   { name: 'Size', type: 'ControlSize', default: 'Medium', summary: 'Row density. Raised to the 44px floor on touch.' },
   { name: 'IsStriped', type: 'bool', default: 'false', summary: 'Tints every other row.' },
   { name: 'GridLines', type: 'DataGridLines', default: 'Horizontal', summary: 'None, Horizontal or All.' },
   { name: 'ShowHeader', type: 'bool', default: 'true', summary: 'Whether the header row is shown.' },
   { name: 'CanUserSort', type: 'bool', default: 'true', summary: 'Whether pressing a header sorts.' },
+  { name: 'CanUserMultiSort', type: 'bool', default: 'true', summary: 'Whether Ctrl/Command plus a header press appends a sort.' },
   { name: 'CanUserResizeColumns', type: 'bool', default: 'true', summary: 'Whether header edges can be dragged.' },
   { name: 'IsLoading', type: 'bool', default: 'false', summary: 'Scrim and progress ring over the rows.' },
   { name: 'EmptyContent', type: 'object?', default: 'No rows to show', summary: 'Shown when there are no rows.' },
-  { name: 'Sort(column, direction)', type: 'void', summary: 'Sorts from code. ClearSort() restores source order.' },
+]" />
+
+#### Methods
+
+<Api kind="methods" :rows="[
+  { name: 'Sort(column, direction, append)', type: 'void', summary: 'Sorts from code; append adds a secondary sort. ClearSort() restores source order.' },
+  { name: 'ApplySorts(descriptors)', type: 'void', summary: 'Replaces the active sorts with an ordered descriptor sequence.' },
   { name: 'NextPage() / PreviousPage()', type: 'void', summary: 'Moves one page, stopping at either end.' },
   { name: 'Refresh()', type: 'void', summary: 'Rebuilds the view. Needed only when state captured by Filter, or the sort key of a row, changes.' },
   { name: 'ScrollIntoView(item)', type: 'void', summary: 'Scrolls a row on the current page into view.' },
+]" />
+
+#### Events
+
+<Api kind="events" :rows="[
   { name: 'RowActivated', type: 'event', summary: 'A row was double-tapped, or Enter pressed on the selected row.' },
   { name: 'SelectionChanged', type: 'event', summary: 'The selected rows changed.' },
+  { name: 'SortChanged', type: 'event', summary: 'The ordered set of active sorts changed.' },
 ]" />
 
 ### DataGridColumn

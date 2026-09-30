@@ -57,16 +57,30 @@ realized, which is right for settings and wrong for ten thousand contacts; for a
 
 ## API
 
+### Properties
+
 <Api :rows="[
   { name: 'LoadMoreCommand', type: 'ICommand?', default: 'null', summary: 'Run when the list is scrolled near its end.' },
+  { name: 'LoadMoreCommandParameter', type: 'object?', default: 'null', summary: 'Passed to LoadMoreCommand.' },
   { name: 'LoadMoreThreshold', type: 'double', default: '120', summary: 'How close to the end, in pixels, counts as reaching it.' },
   { name: 'IsLoadingMore', type: 'bool', default: 'false', summary: 'Shows a progress ring and holds further requests.' },
   { name: 'EmptyContent', type: 'object?', default: 'null', summary: 'Shown when there are no sections.' },
-  { name: 'LoadMoreRequested', type: 'event', summary: 'Raised alongside LoadMoreCommand.' },
   { name: 'ListSection.Header', type: 'object?', default: 'null', summary: 'Caption above the group.' },
   { name: 'ListSection.Footer', type: 'string?', default: 'null', summary: 'Explanatory text under the group.' },
   { name: 'EmptyState.Icon', type: 'object?', default: 'null', summary: 'A glyph or image above the title.' },
   { name: 'EmptyState.Title', type: 'string?', default: 'null', summary: 'What is missing, in a few words.' },
   { name: 'EmptyState.Description', type: 'string?', default: 'null', summary: 'Why, and what to do about it.' },
   { name: 'EmptyState.Content', type: 'object?', default: 'null', summary: 'An action, usually a button.' },
+]" />
+
+### Methods
+
+`RequestLoadMore()` begins a load from scroll or code and suppresses duplicates until
+`CompleteLoadMore()` is called. Both preserve bindings and return whether state changed.
+
+### Events
+
+<Api kind="events" :rows="[
+  { name: 'LoadMoreRequested', type: 'EventArgs', summary: 'Raised alongside LoadMoreCommand.' },
+  { name: 'LoadMoreCompleted', type: 'EventArgs', summary: 'CompleteLoadMore ended the busy state.' },
 ]" />

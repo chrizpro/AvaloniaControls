@@ -25,6 +25,10 @@ is dropped, so `123 456` and `123-456` both fill six boxes; whatever is left is 
 Set `HasError` when a code is rejected. Clearing `Text` and leaving focus in the field lets the user
 try again straight away.
 
+For intent-driven flows, `SetCode()` routes restored or pasted input through the same sanitizer,
+`ClearCode()` optionally clears the error state, and `TrySubmit()` succeeds only for a complete
+code. Override `OnCompleted` or `OnSubmitted` for reusable verification behavior.
+
 ## API
 
 <Api :rows="[
@@ -35,5 +39,19 @@ try again straight away.
   { name: 'HasError', type: 'bool', default: 'false', summary: 'Switches the boxes to their error appearance.' },
   { name: 'IsComplete', type: 'bool', summary: 'Whether every box is filled.' },
   { name: 'Cells', type: 'IReadOnlyList<PinCell>', summary: 'The boxes as the template draws them.' },
-  { name: 'Completed', type: 'event', summary: 'The last box was filled.' },
+]" />
+
+### Methods
+
+<Api kind="methods" :rows="[
+  { name: 'SetCode(code)', type: 'void', summary: 'Sets a code through normal sanitization.' },
+  { name: 'ClearCode(clearError)', type: 'void', summary: 'Clears the code and optionally HasError without replacing bindings.' },
+  { name: 'TrySubmit()', type: 'bool', summary: 'Raises Submitted only when every box is filled.' },
+]" />
+
+### Events
+
+<Api kind="events" :rows="[
+  { name: 'Completed', type: 'EventArgs', summary: 'The last box was filled.' },
+  { name: 'Submitted', type: 'EventArgs', summary: 'TrySubmit accepted a complete code.' },
 ]" />

@@ -42,3 +42,7 @@ a row is left to the screen.
   { name: 'ActionSheetItem.IsDestructive', type: 'bool', default: 'false', summary: 'Marks an action that deletes or cannot be undone.' },
   { name: 'ActionSheetItem.StaysOpen', type: 'bool', default: 'false', summary: 'Keeps the sheet open after the action runs.' },
 ]" />
+
+`ActionInvoked` reports the exact `ActionSheetItem` after its native button action runs. Override
+`OnActionInvoked` when a specialized action sheet needs shared behavior; opening, closing,
+cancellation, and close reasons are inherited from `Sheet`.

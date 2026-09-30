@@ -97,10 +97,27 @@ RGB and HSL number fields, an eyedropper, recent colours, and named colours in t
   { name: 'HexText', type: 'string?', summary: 'The colour as hex. Editing it edits the colour.' },
   { name: 'Hue', type: 'double', summary: '0 to 360.' },
   { name: 'Saturation / Brightness / Alpha', type: 'double', summary: 'Each 0 to 1.' },
-  { name: 'ColorChanged', type: 'event', summary: 'The colour changed, whichever part changed it.' },
+  { name: 'CanSelectColor', type: 'Func<Color, bool>?', default: 'null', summary: 'Composable policy for imperative color requests.' },
+]" />
+
+#### Methods
+
+<Api kind="methods" :rows="[
   { name: 'ToHex(color, withAlpha)', type: 'string', summary: 'Static. Formats a colour as the hex field does.' },
   { name: 'TryParseHex(text, out color)', type: 'bool', summary: 'Static. Reads what the hex field accepts.' },
+  { name: 'SetColor(color)', type: 'bool', summary: 'Commits an allowed color while preserving bindings.' },
+  { name: 'CommitHex(text)', type: 'bool', summary: 'Parses and commits a hex color.' },
 ]" />
+
+#### Events
+
+<Api kind="events" :rows="[
+  { name: 'ColorChanged', type: 'EventArgs', summary: 'The colour changed, whichever part changed it.' },
+  { name: 'ColorCommitted', type: 'EventArgs', summary: 'An imperative color request committed.' },
+]" />
+
+`ColorField.Open()` / `Close()` control the adaptive popup or sheet, `ClearColor()` selects
+transparent, and `Opened` / `Closed` observe presentation state.
 
 ### ColorField
 

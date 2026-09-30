@@ -24,6 +24,7 @@ export default defineConfig({
 
     nav: [
       { text: 'Guide', link: '/guide/getting-started' },
+      { text: 'API design', link: '/guide/api-design' },
       { text: 'Components', link: '/components/button' },
       // This is a separately built Avalonia WASM document under public/, not a VitePress route.
       // The explicit filename prevents the client router and development server from treating it
@@ -36,6 +37,8 @@ export default defineConfig({
         text: 'Guide',
         items: [
           { text: 'Getting started', link: '/guide/getting-started' },
+          { text: 'API design', link: '/guide/api-design' },
+          { text: 'Extending controls', link: '/guide/extending-controls' },
           { text: 'Theming', link: '/guide/theming' },
           { text: 'Platforms', link: '/guide/platforms' },
           { text: 'Adaptive axis', link: '/guide/adaptive' },
@@ -102,6 +105,7 @@ export default defineConfig({
           { text: 'Rating', link: '/components/rating' },
           { text: 'Avatar', link: '/components/avatar' },
           { text: 'Alert', link: '/components/alert' },
+          { text: 'Snackbar', link: '/components/snackbar' },
           { text: 'List item', link: '/components/list-item' },
           { text: 'Settings row', link: '/components/settings-row' },
           { text: 'Divider', link: '/components/divider' },
@@ -109,6 +113,7 @@ export default defineConfig({
           { text: 'Data grid', link: '/components/data-grid' },
           { text: 'Card', link: '/components/card' },
           { text: 'Rich text editor', link: '/components/rich-text-editor' },
+          { text: 'Dialog', link: '/components/dialog' },
           { text: 'Sheet', link: '/components/sheet' },
         ],
       },

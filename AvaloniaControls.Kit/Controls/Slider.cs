@@ -9,6 +9,15 @@ using AvaloniaControls.Kit.Adaptive;
 
 namespace AvaloniaControls.Kit.Controls;
 
+/// <summary>Arguments raised after an imperative range value commits.</summary>
+public sealed class RangeValueCommittedEventArgs(double previousValue, double value) : EventArgs
+{
+    /// <summary>The previous value.</summary>
+    public double PreviousValue { get; } = previousValue;
+    /// <summary>The committed value.</summary>
+    public double Value { get; } = value;
+}
+
 /// <summary>
 /// A themed slider with an optional label, a live value readout, helper and error text, tick marks
 /// and a value bubble while dragging.
@@ -74,10 +83,44 @@ public class Slider : Avalonia.Controls.Slider
     public static readonly DirectProperty<Slider, string> DisplayValueProperty =
         AvaloniaProperty.RegisterDirect<Slider, string>(nameof(DisplayValue), slider => slider.DisplayValue);
 
+    /// <summary>Defines the <see cref="CanChangeValue"/> property.</summary>
+    public static readonly StyledProperty<Func<double, bool>?> CanChangeValueProperty =
+        AvaloniaProperty.Register<Slider, Func<double, bool>?>(nameof(CanChangeValue));
+
     /// <summary>Tracks window width and input modality so the template can respond to both.</summary>
     private readonly AdaptiveWatcher _adaptive;
 
     private string _displayValue = string.Empty;
+
+    /// <summary>Composable policy for imperative value changes.</summary>
+    public Func<double, bool>? CanChangeValue
+    {
+        get => GetValue(CanChangeValueProperty);
+        set => SetValue(CanChangeValueProperty, value);
+    }
+
+    /// <summary>Raised after an imperative value change commits.</summary>
+    public event EventHandler<RangeValueCommittedEventArgs>? ValueCommitted;
+
+    /// <summary>Requests a value, clamped and optionally snapped by the control's range model.</summary>
+    public bool SetSliderValue(double value)
+    {
+        var requested = Math.Clamp(value, Minimum, Maximum);
+        if (CanChangeValue?.Invoke(requested) == false || requested.Equals(Value)) return false;
+        var previous = Value;
+        SetCurrentValue(ValueProperty, requested);
+        OnValueCommitted(new RangeValueCommittedEventArgs(previous, Value));
+        return true;
+    }
+
+    /// <summary>Adds <see cref="RangeBase.SmallChange"/>.</summary>
+    public bool Increase() => SetSliderValue(Value + SmallChange);
+
+    /// <summary>Subtracts <see cref="RangeBase.SmallChange"/>.</summary>
+    public bool Decrease() => SetSliderValue(Value - SmallChange);
+
+    /// <summary>Raises <see cref="ValueCommitted"/>.</summary>
+    protected virtual void OnValueCommitted(RangeValueCommittedEventArgs e) => ValueCommitted?.Invoke(this, e);
 
     /// <summary>Height of the track, padding and type size. Defaults to <see cref="ControlSize.Medium"/>.</summary>
     public ControlSize Size

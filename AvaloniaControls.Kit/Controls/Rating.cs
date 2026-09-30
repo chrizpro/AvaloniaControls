@@ -24,6 +24,9 @@ public class Rating : TemplatedControl
     /// <summary>Defines the <see cref="Size"/> property.</summary>
     public static readonly StyledProperty<ControlSize> SizeProperty =
         AvaloniaProperty.Register<Rating, ControlSize>(nameof(Size), ControlSize.Medium);
+    /// <summary>Defines the <see cref="CanRate"/> property.</summary>
+    public static readonly StyledProperty<Func<int, bool>?> CanRateProperty =
+        AvaloniaProperty.Register<Rating, Func<int, bool>?>(nameof(CanRate));
 
     /// <summary>The selected value, constrained from zero through <see cref="Maximum"/>.</summary>
     public int Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
@@ -33,6 +36,11 @@ public class Rating : TemplatedControl
     public bool IsReadOnly { get => GetValue(IsReadOnlyProperty); set => SetValue(IsReadOnlyProperty, value); }
     /// <summary>Visual size of the stars. Defaults to <see cref="ControlSize.Medium"/>.</summary>
     public ControlSize Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+    /// <summary>Composable policy for user and imperative rating requests.</summary>
+    public Func<int, bool>? CanRate { get => GetValue(CanRateProperty); set => SetValue(CanRateProperty, value); }
+
+    /// <summary>Raised after a rating request commits.</summary>
+    public event EventHandler? RatingCommitted;
 
     private Panel? _stars;
 
@@ -45,6 +53,22 @@ public class Rating : TemplatedControl
         Focusable = true;
         UpdatePseudoClasses();
     }
+
+    /// <summary>Requests a rating between zero and <see cref="Maximum"/>.</summary>
+    public bool SetRating(int value)
+    {
+        var requested = Math.Clamp(value, 0, Maximum);
+        if (IsReadOnly || !IsEffectivelyEnabled || requested == Value || CanRate?.Invoke(requested) == false) return false;
+        SetCurrentValue(ValueProperty, requested);
+        OnRatingCommitted();
+        return true;
+    }
+
+    /// <summary>Clears the rating to zero.</summary>
+    public bool ClearRating() => SetRating(0);
+
+    /// <summary>Raises <see cref="RatingCommitted"/>.</summary>
+    protected virtual void OnRatingCommitted() => RatingCommitted?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -78,8 +102,7 @@ public class Rating : TemplatedControl
         base.OnPointerPressed(e);
         if (!IsReadOnly && IsEnabled && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            SetCurrentValue(ValueProperty, Math.Clamp((int)(e.GetPosition(this).X / Math.Max(Bounds.Width / Maximum, 1)) + 1, 1, Maximum));
-            e.Handled = true;
+            e.Handled = SetRating(Math.Clamp((int)(e.GetPosition(this).X / Math.Max(Bounds.Width / Maximum, 1)) + 1, 1, Maximum));
         }
     }
 
@@ -101,8 +124,7 @@ public class Rating : TemplatedControl
         };
         if (value != Value)
         {
-            SetCurrentValue(ValueProperty, Math.Clamp(value, 0, Maximum));
-            e.Handled = true;
+            e.Handled = SetRating(value);
         }
     }
 

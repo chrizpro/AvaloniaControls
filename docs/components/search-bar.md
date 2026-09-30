@@ -10,3 +10,7 @@ A clearable search-entry surface for filtering collections and finding content.
 
 Use `Text` for the query and inherited field settings for labels, supporting text, sizing, disabled state, and visual treatment.
 
+`SearchBar` enables `SubmitOnEnter` by default. Observe the inherited `Submitted` event for an
+explicit search while continuing to use `Text` for live filtering. `ClearText()` and `TextCleared`
+handle query reset without replacing bindings.
+

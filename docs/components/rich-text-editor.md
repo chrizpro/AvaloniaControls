@@ -160,7 +160,14 @@ undo, clipboard with format, and accessibility, all of which come free today fro
   { name: 'Preview', type: 'Control?', summary: 'Read-only. The rendered preview, rebuilt shortly after typing stops.' },
   { name: 'WordCount', type: 'int', summary: 'Read-only. Words in the source, for a budget shown beside the editor.' },
   { name: 'ToggleBold() / ToggleItalic() / …', type: 'void', summary: 'Every toolbar command, callable from code. Each one call into MarkdownSyntax.' },
+  { name: 'ClearDocument()', type: 'bool', summary: 'Clears editable source without replacing its binding.' },
+  { name: 'SetMode(mode)', type: 'bool', summary: 'Changes the pane mode.' },
+  { name: 'FocusEditor()', type: 'bool', summary: 'Moves keyboard focus to the source editor.' },
+  { name: 'RefreshPreview()', type: 'void', summary: 'Immediately rebuilds the rendered preview.' },
 ]" />
+
+`FormattingApplied` and `PreviewRebuilt` observe those two pipelines. Derived editors can override
+`OnFormattingApplied` and `OnPreviewRebuilt` without replacing the toolbar or preview scheduler.
 
 ## Formatting from your own code
 

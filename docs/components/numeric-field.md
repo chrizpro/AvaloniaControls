@@ -10,3 +10,8 @@ A field for a bounded editable number.
 
 `Value` is two-way and constrained to `Minimum` through `Maximum`; `FormatString` controls how a committed value is rendered. It inherits the field family’s labels, support/error text, variants, and sizes.
 
+`Step` drives `Increase()` and `Decrease()`. `SetNumericValue()` clamps and commits from code, while
+`CommitText()` parses the current text using the current culture. `ValueCommitted` observes a
+successful intent and `ParseFailed` separates invalid input from an unchanged value; derived fields
+can override the corresponding protected hooks.
+

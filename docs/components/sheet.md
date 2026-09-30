@@ -122,6 +122,13 @@ has a non-gesture equivalent:
 If you set `IsDismissable="False"`, you have removed all three and taken on the job of providing a
 close button yourself.
 
+## Lifecycle and close reasons
+
+`Open()` and `Close()` preserve an `IsOpen` binding and use the same transition path as direct state
+changes. `Opening` and `Closing` can cancel that path. `ClosedDetailed` distinguishes application
+code, Escape, a scrim press, and a drag through `SheetCloseReason`; this is useful when analytics or
+cleanup depends on how the sheet ended. Derived sheets can override the matching `On…` hooks.
+
 ## Not in this version
 
 **Multiple detents on one sheet** — dragging between a half stop and a large stop, rather than only
@@ -131,15 +138,31 @@ between "open" and "gone". `Detent` is a resting height today, not a set of stop
 
 ## API
 
+### Properties
+
 <Api :rows="[
   { name: 'IsOpen', type: 'bool', default: 'false', summary: 'Whether the sheet is up. Binds two-way, so a drag that dismisses it writes false back.' },
   { name: 'Title', type: 'string?', default: 'null', summary: 'Caption above the content.' },
   { name: 'Detent', type: 'SheetDetent', default: 'Content', summary: 'Content, Half or Large — how tall it rests.' },
   { name: 'ShowHandle', type: 'bool', default: 'true', summary: 'The grab handle. It is the drag affordance, so hide it only with reason.' },
   { name: 'IsDismissable', type: 'bool', default: 'true', summary: 'Whether the scrim, a downward drag and Escape all close it.' },
-  { name: 'Close()', type: 'void', summary: 'Closes the sheet whatever IsDismissable says.' },
-  { name: 'Opened / Closed', type: 'event', summary: 'Raised once the sheet is up, and once it has finished sliding away.' },
   { name: 'Content / ContentTemplate', type: 'object?', default: 'null', summary: 'Inherited from ContentControl. Scrolls on its own when taller than the panel.' },
+]" />
+
+### Methods
+
+<Api kind="methods" :rows="[
+  { name: 'Open()', type: 'bool', summary: 'Requests opening and reports whether it committed.' },
+  { name: 'Close(reason)', type: 'bool', summary: 'Requests closing with a reason, whatever IsDismissable says.' },
+]" />
+
+### Events
+
+<Api kind="events" :rows="[
+  { name: 'Opened', type: 'EventArgs', summary: 'The sheet reached its open state.' },
+  { name: 'Opening / Closing', type: 'cancelable events', summary: 'Run before state commits. Closing includes a SheetCloseReason.' },
+  { name: 'Closed', type: 'EventArgs', summary: 'The sheet finished sliding away.' },
+  { name: 'ClosedDetailed', type: 'SheetClosedEventArgs', summary: 'The sheet finished closing, including its reason.' },
 ]" />
 
 ## Styling

@@ -9,6 +9,16 @@ using AvaloniaControls.Kit.Adaptive;
 
 namespace AvaloniaControls.Kit.Controls;
 
+/// <summary>Carries a committed dropdown selection.</summary>
+public sealed class DropdownSelectionEventArgs(object? previousItem, object? item) : EventArgs
+{
+    /// <summary>The item selected before the change.</summary>
+    public object? PreviousItem { get; } = previousItem;
+
+    /// <summary>The item that was committed, or null when selection was cleared.</summary>
+    public object? Item { get; } = item;
+}
+
 /// <summary>
 /// A themed single-select dropdown with an optional label, helper text and error text, a size ramp,
 /// two field treatments, a leading icon, a clear button and a loading state.
@@ -67,6 +77,10 @@ public class Dropdown : ComboBox
     /// <summary>Defines the <see cref="IsLoading"/> property.</summary>
     public static readonly StyledProperty<bool> IsLoadingProperty =
         AvaloniaProperty.Register<Dropdown, bool>(nameof(IsLoading));
+
+    /// <summary>Defines the <see cref="CanSelectItem"/> property.</summary>
+    public static readonly StyledProperty<Func<object, bool>?> CanSelectItemProperty =
+        AvaloniaProperty.Register<Dropdown, Func<object, bool>?>(nameof(CanSelectItem));
 
     /// <summary>Field treatment. Defaults to <see cref="FieldVariant.Outlined"/>.</summary>
     public FieldVariant Variant
@@ -138,10 +152,29 @@ public class Dropdown : ComboBox
         set => SetValue(IsLoadingProperty, value);
     }
 
+    /// <summary>An optional per-instance rule that decides whether an item can be committed.</summary>
+    public Func<object, bool>? CanSelectItem
+    {
+        get => GetValue(CanSelectItemProperty);
+        set => SetValue(CanSelectItemProperty, value);
+    }
+
     /// <summary>Tracks window width and input modality so the template can respond to both.</summary>
     private readonly AdaptiveWatcher _adaptive;
 
     private SelectionSheet? _sheet;
+    private object? _committedItem;
+    private bool _restoringSelection;
+    private bool _isPresented;
+
+    /// <summary>Raised when either popup or sheet presentation opens.</summary>
+    public event EventHandler? Opened;
+
+    /// <summary>Raised when either popup or sheet presentation closes.</summary>
+    public event EventHandler? Closed;
+
+    /// <summary>Raised after an allowed selection is committed or cleared.</summary>
+    public event EventHandler<DropdownSelectionEventArgs>? SelectionCommitted;
 
     /// <summary>
     /// How the list is presented. <see cref="DropdownPresentation.Auto"/> uses a bottom sheet in a
@@ -184,6 +217,7 @@ public class Dropdown : ComboBox
     public Dropdown()
     {
         _adaptive = new AdaptiveWatcher(this, UpdatePseudoClasses);
+        SelectionChanged += HandleSelectionChanged;
         UpdatePseudoClasses();
     }
 
@@ -202,11 +236,66 @@ public class Dropdown : ComboBox
         _adaptive.Detach();
     }
 
-    /// <summary>Clears the current selection.</summary>
+    /// <summary>Opens the popup or compact sheet. Returns false while loading or when no presenter can open.</summary>
+    public bool Open()
+    {
+        if (IsLoading) return false;
+        SetCurrentValue(IsDropDownOpenProperty, true);
+        return IsDropDownOpen || _sheet is not null;
+    }
+
+    /// <summary>Closes the popup or compact sheet. Returns whether a presentation was open.</summary>
+    public bool Close()
+    {
+        var wasOpen = IsDropDownOpen || _sheet is not null;
+
+        if (_sheet is not null)
+        {
+            _sheet.Close();
+        }
+        else
+        {
+            SetCurrentValue(IsDropDownOpenProperty, false);
+        }
+
+        return wasOpen;
+    }
+
+    /// <summary>Clears the current selection without replacing its bindings.</summary>
     public void ClearSelection()
     {
-        SelectedItem = null;
-        SelectedIndex = -1;
+        SetCurrentValue(SelectedItemProperty, null);
+        SetCurrentValue(SelectedIndexProperty, -1);
+    }
+
+    /// <summary>Decides whether an item can be committed. Override for a reusable specialized dropdown.</summary>
+    protected virtual bool CanCommitSelection(object item) => CanSelectItem?.Invoke(item) ?? true;
+
+    /// <summary>Raises <see cref="SelectionCommitted"/>.</summary>
+    protected virtual void OnSelectionCommitted(DropdownSelectionEventArgs e) => SelectionCommitted?.Invoke(this, e);
+
+    /// <summary>Raises <see cref="Opened"/>.</summary>
+    protected virtual void OnOpened() => Opened?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Raises <see cref="Closed"/>.</summary>
+    protected virtual void OnClosed() => Closed?.Invoke(this, EventArgs.Empty);
+
+    private void HandleSelectionChanged(object? sender, SelectionChangedEventArgs e)
+    {
+        if (_restoringSelection) return;
+
+        var candidate = SelectedItem;
+        if (candidate is not null && !CanCommitSelection(candidate))
+        {
+            _restoringSelection = true;
+            SetCurrentValue(SelectedItemProperty, _committedItem);
+            _restoringSelection = false;
+            return;
+        }
+
+        var previous = _committedItem;
+        _committedItem = candidate;
+        OnSelectionCommitted(new DropdownSelectionEventArgs(previous, candidate));
     }
 
     /// <inheritdoc />
@@ -246,6 +335,10 @@ public class Dropdown : ComboBox
             SetCurrentValue(IsDropDownOpenProperty, false);
             ShowSheet();
         }
+        else if (change.Property == IsDropDownOpenProperty)
+        {
+            SetPresented(IsDropDownOpen);
+        }
 
         if (change.Property == VariantProperty ||
             change.Property == SizeProperty ||
@@ -281,6 +374,7 @@ public class Dropdown : ComboBox
         sheet.Closed += (_, _) =>
         {
             _sheet = null;
+            SetPresented(false);
 
             // Return focus to the field. Without this the focus ring is left on a control that no
             // longer exists and the next Tab starts over from the top of the window.
@@ -296,6 +390,14 @@ public class Dropdown : ComboBox
         }
 
         _sheet = sheet;
+        SetPresented(true);
+    }
+
+    private void SetPresented(bool value)
+    {
+        if (_isPresented == value) return;
+        _isPresented = value;
+        if (value) OnOpened(); else OnClosed();
     }
 
     private void UpdatePseudoClasses()

@@ -14,6 +14,9 @@ public class PasswordField : TextField
     /// <summary>Whether the field displays its text instead of masking it.</summary>
     public bool IsPasswordRevealed { get => GetValue(IsPasswordRevealedProperty); set => SetValue(IsPasswordRevealedProperty, value); }
 
+    /// <summary>Raised after the reveal state changes.</summary>
+    public event EventHandler? RevealChanged;
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(PasswordField);
 
@@ -24,11 +27,24 @@ public class PasswordField : TextField
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsPasswordRevealedProperty) UpdateMask();
+        if (change.Property == IsPasswordRevealedProperty)
+        {
+            UpdateMask();
+            OnRevealChanged();
+        }
     }
 
     /// <summary>Toggles between masked and revealed display.</summary>
-    public void ToggleReveal() => SetCurrentValue(IsPasswordRevealedProperty, !IsPasswordRevealed);
+    public bool ToggleReveal() => IsPasswordRevealed ? Conceal() : Reveal();
+
+    /// <summary>Shows the password text.</summary>
+    public bool Reveal() { if (IsPasswordRevealed) return false; SetCurrentValue(IsPasswordRevealedProperty, true); return true; }
+
+    /// <summary>Masks the password text.</summary>
+    public bool Conceal() { if (!IsPasswordRevealed) return false; SetCurrentValue(IsPasswordRevealedProperty, false); return true; }
+
+    /// <summary>Raises <see cref="RevealChanged"/>.</summary>
+    protected virtual void OnRevealChanged() => RevealChanged?.Invoke(this, EventArgs.Empty);
 
     private void UpdateMask()
     {

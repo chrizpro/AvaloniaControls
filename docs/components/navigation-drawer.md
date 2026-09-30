@@ -43,3 +43,9 @@ Dragging the drawer open from the edge, and a permanently docked rail at desktop
   { name: 'DrawerWidth', type: 'double', default: '288', summary: 'Width of the panel.' },
   { name: 'IsDismissable', type: 'bool', default: 'true', summary: 'Whether a press on the scrim, or Escape, closes it.' },
 ]" />
+
+### Lifecycle
+
+`Open()` and `Close()` preserve the `IsOpen` binding. `Opening` and `Closing` are cancellable;
+`Opened` and `Closed` observe committed state. Override the corresponding `On…` methods for a
+reusable drawer family.

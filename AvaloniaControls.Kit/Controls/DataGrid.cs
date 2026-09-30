@@ -57,6 +57,9 @@ public enum DataGridSortDirection
     Descending,
 }
 
+/// <summary>One column and direction in a <see cref="DataGrid"/> sort.</summary>
+public sealed record DataGridSortDescriptor(DataGridColumn Column, DataGridSortDirection Direction);
+
 /// <summary>Carries the row an event on a <see cref="DataGrid"/> is about.</summary>
 public sealed class DataGridRowEventArgs(object item) : EventArgs
 {
@@ -113,6 +116,10 @@ public class DataGrid : TemplatedControl
     public static readonly StyledProperty<bool> CanUserSortProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserSort), true);
 
+    /// <summary>Defines the <see cref="CanUserMultiSort"/> property.</summary>
+    public static readonly StyledProperty<bool> CanUserMultiSortProperty =
+        AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserMultiSort), true);
+
     /// <summary>Defines the <see cref="CanUserResizeColumns"/> property.</summary>
     public static readonly StyledProperty<bool> CanUserResizeColumnsProperty =
         AvaloniaProperty.Register<DataGrid, bool>(nameof(CanUserResizeColumns), true);
@@ -162,6 +169,7 @@ public class DataGrid : TemplatedControl
     private Avalonia.Controls.Button? _previous;
     private Avalonia.Controls.Button? _next;
     private DataGridColumn? _sortColumn;
+    private readonly List<DataGridSortDescriptor> _sortDescriptions = [];
     private int _pageCount = 1;
     private int _itemCount;
     private string _pageSummary = string.Empty;
@@ -180,6 +188,9 @@ public class DataGrid : TemplatedControl
 
     /// <summary>Raised when the selected rows change.</summary>
     public event EventHandler<SelectionChangedEventArgs>? SelectionChanged;
+
+    /// <summary>Raised after the ordered set of sort descriptors changes.</summary>
+    public event EventHandler? SortChanged;
 
     /// <summary>The columns, in display order. This is the control's XAML content.</summary>
     [Content]
@@ -244,6 +255,17 @@ public class DataGrid : TemplatedControl
     {
         get => GetValue(CanUserSortProperty);
         set => SetValue(CanUserSortProperty, value);
+    }
+
+    /// <summary>
+    /// Whether Ctrl/Command plus a header press adds that column to the current sort. Programmatic
+    /// multi-sort through <see cref="Sort(DataGridColumn?, DataGridSortDirection, bool)"/> and
+    /// <see cref="ApplySorts"/> remains available when this is false.
+    /// </summary>
+    public bool CanUserMultiSort
+    {
+        get => GetValue(CanUserMultiSortProperty);
+        set => SetValue(CanUserMultiSortProperty, value);
     }
 
     /// <summary>Whether columns can be resized by dragging the edge of their header.</summary>
@@ -328,24 +350,60 @@ public class DataGrid : TemplatedControl
     /// <summary>The direction of the current sort.</summary>
     public DataGridSortDirection SortDirection => _sortColumn?.SortDirection ?? DataGridSortDirection.None;
 
+    /// <summary>The active sorts in priority order. The first descriptor is applied first.</summary>
+    public IReadOnlyList<DataGridSortDescriptor> SortDescriptions => _sortDescriptions;
+
     internal bool IsTouch => _adaptive.IsTouch;
 
     /// <summary>Sorts by a column. <see cref="DataGridSortDirection.None"/> restores the source order.</summary>
-    public void Sort(DataGridColumn? column, DataGridSortDirection direction = DataGridSortDirection.Ascending)
+    public void Sort(DataGridColumn? column, DataGridSortDirection direction = DataGridSortDirection.Ascending, bool append = false)
     {
-        if (column is null || direction == DataGridSortDirection.None)
+        if (!append)
         {
-            column = null;
+            foreach (var other in Columns) other.SortDirection = DataGridSortDirection.None;
+            _sortDescriptions.Clear();
         }
 
-        foreach (var other in Columns)
+        if (column is not null)
         {
-            other.SortDirection = ReferenceEquals(other, column) ? direction : DataGridSortDirection.None;
+            _sortDescriptions.RemoveAll(sort => ReferenceEquals(sort.Column, column));
+            column.SortDirection = direction;
+
+            if (direction != DataGridSortDirection.None)
+            {
+                _sortDescriptions.Add(new DataGridSortDescriptor(column, direction));
+            }
         }
 
-        _sortColumn = column;
+        _sortColumn = _sortDescriptions.LastOrDefault()?.Column;
         SetCurrentValue(PageIndexProperty, 0);
         Refresh();
+        SortChanged?.Invoke(this, EventArgs.Empty);
+    }
+
+    /// <summary>Replaces the active sorts with the supplied descriptors, in priority order.</summary>
+    public void ApplySorts(IEnumerable<DataGridSortDescriptor> sorts)
+    {
+        ArgumentNullException.ThrowIfNull(sorts);
+        var requested = sorts
+            .Where(sort => Columns.Contains(sort.Column) && sort.Direction != DataGridSortDirection.None)
+            .GroupBy(sort => sort.Column)
+            .Select(group => group.Last())
+            .ToList();
+
+        foreach (var column in Columns) column.SortDirection = DataGridSortDirection.None;
+        _sortDescriptions.Clear();
+
+        foreach (var sort in requested)
+        {
+            sort.Column.SortDirection = sort.Direction;
+            _sortDescriptions.Add(sort);
+        }
+
+        _sortColumn = _sortDescriptions.LastOrDefault()?.Column;
+        SetCurrentValue(PageIndexProperty, 0);
+        Refresh();
+        SortChanged?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Restores the source order.</summary>
@@ -523,6 +581,7 @@ public class DataGrid : TemplatedControl
         }
         else if (change.Property == SizeProperty || change.Property == IsStripedProperty ||
                  change.Property == GridLinesProperty || change.Property == CanUserSortProperty ||
+                 change.Property == CanUserMultiSortProperty ||
                  change.Property == CanUserResizeColumnsProperty)
         {
             SyncVisuals();
@@ -538,7 +597,7 @@ public class DataGrid : TemplatedControl
     internal void Unregister(DataGridCellsPanel panel) => _panels.Remove(panel);
 
     /// <summary>Cycles a column through ascending, descending and unsorted, as a header press does.</summary>
-    internal void ToggleSort(DataGridColumn column)
+    internal void ToggleSort(DataGridColumn column, bool append = false)
     {
         if (!CanUserSort || !column.IsSortable)
         {
@@ -550,7 +609,7 @@ public class DataGrid : TemplatedControl
             DataGridSortDirection.None => DataGridSortDirection.Ascending,
             DataGridSortDirection.Ascending => DataGridSortDirection.Descending,
             _ => DataGridSortDirection.None,
-        });
+        }, append && CanUserMultiSort);
     }
 
     /// <summary>A column was added, removed, hidden or changed what it shows.</summary>
@@ -668,19 +727,27 @@ public class DataGrid : TemplatedControl
 
         var rows = query.ToList();
 
-        if (_sortColumn is { SortDirection: not DataGridSortDirection.None } sort && Columns.Contains(sort))
+        if (_sortDescriptions.Count > 0)
         {
-            // The key is read once per row rather than once per comparison, and OrderBy is stable,
-            // so rows that compare equal keep the order they arrived in.
-            var comparer = sort.Comparer ?? DataGridColumn.DefaultComparer;
-            var keyed = rows.Select(item => (item, key: sort.GetCellValue(item)));
-            var key = Comparer<object?>.Create(comparer.Compare);
+            IOrderedEnumerable<object>? ordered = null;
 
-            rows = (sort.SortDirection == DataGridSortDirection.Ascending
-                    ? keyed.OrderBy(pair => pair.key, key)
-                    : keyed.OrderByDescending(pair => pair.key, key))
-                .Select(pair => pair.item)
-                .ToList();
+            foreach (var descriptor in _sortDescriptions.Where(sort => Columns.Contains(sort.Column)))
+            {
+                var column = descriptor.Column;
+                var comparer = column.Comparer ?? DataGridColumn.DefaultComparer;
+                var key = Comparer<object?>.Create(comparer.Compare);
+                Func<object, object?> selector = column.GetCellValue;
+
+                ordered = ordered is null
+                    ? descriptor.Direction == DataGridSortDirection.Ascending
+                        ? rows.OrderBy(selector, key)
+                        : rows.OrderByDescending(selector, key)
+                    : descriptor.Direction == DataGridSortDirection.Ascending
+                        ? ordered.ThenBy(selector, key)
+                        : ordered.ThenByDescending(selector, key);
+            }
+
+            if (ordered is not null) rows = ordered.ToList();
         }
 
         foreach (var column in Columns)
@@ -766,9 +833,12 @@ public class DataGrid : TemplatedControl
             column.Owner = this;
         }
 
-        if (_sortColumn is not null && !Columns.Contains(_sortColumn))
+        var removedSort = _sortDescriptions.RemoveAll(sort => !Columns.Contains(sort.Column)) > 0;
+        _sortColumn = _sortDescriptions.LastOrDefault()?.Column;
+
+        if (removedSort)
         {
-            _sortColumn = null;
+            SortChanged?.Invoke(this, EventArgs.Empty);
         }
 
         OnColumnsChanged();
@@ -1492,7 +1562,7 @@ public class DataGridColumnHeader : ContentControl
         if (_pressed && e.InitialPressMouseButton == MouseButton.Left &&
             new Rect(Bounds.Size).Contains(e.GetPosition(this)))
         {
-            ToggleSort();
+            ToggleSort((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0);
         }
 
         _pressed = false;
@@ -1505,16 +1575,16 @@ public class DataGridColumnHeader : ContentControl
 
         if (e.Key is Key.Enter or Key.Space)
         {
-            ToggleSort();
+            ToggleSort((e.KeyModifiers & (KeyModifiers.Control | KeyModifiers.Meta)) != 0);
             e.Handled = true;
         }
     }
 
-    private void ToggleSort()
+    private void ToggleSort(bool append)
     {
         if (Column is not null)
         {
-            this.FindAncestorOfType<DataGrid>()?.ToggleSort(Column);
+            this.FindAncestorOfType<DataGrid>()?.ToggleSort(Column, append);
         }
     }
 

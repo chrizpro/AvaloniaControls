@@ -31,6 +31,11 @@ public abstract class ChartBase : Control
     public Thickness PlotPadding { get => GetValue(PlotPaddingProperty); set => SetValue(PlotPaddingProperty, value); }
     public double Minimum { get => GetValue(MinimumProperty); set => SetValue(MinimumProperty, value); }
     public double Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
+    public event EventHandler? DataChanged;
+    public void SetValues(IEnumerable<double>? values) { IReadOnlyList<double> collected = values?.ToList() ?? []; SetCurrentValue(ValuesProperty, collected); OnDataChanged(); }
+    public void ClearValues() => SetValues(null);
+    public bool TryGetValue(int index, out double value) { if (index >= 0 && index < Values.Count) { value = Values[index]; return true; } value = default; return false; }
+    protected virtual void OnDataChanged() => DataChanged?.Invoke(this, EventArgs.Empty);
     protected Rect Plot => new(PlotPadding.Left, PlotPadding.Top, Math.Max(0, Bounds.Width - PlotPadding.Left - PlotPadding.Right), Math.Max(0, Bounds.Height - PlotPadding.Top - PlotPadding.Bottom));
     protected double EffectiveMinimum => double.IsNaN(Minimum) ? Math.Min(0, Values.Count == 0 ? 0 : Values.Min()) : Minimum;
     protected double EffectiveMaximum { get { var v = double.IsNaN(Maximum) ? Math.Max(0, Values.Count == 0 ? 1 : Values.Max()) : Maximum; return v <= EffectiveMinimum ? EffectiveMinimum + 1 : v; } }

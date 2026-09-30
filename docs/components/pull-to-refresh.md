@@ -8,3 +8,7 @@ crossed. Keep `IsRefreshing` true until the asynchronous refresh completes.
 ```xml
 <kit:PullToRefresh RefreshCommand="{Binding RefreshCommand}">…</kit:PullToRefresh>
 ```
+
+`RequestRefresh()` checks the command and begins the same busy state as the gesture.
+`CompleteRefresh()` ends it. `RefreshCommandParameter`, `RefreshRequested`, `RefreshCompleted`, and
+their protected hooks make asynchronous orchestration explicit without requiring a gesture.

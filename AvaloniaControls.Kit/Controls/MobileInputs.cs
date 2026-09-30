@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.Windows.Input;
 using Avalonia;
@@ -82,6 +83,18 @@ public class Chip : ToggleButton
         set => SetValue(RemoveCommandProperty, value);
     }
 
+    /// <summary>Invokes the remove command and event without removing the control from its parent.</summary>
+    public bool RequestRemove()
+    {
+        if (!IsRemovable || !IsEffectivelyEnabled || RemoveCommand?.CanExecute(RemoveCommandParameter) == false) return false;
+        RemoveCommand?.Execute(RemoveCommandParameter);
+        OnRemoved();
+        return true;
+    }
+
+    /// <summary>Raises <see cref="Removed"/>. Override to customize a reusable chip family.</summary>
+    protected virtual void OnRemoved() => RaiseEvent(new RoutedEventArgs(RemovedEvent));
+
     /// <summary>Passed to <see cref="RemoveCommand"/>.</summary>
     public object? RemoveCommandParameter
     {
@@ -126,12 +139,7 @@ public class Chip : ToggleButton
         // The remove button is inside the chip, so without this its click would toggle the chip too.
         e.Handled = true;
 
-        if (RemoveCommand?.CanExecute(RemoveCommandParameter) == true)
-        {
-            RemoveCommand.Execute(RemoveCommandParameter);
-        }
-
-        RaiseEvent(new RoutedEventArgs(RemovedEvent));
+        RequestRemove();
     }
 
     private void UpdatePseudoClasses()
@@ -149,6 +157,48 @@ public class Chip : ToggleButton
 /// </remarks>
 public class SegmentedControl : ListBox
 {
+    /// <summary>Defines the <see cref="CanSelectIndex"/> property.</summary>
+    public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty =
+        AvaloniaProperty.Register<SegmentedControl, Func<int, bool>?>(nameof(CanSelectIndex));
+
+    private int _lastSelectedIndex = -1;
+
+    /// <summary>Creates a segmented control.</summary>
+    public SegmentedControl() => SelectionChanged += (_, _) =>
+    {
+        if (_lastSelectedIndex == SelectedIndex) return;
+        var previous = _lastSelectedIndex;
+        _lastSelectedIndex = SelectedIndex;
+        OnSelectionCommitted(new IndexSelectionChangedEventArgs(previous, SelectedIndex));
+    };
+
+    /// <summary>Composable policy for imperative segment selection.</summary>
+    public Func<int, bool>? CanSelectIndex
+    {
+        get => GetValue(CanSelectIndexProperty);
+        set => SetValue(CanSelectIndexProperty, value);
+    }
+
+    /// <summary>Raised after the selected segment changes.</summary>
+    public event EventHandler<IndexSelectionChangedEventArgs>? SelectionCommitted;
+
+    /// <summary>Selects a segment by index.</summary>
+    public bool SelectIndex(int index)
+    {
+        if (index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
+        SetCurrentValue(SelectedIndexProperty, index);
+        return SelectedIndex == index;
+    }
+
+    /// <summary>Selects the next segment.</summary>
+    public bool SelectNext() => SelectIndex(SelectedIndex + 1);
+
+    /// <summary>Selects the previous segment.</summary>
+    public bool SelectPrevious() => SelectIndex(SelectedIndex - 1);
+
+    /// <summary>Raises <see cref="SelectionCommitted"/>.</summary>
+    protected virtual void OnSelectionCommitted(IndexSelectionChangedEventArgs e) => SelectionCommitted?.Invoke(this, e);
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(SegmentedControl);
 
@@ -168,6 +218,15 @@ public class SegmentedControlItem : ListBoxItem
     protected override Type StyleKeyOverride => typeof(SegmentedControlItem);
 }
 
+/// <summary>Cancelable arguments for a requested stepper value.</summary>
+public sealed class StepperValueChangingEventArgs(double oldValue, double newValue) : CancelEventArgs
+{
+    /// <summary>The value before the request.</summary>
+    public double OldValue { get; } = oldValue;
+    /// <summary>The requested, clamped value.</summary>
+    public double NewValue { get; } = newValue;
+}
+
 /// <summary>A bounded number moved one step at a time with a minus and a plus button.</summary>
 /// <remarks>
 /// For small counts a thumb can reach: quantity, guests, copies. <see cref="NumericField"/> is the
@@ -184,6 +243,10 @@ public class Stepper : RangeBase
     /// <summary>Defines the <see cref="ValueText"/> property.</summary>
     public static readonly DirectProperty<Stepper, string> ValueTextProperty =
         AvaloniaProperty.RegisterDirect<Stepper, string>(nameof(ValueText), o => o.ValueText);
+
+    /// <summary>Defines the <see cref="CanChangeValue"/> property.</summary>
+    public static readonly StyledProperty<Func<double, bool>?> CanChangeValueProperty =
+        AvaloniaProperty.Register<Stepper, Func<double, bool>?>(nameof(CanChangeValue));
 
     private Avalonia.Controls.Button? _decrease;
     private Avalonia.Controls.Button? _increase;
@@ -206,11 +269,44 @@ public class Stepper : RangeBase
         private set => SetAndRaise(ValueTextProperty, ref _valueText, value);
     }
 
+    /// <summary>Optional composable policy evaluated before an imperative step is committed.</summary>
+    public Func<double, bool>? CanChangeValue
+    {
+        get => GetValue(CanChangeValueProperty);
+        set => SetValue(CanChangeValueProperty, value);
+    }
+
+    /// <summary>Raised before an imperative value change. Set Cancel to reject it.</summary>
+    public event EventHandler<StepperValueChangingEventArgs>? ValueChanging;
+
+    /// <summary>Raised after an imperative value change is committed.</summary>
+    public event EventHandler? ValueCommitted;
+
     /// <summary>Adds <c>SmallChange</c>, stopping at <c>Maximum</c>.</summary>
-    public void Increase() => SetCurrentValue(ValueProperty, Math.Min(Maximum, Value + SmallChange));
+    public bool Increase() => SetValue(Value + SmallChange);
 
     /// <summary>Subtracts <c>SmallChange</c>, stopping at <c>Minimum</c>.</summary>
-    public void Decrease() => SetCurrentValue(ValueProperty, Math.Max(Minimum, Value - SmallChange));
+    public bool Decrease() => SetValue(Value - SmallChange);
+
+    /// <summary>Requests a value, clamps it to the range, and runs the policy and lifecycle hooks.</summary>
+    public bool SetValue(double value)
+    {
+        var requested = Math.Clamp(value, Minimum, Maximum);
+        if (requested.Equals(Value)) return false;
+        if (CanChangeValue?.Invoke(requested) == false) return false;
+        var args = new StepperValueChangingEventArgs(Value, requested);
+        OnValueChanging(args);
+        if (args.Cancel) return false;
+        SetCurrentValue(ValueProperty, requested);
+        OnValueCommitted();
+        return true;
+    }
+
+    /// <summary>Raises <see cref="ValueChanging"/>.</summary>
+    protected virtual void OnValueChanging(StepperValueChangingEventArgs e) => ValueChanging?.Invoke(this, e);
+
+    /// <summary>Raises <see cref="ValueCommitted"/>.</summary>
+    protected virtual void OnValueCommitted() => ValueCommitted?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Stepper);
@@ -308,6 +404,7 @@ public class PinField : TextBox
 
     private IReadOnlyList<PinCell> _cells = [];
     private bool _sanitizing;
+    private bool _wasComplete;
 
     /// <summary>Creates a <see cref="PinField"/>.</summary>
     public PinField()
@@ -319,6 +416,8 @@ public class PinField : TextBox
 
     /// <summary>Raised when the last box is filled.</summary>
     public event EventHandler? Completed;
+    /// <summary>Raised when <see cref="TrySubmit"/> accepts a complete code.</summary>
+    public event EventHandler? Submitted;
 
     /// <summary>How many characters the code has.</summary>
     public int Length
@@ -357,6 +456,31 @@ public class PinField : TextBox
 
     /// <summary>Whether every box is filled.</summary>
     public bool IsComplete => (Text?.Length ?? 0) == Length;
+
+    /// <summary>Clears the code and, optionally, its error state without replacing bindings.</summary>
+    public void ClearCode(bool clearError = true)
+    {
+        SetCurrentValue(TextProperty, string.Empty);
+        if (clearError) SetCurrentValue(HasErrorProperty, false);
+        MoveCaretToEnd();
+    }
+
+    /// <summary>Sets a pasted or restored code through the same sanitization path as user input.</summary>
+    public void SetCode(string? code) => SetCurrentValue(TextProperty, code ?? string.Empty);
+
+    /// <summary>Submits the current code when complete.</summary>
+    public bool TrySubmit()
+    {
+        if (!IsComplete) return false;
+        OnSubmitted();
+        return true;
+    }
+
+    /// <summary>Raises <see cref="Completed"/>. Override to add reusable completion behavior.</summary>
+    protected virtual void OnCompleted() => Completed?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Raises <see cref="Submitted"/>.</summary>
+    protected virtual void OnSubmitted() => Submitted?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(PinField);
@@ -407,14 +531,17 @@ public class PinField : TextBox
 
             UpdateCells();
 
-            if (IsComplete)
+            if (IsComplete && !_wasComplete)
             {
-                Completed?.Invoke(this, EventArgs.Empty);
+                OnCompleted();
             }
+
+            _wasComplete = IsComplete;
         }
         else if (change.Property == LengthProperty)
         {
             MaxLength = Length;
+            _wasComplete = IsComplete;
 
             if (!Sanitize())
             {
@@ -608,6 +735,25 @@ public class DateField : PickerField
 
     private DatePicker? _picker;
 
+    /// <summary>Raised after an imperative date request commits.</summary>
+    public event EventHandler? DateCommitted;
+
+    /// <summary>Sets a date inside the configured year range.</summary>
+    public bool SetDate(DateTimeOffset? date)
+    {
+        if (date is { } value && (value < MinYear || value > MaxYear)) return false;
+        if (Nullable.Equals(date, SelectedDate)) return false;
+        SetCurrentValue(SelectedDateProperty, date);
+        OnDateCommitted();
+        return true;
+    }
+
+    /// <summary>Clears the selected date.</summary>
+    public bool ClearDate() => SetDate(null);
+
+    /// <summary>Raises <see cref="DateCommitted"/>.</summary>
+    protected virtual void OnDateCommitted() => DateCommitted?.Invoke(this, EventArgs.Empty);
+
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -681,6 +827,25 @@ public class TimeField : PickerField
 
     /// <summary>What the inner picker is told, derived from <see cref="Is24Hour"/>.</summary>
     public string ClockIdentifier => Is24Hour ? "24HourClock" : "12HourClock";
+
+    /// <summary>Raised after an imperative time request commits.</summary>
+    public event EventHandler? TimeCommitted;
+
+    /// <summary>Sets a time of day, rejecting values outside one day.</summary>
+    public bool SetTime(TimeSpan? time)
+    {
+        if (time is { } value && (value < TimeSpan.Zero || value >= TimeSpan.FromDays(1))) return false;
+        if (Nullable.Equals(time, SelectedTime)) return false;
+        SetCurrentValue(SelectedTimeProperty, time);
+        OnTimeCommitted();
+        return true;
+    }
+
+    /// <summary>Clears the selected time.</summary>
+    public bool ClearTime() => SetTime(null);
+
+    /// <summary>Raises <see cref="TimeCommitted"/>.</summary>
+    protected virtual void OnTimeCommitted() => TimeCommitted?.Invoke(this, EventArgs.Empty);
 
     private TimePicker? _picker;
 

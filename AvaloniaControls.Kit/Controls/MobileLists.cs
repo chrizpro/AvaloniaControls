@@ -8,27 +8,67 @@ using Avalonia.Threading;
 
 namespace AvaloniaControls.Kit.Controls;
 
+/// <summary>Why a toast left its host.</summary>
+public enum ToastDismissReason
+{
+    /// <summary>Application code dismissed the toast.</summary>
+    Programmatic,
+    /// <summary>The toast lifetime elapsed.</summary>
+    TimedOut,
+    /// <summary>The optional action was invoked.</summary>
+    ActionInvoked,
+    /// <summary>The toast close affordance was pressed.</summary>
+    CloseRequested,
+    /// <summary>The host was cleared or detached.</summary>
+    HostCleared,
+}
+
+/// <summary>Arguments for toast host lifecycle events.</summary>
+public class ToastEventArgs(ToastItem toast) : EventArgs
+{
+    /// <summary>The affected toast.</summary>
+    public ToastItem Toast { get; } = toast;
+}
+
+/// <summary>Arguments raised after a toast is dismissed.</summary>
+public sealed class ToastDismissedEventArgs(ToastItem toast, ToastDismissReason reason) : ToastEventArgs(toast)
+{
+    /// <summary>Why the toast was removed.</summary>
+    public ToastDismissReason Reason { get; } = reason;
+}
+
+/// <summary>Arguments raised when an action-sheet item is invoked.</summary>
+public sealed class ActionSheetInvokedEventArgs(ActionSheetItem item) : EventArgs
+{
+    /// <summary>The invoked item.</summary>
+    public ActionSheetItem Item { get; } = item;
+}
+
 /// <summary>
 /// A <see cref="Sheet"/> of actions that closes itself when one is chosen: the thumb-reachable
 /// answer to a context menu.
 /// </summary>
-/// <remarks>
-/// Fill it with <see cref="ActionSheetItem"/>s. It is a sheet in every other respect, so the scrim,
-/// the drag to dismiss, Escape and the detents are inherited rather than redone.
-/// </remarks>
+/// <remarks>Fill it with <see cref="ActionSheetItem"/>s; all sheet dismissal behavior is inherited.</remarks>
 public class ActionSheet : Sheet
 {
+    /// <summary>Raised after an action item is invoked.</summary>
+    public event EventHandler<ActionSheetInvokedEventArgs>? ActionInvoked;
+
     /// <summary>Creates an <see cref="ActionSheet"/>.</summary>
     public ActionSheet() =>
         AddHandler(Avalonia.Controls.Button.ClickEvent, OnItemClick, RoutingStrategies.Bubble, handledEventsToo: true);
 
     private void OnItemClick(object? sender, RoutedEventArgs e)
     {
-        if (e.Source is ActionSheetItem { StaysOpen: false })
+        if (e.Source is ActionSheetItem item)
         {
-            Close();
+            OnActionInvoked(item);
+            if (!item.StaysOpen) Close();
         }
     }
+
+    /// <summary>Raises <see cref="ActionInvoked"/>.</summary>
+    protected virtual void OnActionInvoked(ActionSheetItem item) => ActionInvoked?.Invoke(this, new ActionSheetInvokedEventArgs(item));
 }
 
 /// <summary>One action in an <see cref="ActionSheet"/>: a full-width, touch-height row.</summary>
@@ -108,16 +148,29 @@ public class SectionedList : ItemsControl
     public static readonly StyledProperty<object?> EmptyContentProperty =
         AvaloniaProperty.Register<SectionedList, object?>(nameof(EmptyContent));
 
+    /// <summary>Defines the <see cref="LoadMoreCommandParameter"/> property.</summary>
+    public static readonly StyledProperty<object?> LoadMoreCommandParameterProperty =
+        AvaloniaProperty.Register<SectionedList, object?>(nameof(LoadMoreCommandParameter));
+
     private ScrollViewer? _scroll;
 
     /// <summary>Raised alongside <see cref="LoadMoreCommand"/>.</summary>
     public event EventHandler? LoadMoreRequested;
+    /// <summary>Raised after <see cref="CompleteLoadMore"/> ends a load.</summary>
+    public event EventHandler? LoadMoreCompleted;
 
     /// <summary>Run when the list is scrolled to within <see cref="LoadMoreThreshold"/> of its end.</summary>
     public ICommand? LoadMoreCommand
     {
         get => GetValue(LoadMoreCommandProperty);
         set => SetValue(LoadMoreCommandProperty, value);
+    }
+
+    /// <summary>Passed to <see cref="LoadMoreCommand"/>.</summary>
+    public object? LoadMoreCommandParameter
+    {
+        get => GetValue(LoadMoreCommandParameterProperty);
+        set => SetValue(LoadMoreCommandParameterProperty, value);
     }
 
     /// <summary>How close to the end, in pixels, counts as reaching it.</summary>
@@ -140,6 +193,30 @@ public class SectionedList : ItemsControl
         get => GetValue(EmptyContentProperty);
         set => SetValue(EmptyContentProperty, value);
     }
+
+    /// <summary>Requests another page and marks the list busy until <see cref="CompleteLoadMore"/>.</summary>
+    public bool RequestLoadMore()
+    {
+        if (IsLoadingMore || LoadMoreCommand?.CanExecute(LoadMoreCommandParameter) == false) return false;
+        SetCurrentValue(IsLoadingMoreProperty, true);
+        OnLoadMoreRequested();
+        LoadMoreCommand?.Execute(LoadMoreCommandParameter);
+        return true;
+    }
+
+    /// <summary>Ends the current load-more operation.</summary>
+    public bool CompleteLoadMore()
+    {
+        if (!IsLoadingMore) return false;
+        SetCurrentValue(IsLoadingMoreProperty, false);
+        OnLoadMoreCompleted();
+        return true;
+    }
+
+    /// <summary>Raises <see cref="LoadMoreRequested"/>.</summary>
+    protected virtual void OnLoadMoreRequested() => LoadMoreRequested?.Invoke(this, EventArgs.Empty);
+    /// <summary>Raises <see cref="LoadMoreCompleted"/>.</summary>
+    protected virtual void OnLoadMoreCompleted() => LoadMoreCompleted?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(SectionedList);
@@ -179,12 +256,7 @@ public class SectionedList : ItemsControl
             return;
         }
 
-        if (LoadMoreCommand?.CanExecute(null) == true)
-        {
-            LoadMoreCommand.Execute(null);
-        }
-
-        LoadMoreRequested?.Invoke(this, EventArgs.Empty);
+        RequestLoadMore();
     }
 }
 
@@ -286,6 +358,10 @@ public class ToastHost : ItemsControl
     public static readonly StyledProperty<TimeSpan> DurationProperty =
         AvaloniaProperty.Register<ToastHost, TimeSpan>(nameof(Duration), TimeSpan.FromSeconds(4));
 
+    /// <summary>Defines the <see cref="CanShowToast"/> property.</summary>
+    public static readonly StyledProperty<Func<ToastItem, bool>?> CanShowToastProperty =
+        AvaloniaProperty.Register<ToastHost, Func<ToastItem, bool>?>(nameof(CanShowToast));
+
     private readonly Queue<ToastItem> _pending = new();
     private readonly Dictionary<ToastItem, DispatcherTimer> _timers = [];
 
@@ -306,6 +382,20 @@ public class ToastHost : ItemsControl
     /// <summary>How many toasts are waiting for room.</summary>
     public int PendingCount => _pending.Count;
 
+    /// <summary>Composable policy for suppressing or deduplicating a toast before it is queued.</summary>
+    public Func<ToastItem, bool>? CanShowToast
+    {
+        get => GetValue(CanShowToastProperty);
+        set => SetValue(CanShowToastProperty, value);
+    }
+
+    /// <summary>Raised when a toast is waiting for room.</summary>
+    public event EventHandler<ToastEventArgs>? ToastQueued;
+    /// <summary>Raised when a toast becomes visible.</summary>
+    public event EventHandler<ToastEventArgs>? ToastPresented;
+    /// <summary>Raised after a visible or queued toast is removed.</summary>
+    public event EventHandler<ToastDismissedEventArgs>? ToastDismissed;
+
     /// <summary>Shows a message, or queues it if <see cref="MaxVisible"/> are already up.</summary>
     /// <param name="message">The text, or any content.</param>
     /// <param name="severity">Which colour marks it.</param>
@@ -320,24 +410,21 @@ public class ToastHost : ItemsControl
         string? actionText = null,
         Action? action = null)
     {
-        var toast = new ToastItem
-        {
-            Content = message,
-            Severity = severity,
-            ActionText = actionText,
-            Lifetime = duration ?? Duration,
-        };
+        var toast = CreateToast(message, severity, duration ?? Duration, actionText);
+
+        if (CanShowToast?.Invoke(toast) == false) return toast;
 
         toast.ActionInvoked += (_, _) =>
         {
             action?.Invoke();
-            Dismiss(toast);
+            Dismiss(toast, ToastDismissReason.ActionInvoked);
         };
-        toast.CloseRequested += (_, _) => Dismiss(toast);
+        toast.CloseRequested += (_, _) => Dismiss(toast, ToastDismissReason.CloseRequested);
 
         if (Items.Count >= MaxVisible)
         {
             _pending.Enqueue(toast);
+            OnToastQueued(new ToastEventArgs(toast));
         }
         else
         {
@@ -348,7 +435,7 @@ public class ToastHost : ItemsControl
     }
 
     /// <summary>Removes a toast now, whether it is showing or still queued.</summary>
-    public void Dismiss(ToastItem toast)
+    public bool Dismiss(ToastItem toast, ToastDismissReason reason = ToastDismissReason.Programmatic)
     {
         if (_timers.Remove(toast, out var timer))
         {
@@ -358,16 +445,23 @@ public class ToastHost : ItemsControl
         if (!Items.Remove(toast))
         {
             // Still queued: rebuild the queue without it.
+            var previousCount = _pending.Count;
             var rest = _pending.Where(other => !ReferenceEquals(other, toast)).ToList();
             _pending.Clear();
             rest.ForEach(_pending.Enqueue);
-            return;
+            var removed = rest.Count != previousCount;
+            if (removed) OnToastDismissed(new ToastDismissedEventArgs(toast, reason));
+            return removed;
         }
+
+        OnToastDismissed(new ToastDismissedEventArgs(toast, reason));
 
         while (Items.Count < MaxVisible && _pending.TryDequeue(out var next))
         {
             Present(next);
         }
+
+        return true;
     }
 
     /// <summary>Removes every toast, showing and queued.</summary>
@@ -377,9 +471,20 @@ public class ToastHost : ItemsControl
 
         foreach (var toast in Items.OfType<ToastItem>().ToList())
         {
-            Dismiss(toast);
+            Dismiss(toast, ToastDismissReason.HostCleared);
         }
     }
+
+    /// <summary>Creates the item used by <see cref="Show"/>. Override for a custom toast subtype.</summary>
+    protected virtual ToastItem CreateToast(object message, AlertSeverity severity, TimeSpan lifetime, string? actionText) =>
+        new() { Content = message, Severity = severity, ActionText = actionText, Lifetime = lifetime };
+
+    /// <summary>Raises <see cref="ToastQueued"/>.</summary>
+    protected virtual void OnToastQueued(ToastEventArgs e) => ToastQueued?.Invoke(this, e);
+    /// <summary>Raises <see cref="ToastPresented"/>.</summary>
+    protected virtual void OnToastPresented(ToastEventArgs e) => ToastPresented?.Invoke(this, e);
+    /// <summary>Raises <see cref="ToastDismissed"/>.</summary>
+    protected virtual void OnToastDismissed(ToastDismissedEventArgs e) => ToastDismissed?.Invoke(this, e);
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(ToastHost);
@@ -396,6 +501,7 @@ public class ToastHost : ItemsControl
     private void Present(ToastItem toast)
     {
         Items.Add(toast);
+        OnToastPresented(new ToastEventArgs(toast));
 
         if (toast.Lifetime <= TimeSpan.Zero)
         {
@@ -403,7 +509,7 @@ public class ToastHost : ItemsControl
         }
 
         var timer = new DispatcherTimer { Interval = toast.Lifetime };
-        timer.Tick += (_, _) => Dismiss(toast);
+        timer.Tick += (_, _) => Dismiss(toast, ToastDismissReason.TimedOut);
         _timers[toast] = timer;
         timer.Start();
     }

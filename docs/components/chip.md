@@ -33,6 +33,16 @@ never toggles.
   { name: 'IsRemovable', type: 'bool', default: 'false', summary: 'Shows a remove button after the label.' },
   { name: 'RemoveCommand', type: 'ICommand?', default: 'null', summary: 'Run when the remove button is pressed.' },
   { name: 'RemoveCommandParameter', type: 'object?', default: 'null', summary: 'Passed to RemoveCommand.' },
-  { name: 'Removed', type: 'event', summary: 'The remove button was pressed.' },
   { name: 'IsChecked', type: 'bool?', default: 'false', summary: 'Inherited from ToggleButton, along with Command and Click.' },
+]" />
+
+### Methods
+
+`RequestRemove()` checks removability, enabled state, and command executability before running the
+same command/event path as the template button. Override `OnRemoved` for a reusable chip family.
+
+### Events
+
+<Api kind="events" :rows="[
+  { name: 'Removed', type: 'RoutedEventArgs', summary: 'The remove button was pressed.' },
 ]" />

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Globalization;
 using Avalonia;
 using Avalonia.Animation;
@@ -22,6 +23,33 @@ public enum SheetDetent
 
     /// <summary>Most of the available height, leaving the page visible behind the top edge.</summary>
     Large,
+}
+
+/// <summary>Why a <see cref="Sheet"/> was asked to close.</summary>
+public enum SheetCloseReason
+{
+    /// <summary>Application code requested the close.</summary>
+    Programmatic,
+    /// <summary>The outside scrim was pressed.</summary>
+    ScrimPressed,
+    /// <summary>Escape was pressed.</summary>
+    EscapeKey,
+    /// <summary>The handle was dragged beyond the dismissal threshold.</summary>
+    Dragged,
+}
+
+/// <summary>Cancelable arguments for sheet closing.</summary>
+public sealed class SheetClosingEventArgs(SheetCloseReason reason) : CancelEventArgs
+{
+    /// <summary>Why closing was requested.</summary>
+    public SheetCloseReason Reason { get; } = reason;
+}
+
+/// <summary>Arguments raised after a sheet closes.</summary>
+public sealed class SheetClosedEventArgs(SheetCloseReason reason) : EventArgs
+{
+    /// <summary>Why the sheet closed.</summary>
+    public SheetCloseReason Reason { get; } = reason;
 }
 
 /// <summary>
@@ -96,6 +124,10 @@ public class Sheet : ContentControl
     /// twice, once from the property change and once from <c>OnApplyTemplate</c>.
     /// </summary>
     private bool _reportedOpen;
+    private bool _knownOpen;
+    private bool _changingOpen;
+    private SheetCloseReason _pendingCloseReason;
+    private SheetCloseReason _activeCloseReason;
 
     /// <summary>Whether the sheet is up. Binds two-way, so dragging it away writes false back.</summary>
     public bool IsOpen
@@ -140,6 +172,12 @@ public class Sheet : ContentControl
 
     /// <summary>Raised once the sheet is up.</summary>
     public event EventHandler? Opened;
+    /// <summary>Raised before opening. Set Cancel to keep the sheet closed.</summary>
+    public event EventHandler<CancelEventArgs>? Opening;
+    /// <summary>Raised before closing. Set Cancel to keep the sheet open.</summary>
+    public event EventHandler<SheetClosingEventArgs>? Closing;
+    /// <summary>Raised after closing with the dismissal reason.</summary>
+    public event EventHandler<SheetClosedEventArgs>? ClosedDetailed;
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Sheet);
@@ -151,8 +189,30 @@ public class Sheet : ContentControl
         UpdatePseudoClasses();
     }
 
+    /// <summary>Opens the sheet. Returns false when opening is canceled.</summary>
+    public bool Open() { if (IsOpen) return true; SetCurrentValue(IsOpenProperty, true); return IsOpen; }
+
     /// <summary>Closes the sheet, whatever <see cref="IsDismissable"/> says.</summary>
-    public void Close() => SetCurrentValue(IsOpenProperty, false);
+    public bool Close(SheetCloseReason reason = SheetCloseReason.Programmatic)
+    {
+        if (!IsOpen) return false;
+        _pendingCloseReason = reason;
+        SetCurrentValue(IsOpenProperty, false);
+        return !IsOpen;
+    }
+
+    /// <summary>Raises <see cref="Opening"/>.</summary>
+    protected virtual void OnOpening(CancelEventArgs e) => Opening?.Invoke(this, e);
+    /// <summary>Raises <see cref="Opened"/>.</summary>
+    protected virtual void OnOpened() => Opened?.Invoke(this, EventArgs.Empty);
+    /// <summary>Raises <see cref="Closing"/>.</summary>
+    protected virtual void OnClosing(SheetClosingEventArgs e) => Closing?.Invoke(this, e);
+    /// <summary>Raises both close completion events.</summary>
+    protected virtual void OnClosed(SheetClosedEventArgs e)
+    {
+        ClosedDetailed?.Invoke(this, e);
+        Closed?.Invoke(this, EventArgs.Empty);
+    }
 
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -170,7 +230,7 @@ public class Sheet : ContentControl
             {
                 if (IsDismissable)
                 {
-                    Close();
+                    Close(SheetCloseReason.ScrimPressed);
                 }
 
                 args.Handled = true;
@@ -192,7 +252,7 @@ public class Sheet : ContentControl
     {
         if (e.Key == Key.Escape && IsOpen && IsDismissable)
         {
-            Close();
+            Close(SheetCloseReason.EscapeKey);
             e.Handled = true;
             return;
         }
@@ -207,6 +267,7 @@ public class Sheet : ContentControl
 
         if (change.Property == IsOpenProperty)
         {
+            if (!ApproveOpenState()) return;
             ApplyOpenState(IsOpen, animate: true);
         }
 
@@ -244,7 +305,7 @@ public class Sheet : ContentControl
                     if (!_reportedOpen)
                     {
                         _reportedOpen = true;
-                        Opened?.Invoke(this, EventArgs.Empty);
+                        OnOpened();
                     }
                 },
                 DispatcherPriority.Loaded);
@@ -274,7 +335,7 @@ public class Sheet : ContentControl
             _closeTimer = null;
 
             IsVisible = false;
-            Closed?.Invoke(this, EventArgs.Empty);
+            OnClosed(new SheetClosedEventArgs(_activeCloseReason));
         };
 
         _closeTimer.Start();
@@ -321,7 +382,7 @@ public class Sheet : ContentControl
 
         if (draggedFarEnough || flungDown)
         {
-            Close();
+            Close(SheetCloseReason.Dragged);
             return;
         }
 
@@ -359,6 +420,35 @@ public class Sheet : ContentControl
     }
 
     private Transitions? _panelTransitions;
+
+    private bool ApproveOpenState()
+    {
+        if (_changingOpen || IsOpen == _knownOpen) return true;
+        if (IsOpen)
+        {
+            var opening = new CancelEventArgs();
+            OnOpening(opening);
+            if (opening.Cancel) { RestoreOpenState(false); return false; }
+        }
+        else
+        {
+            var closing = new SheetClosingEventArgs(_pendingCloseReason);
+            _pendingCloseReason = SheetCloseReason.Programmatic;
+            OnClosing(closing);
+            if (closing.Cancel) { RestoreOpenState(true); return false; }
+            _activeCloseReason = closing.Reason;
+        }
+
+        _knownOpen = IsOpen;
+        return true;
+    }
+
+    private void RestoreOpenState(bool value)
+    {
+        _changingOpen = true;
+        SetCurrentValue(IsOpenProperty, value);
+        _changingOpen = false;
+    }
 
     private void UpdatePseudoClasses()
     {

@@ -26,4 +26,9 @@ better.
   { name: 'ItemsSource', type: 'IEnumerable?', default: 'null', summary: 'The segments. Inline SegmentedControlItem children work too.' },
   { name: 'SelectedItem / SelectedIndex', type: '—', summary: 'Inherited from ListBox. Both bind two-way.' },
   { name: 'ItemTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Builds the content of a segment.' },
+  { name: 'CanSelectIndex', type: 'Func<int, bool>?', default: 'null', summary: 'Composable policy for imperative segment selection.' },
 ]" />
+
+`SelectIndex()`, `SelectNext()`, and `SelectPrevious()` return whether selection committed.
+`SelectionCommitted` exposes previous/current indexes and `OnSelectionCommitted` is the protected
+extension hook.

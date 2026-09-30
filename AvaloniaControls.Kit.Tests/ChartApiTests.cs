@@ -7,6 +7,20 @@ namespace AvaloniaControls.Kit.Tests;
 public class ChartApiTests
 {
     [Fact]
+    public void Chart_data_methods_replace_clear_and_query_values()
+    {
+        var chart = new BarChart();
+        var changed = 0;
+        chart.DataChanged += (_, _) => changed++;
+
+        chart.SetValues([2, 4, 8]);
+        Assert.True(chart.TryGetValue(1, out var value));
+        Assert.Equal(4, value);
+        chart.ClearValues();
+        Assert.Empty(chart.Values);
+        Assert.Equal(2, changed);
+    }
+    [Fact]
     public void Shared_and_specialized_values_are_coerced_to_safe_ranges()
     {
         var bar = new BarChart { GridLineCount = 99, GridLineThickness = -2, BarWidthRatio = 4, BarCornerRadius = -3 };

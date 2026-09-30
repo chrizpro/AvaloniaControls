@@ -1,7 +1,7 @@
 <script setup lang="ts">
-// Property reference. Authored beside the prose in markdown rather than generated from the XML
-// docs: with three controls the generator would be more machinery than the thing it replaces.
-// Worth revisiting once the component count makes hand-authoring the real cost.
+// Compact member reference. Entries stay beside the explanatory prose so the docs can describe
+// intent rather than reproduce XML comments; `kind` gives properties, methods, commands and events
+// the vocabulary they actually use.
 export interface ApiEntry {
   name: string
   type: string
@@ -10,7 +10,20 @@ export interface ApiEntry {
   platform?: 'desktop' | 'mobile' | 'web'
 }
 
-defineProps<{ rows: ApiEntry[] }>()
+const props = withDefaults(defineProps<{
+  rows: ApiEntry[]
+  kind?: 'properties' | 'methods' | 'commands' | 'events' | 'members'
+}>(), {
+  kind: 'properties',
+})
+
+const headings = {
+  properties: ['Property', 'Type', 'Default', 'Description'],
+  methods: ['Method', 'Returns', '', 'Description'],
+  commands: ['Command', 'Type', '', 'Description'],
+  events: ['Event', 'Arguments', '', 'Description'],
+  members: ['Member', 'Type', 'Default', 'Description'],
+} as const
 </script>
 
 <template>
@@ -18,17 +31,17 @@ defineProps<{ rows: ApiEntry[] }>()
     <table>
       <thead>
         <tr>
-          <th>Property</th>
-          <th>Type</th>
-          <th>Default</th>
-          <th>Description</th>
+          <th>{{ headings[props.kind][0] }}</th>
+          <th>{{ headings[props.kind][1] }}</th>
+          <th v-if="headings[props.kind][2]">{{ headings[props.kind][2] }}</th>
+          <th>{{ headings[props.kind][3] }}</th>
         </tr>
       </thead>
       <tbody>
         <tr v-for="row in rows" :key="row.name">
           <td><code class="kit-api__name">{{ row.name }}</code></td>
           <td><code class="kit-api__type">{{ row.type }}</code></td>
-          <td><code class="kit-api__default">{{ row.default ?? '—' }}</code></td>
+          <td v-if="headings[props.kind][2]"><code class="kit-api__default">{{ row.default ?? '—' }}</code></td>
           <td>{{ row.summary }}</td>
         </tr>
       </tbody>

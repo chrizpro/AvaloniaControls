@@ -162,7 +162,14 @@ right place for it but leaves less room for a long value.
   { name: 'Orientation', type: 'Orientation', default: 'Horizontal', summary: 'Inherited. Both are fully templated.' },
   { name: 'Minimum / Maximum / Value', type: 'double', summary: 'Inherited from RangeBase, along with SmallChange and LargeChange.' },
   { name: 'TickFrequency / Ticks / IsSnapToTickEnabled', type: '—', summary: 'Inherited from Avalonia\'s Slider, along with IsDirectionReversed.' },
+  { name: 'CanChangeValue', type: 'Func<double, bool>?', default: 'null', summary: 'Composable policy for imperative changes.' },
 ]" />
+
+### Methods and events
+
+`SetSliderValue()`, `Increase()`, and `Decrease()` preserve the `Value` binding and return whether
+the request committed. `ValueCommitted` reports the previous and committed values;
+`OnValueCommitted` is the subclass hook.
 
 ## Styling
 

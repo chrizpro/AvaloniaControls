@@ -9,7 +9,17 @@ All notable changes to AvaloniaControls.Kit are recorded here. This project foll
 - `Button` — `Variant` (Filled, Tonal, Outlined, Text, Danger, DangerOutlined), `Size`, `Shape`,
   `Icon`/`IconTemplate`/`IconPlacement`, `IsLoading`, `IsFullWidth`.
 - `Dropdown` — `Label`, `HelperText`, `ErrorText`, `Variant`, `Size`, `Icon`, `IsClearable`,
-  `IsLoading`, `ClearSelection()`.
+  `IsLoading`, `ClearSelection()`, imperative open/close, selection policy and lifecycle hooks.
+- `Dialog` — imperative `Open()` / `Close()`, cancellable opening and closing lifecycle, close
+  reasons, custom header/footer regions, and protected virtual hooks for derived dialogs.
+- `DataGrid` — ordered multi-column sorting through `SortDescriptions`, additive `Sort`,
+  `ApplySorts`, `SortChanged`, and Ctrl/Command-header interaction.
+- API depth pass for `Sheet`, `NavigationStack`, `Tabs`, `Pager`, `Stepper`, `PinField`,
+  `ToastHost`, `Alert`, `Snackbar`, and `Card`: intent methods, lifecycle events, composable
+  policies, detailed reasons, and protected virtual hooks where the control owns behavior.
+- Library-wide API depth pass for fields, range controls, mobile selection and gesture controls,
+  date/time/color pickers, `RichTextEditor`, lists, progress, and charts. Passive primitives and
+  native Avalonia toggles remain intentionally declarative and framework-native.
 - `Card` — header/media/body/expandable/footer/actions slots, `Variant` and `Elevation`,
   `IsClickable` with `Command`, `IsSelectable`/`IsSelected`, `IsExpandable`/`IsExpanded`,
   `IsLoading`, `IsBusy`, `EmptyContent`.

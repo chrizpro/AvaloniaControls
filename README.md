@@ -223,7 +223,7 @@ Stated so they read as decisions rather than oversights:
   the handle rather than anywhere in the content — arbitrating "scroll the list" against "close the
   sheet" mid-gesture needs a gesture layer this does not have.
 - **`RichTextEditor`** renders a markdown subset: no tables, nested lists, footnotes or inline HTML.
-- **`DataGrid`** has no in-place edit mode, multi-column sort, grouping, frozen columns or column
+- **`DataGrid`** has no in-place edit mode, grouping, frozen columns or column
   reordering, and pages only the collection it is given. A cell template can hold a two-way bound
   editor, which covers the common editing case without a commit/cancel cycle.
 - **The app-structure controls are complete in behaviour and plain in motion.** `NavigationStack` has

@@ -53,13 +53,20 @@ xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
 
 ## What is in the box
 
-| | |
+The library covers the pieces of an application rather than one isolated control family:
+
+| Family | Start with |
 | --- | --- |
-| [`Button`](/components/button) | Six emphasis variants, three sizes, an icon slot on either side, and a loading state that suppresses both `Click` and `Command`. |
-| [`Dropdown`](/components/dropdown) | Single-select field with label, helper and error text, two field treatments, a leading icon, a clear button and a loading state. |
-| [`Card`](/components/card) | Header, media, body, expandable region, footer and action slots; three surface variants with an elevation ramp; click, selection, loading, busy and empty states. |
-| `ProgressRing` | Indeterminate circular progress, used inside the three controls and usable on its own. |
-| `Skeleton` | Shimmering placeholder block. |
+| Actions and forms | [`Button`](/components/button), [`TextField`](/components/text-field), [`Dropdown`](/components/dropdown), [`Slider`](/components/slider), [`DateField`](/components/date-field), [`ColorPicker`](/components/color-picker) |
+| Data and content | [`DataGrid`](/components/data-grid), [`Card`](/components/card), [`SectionedList`](/components/sectioned-list), [`RichTextEditor`](/components/rich-text-editor) |
+| Navigation | [`NavigationStack`](/components/navigation-stack), [`NavigationDrawer`](/components/navigation-drawer), [`Tabs`](/components/tabs), [`Pager`](/components/pager) |
+| Mobile interaction | [`Sheet`](/components/sheet), [`ActionSheet`](/components/action-sheet), [`PullToRefresh`](/components/pull-to-refresh), [`SwipeActionRow`](/components/swipe-action-row) |
+| Feedback | [`Alert`](/components/alert), [`ToastHost`](/components/toast-host), progress and skeleton primitives |
+| Visualization | [`BarChart`](/components/bar-chart), [`LineChart`](/components/line-chart), [`PieChart`](/components/pie-chart), [`ScatterPlot`](/components/scatter-plot) |
+
+The [API design guide](/guide/api-design) explains how properties, methods, events, templates, and
+subclass hooks fit together. [Extending controls](/guide/extending-controls) shows the least invasive
+way to change appearance or behaviour.
 
 ## A note on naming
 

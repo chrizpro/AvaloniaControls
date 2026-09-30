@@ -26,6 +26,19 @@ public class ListItem : ContentControl
     /// <summary>Gets or sets whether the item is selected.</summary>
     public bool IsSelected { get => GetValue(IsSelectedProperty); set => SetValue(IsSelectedProperty, value); }
 
+    /// <summary>Raised after the selection state changes.</summary>
+    public event EventHandler? SelectionChanged;
+
+    /// <summary>Selects the item while preserving its binding.</summary>
+    public bool Select() { if (IsSelected) return false; SetCurrentValue(IsSelectedProperty, true); return true; }
+    /// <summary>Clears selection while preserving its binding.</summary>
+    public bool Deselect() { if (!IsSelected) return false; SetCurrentValue(IsSelectedProperty, false); return true; }
+    /// <summary>Toggles selection.</summary>
+    public bool ToggleSelection() => IsSelected ? Deselect() : Select();
+
+    /// <summary>Raises <see cref="SelectionChanged"/>.</summary>
+    protected virtual void OnSelectionChanged() => SelectionChanged?.Invoke(this, EventArgs.Empty);
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(ListItem);
 
@@ -37,6 +50,7 @@ public class ListItem : ContentControl
     {
         base.OnPropertyChanged(change);
         if (change.Property == LeadingContentProperty || change.Property == SupportingTextProperty || change.Property == TrailingContentProperty || change.Property == IsSelectedProperty) UpdatePseudoClasses();
+        if (change.Property == IsSelectedProperty) OnSelectionChanged();
     }
 
     private void UpdatePseudoClasses()

@@ -27,6 +27,15 @@ A page is any object. A control is shown as it is; anything else goes through `P
 data templates of the application, so a stack of view models works without the stack knowing what a
 view is.
 
+## Guarding navigation
+
+Set `NavigationGuard` for a screen-level rule, such as refusing to leave an invalid editor. It sees
+the operation, source, destination, and current depth before mutation. `Navigating` provides the
+same cancellable decision as an event; derived stacks can override `OnNavigating`.
+
+Every mutation method returns whether it committed. `NavigationCompleted` carries the detailed
+operation while the original `Navigated` event remains as a simple compatibility notification.
+
 ## Going back
 
 Three things pop a page, and they are all the same call:
@@ -44,6 +53,8 @@ runs to completion, not a gesture that follows the pointer.
 
 ## API
 
+### Properties
+
 <Api :rows="[
   { name: 'Root', type: 'object?', default: 'null', summary: 'The first page, and the XAML content. Setting it discards everything stacked above.' },
   { name: 'PageTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Builds the view for a page that is not already a control.' },
@@ -51,10 +62,28 @@ runs to completion, not a gesture that follows the pointer.
   { name: 'Depth', type: 'int', summary: 'How many pages are stacked, the root included.' },
   { name: 'CanGoBack', type: 'bool', summary: 'Whether there is a page under the current one.' },
   { name: 'Pages', type: 'IReadOnlyList<object>', summary: 'The stacked pages, root first.' },
-  { name: 'BackCommand', type: 'ICommand', summary: 'Pops one page. Cannot execute on the root.' },
-  { name: 'Push(page)', type: 'void', summary: 'Puts a page on top.' },
+  { name: 'NavigationGuard', type: 'Func<NavigationStackEventArgs, bool>?', default: 'null', summary: 'Composable policy evaluated before method-driven navigation.' },
+]" />
+
+### Methods
+
+<Api kind="methods" :rows="[
+  { name: 'Push(page)', type: 'bool', summary: 'Puts a page on top and reports whether navigation committed.' },
   { name: 'Pop()', type: 'bool', summary: 'Removes the top page. Returns false on the root.' },
-  { name: 'PopToRoot()', type: 'void', summary: 'Removes every page above the root.' },
-  { name: 'Replace(page)', type: 'void', summary: 'Swaps the top page without growing the stack.' },
+  { name: 'PopToRoot()', type: 'bool', summary: 'Removes every page above the root.' },
+  { name: 'Replace(page)', type: 'bool', summary: 'Swaps the top page without growing the stack.' },
+]" />
+
+### Commands
+
+<Api kind="commands" :rows="[
+  { name: 'BackCommand', type: 'ICommand', summary: 'Pops one page. Cannot execute on the root.' },
+]" />
+
+### Events
+
+<Api kind="events" :rows="[
   { name: 'Navigated', type: 'event', summary: 'The page on top changed.' },
+  { name: 'Navigating', type: 'cancelable event', summary: 'Raised before a method-driven stack mutation.' },
+  { name: 'NavigationCompleted', type: 'NavigationStackEventArgs', summary: 'Detailed notification after a stack mutation.' },
 ]" />

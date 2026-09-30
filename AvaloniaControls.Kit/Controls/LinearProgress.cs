@@ -27,18 +27,38 @@ public class LinearProgress : TemplatedControl
     /// <summary>Gets or sets whether the indicator shows ongoing activity rather than a value.</summary>
     public bool IsIndeterminate { get => GetValue(IsIndeterminateProperty); set => SetValue(IsIndeterminateProperty, value); }
 
+    /// <summary>Raised when a determinate value reaches the maximum.</summary>
+    public event EventHandler? Completed;
+
+    /// <summary>Sets determinate progress, clamps it to the range, and preserves bindings.</summary>
+    public bool SetProgress(double value)
+    {
+        var requested = Math.Clamp(value, Math.Min(Minimum, Maximum), Math.Max(Minimum, Maximum));
+        if (requested.Equals(Value)) return false;
+        SetCurrentValue(IsIndeterminateProperty, false);
+        SetCurrentValue(ValueProperty, requested);
+        return true;
+    }
+
+    /// <summary>Adds an amount to determinate progress.</summary>
+    public bool Increment(double amount = 1) => SetProgress(Value + amount);
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(LinearProgress);
 
     /// <summary>Creates a determinate progress indicator.</summary>
-    public LinearProgress() => UpdatePseudoClasses();
+public LinearProgress() => UpdatePseudoClasses();
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
         if (change.Property == IsIndeterminateProperty) UpdatePseudoClasses();
+        if (change.Property == ValueProperty && !IsIndeterminate && Value >= Maximum) OnCompleted();
     }
+
+    /// <summary>Raises <see cref="Completed"/>.</summary>
+    protected virtual void OnCompleted() => Completed?.Invoke(this, EventArgs.Empty);
 
     private void UpdatePseudoClasses() => PseudoClasses.Set(":indeterminate", IsIndeterminate);
 }

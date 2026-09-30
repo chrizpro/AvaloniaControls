@@ -12,3 +12,10 @@ A single-line field with label, helper/error text, filled and outlined treatment
 
 `TextField` exposes `Label`, `HelperText`, `ErrorText`, `Variant`, `Size`, and inherited `Text`, `Watermark`, `IsReadOnly`, and `IsEnabled` properties. Use `IsClearable` when clearing is a useful recovery action.
 
+## Intent API
+
+`SetText()` and `ClearText()` preserve a two-way `Text` binding. `Submit()` raises `Submitted`; set
+`SubmitOnEnter` when Enter should use that path. `TextCleared`, `Submitted`, `OnTextCleared`, and
+`OnSubmitted` provide event and inheritance routes for specialized fields. Multiline `TextArea`
+leaves `SubmitOnEnter` off so Enter remains a newline.
+

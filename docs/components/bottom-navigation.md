@@ -11,3 +11,7 @@ optional badge while selection follows Avalonia's standard `ListBox` model.
   <kit:BottomNavigationItem Icon="✉" Label="Inbox" Badge="3" />
 </kit:BottomNavigation>
 ```
+
+`SelectIndex()` provides an intent path that preserves `SelectedIndex` bindings and runs the
+optional `CanSelectIndex` policy. `SelectionCommitted` reports previous/current indexes for both
+method and ordinary selection changes.

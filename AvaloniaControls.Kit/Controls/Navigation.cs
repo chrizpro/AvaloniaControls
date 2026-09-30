@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -11,6 +12,35 @@ using Avalonia.Media.Transformation;
 using Avalonia.Metadata;
 
 namespace AvaloniaControls.Kit.Controls;
+
+/// <summary>The mutation requested of a <see cref="NavigationStack"/>.</summary>
+public enum NavigationOperation
+{
+    /// <summary>A page was added.</summary>
+    Push,
+    /// <summary>The top page was removed.</summary>
+    Pop,
+    /// <summary>Every page above the root was removed.</summary>
+    PopToRoot,
+    /// <summary>The top page was replaced.</summary>
+    Replace,
+    /// <summary>The root property reset the stack.</summary>
+    Reset,
+}
+
+/// <summary>Arguments for navigation policy and lifecycle events.</summary>
+public sealed class NavigationStackEventArgs(
+    NavigationOperation operation, object? fromPage, object? toPage, int depth) : CancelEventArgs
+{
+    /// <summary>The kind of stack mutation.</summary>
+    public NavigationOperation Operation { get; } = operation;
+    /// <summary>The page being left.</summary>
+    public object? FromPage { get; } = fromPage;
+    /// <summary>The page that would become current.</summary>
+    public object? ToPage { get; } = toPage;
+    /// <summary>The depth before the mutation.</summary>
+    public int Depth { get; } = depth;
+}
 
 /// <summary>
 /// A stack of pages with push and pop, a slide between them, and the platform back gesture wired
@@ -45,6 +75,10 @@ public class NavigationStack : TemplatedControl
     public static readonly DirectProperty<NavigationStack, bool> CanGoBackProperty =
         AvaloniaProperty.RegisterDirect<NavigationStack, bool>(nameof(CanGoBack), o => o.CanGoBack);
 
+    /// <summary>Defines the <see cref="NavigationGuard"/> property.</summary>
+    public static readonly StyledProperty<Func<NavigationStackEventArgs, bool>?> NavigationGuardProperty =
+        AvaloniaProperty.Register<NavigationStack, Func<NavigationStackEventArgs, bool>?>(nameof(NavigationGuard));
+
     private readonly List<object> _pages = [];
     private readonly DelegateCommand _backCommand;
     private TransitioningContentControl? _host;
@@ -58,6 +92,10 @@ public class NavigationStack : TemplatedControl
 
     /// <summary>Raised after the page on top changes.</summary>
     public event EventHandler? Navigated;
+    /// <summary>Raised before a method-driven stack mutation. Set Cancel to reject it.</summary>
+    public event EventHandler<NavigationStackEventArgs>? Navigating;
+    /// <summary>Raised after a stack mutation with its source, destination, and operation.</summary>
+    public event EventHandler<NavigationStackEventArgs>? NavigationCompleted;
 
     /// <summary>The first page. Setting it discards whatever was stacked above the old one.</summary>
     [Content]
@@ -95,6 +133,13 @@ public class NavigationStack : TemplatedControl
         private set => SetAndRaise(CanGoBackProperty, ref _canGoBack, value);
     }
 
+    /// <summary>Composable policy evaluated before method-driven navigation.</summary>
+    public Func<NavigationStackEventArgs, bool>? NavigationGuard
+    {
+        get => GetValue(NavigationGuardProperty);
+        set => SetValue(NavigationGuardProperty, value);
+    }
+
     /// <summary>Pops one page. Bind a back button to it; it disables itself on the root.</summary>
     public ICommand BackCommand => _backCommand;
 
@@ -102,10 +147,10 @@ public class NavigationStack : TemplatedControl
     public IReadOnlyList<object> Pages => _pages;
 
     /// <summary>Puts a page on top of the stack.</summary>
-    public void Push(object page)
+    public bool Push(object page)
     {
-        _pages.Add(page);
-        Update(reversed: false);
+        ArgumentNullException.ThrowIfNull(page);
+        return TryNavigate(NavigationOperation.Push, page, () => _pages.Add(page), reversed: false);
     }
 
     /// <summary>Removes the top page. Does nothing, and returns false, on the root.</summary>
@@ -116,30 +161,37 @@ public class NavigationStack : TemplatedControl
             return false;
         }
 
-        _pages.RemoveAt(_pages.Count - 1);
-        Update(reversed: true);
-        return true;
+        var target = _pages[^2];
+        return TryNavigate(NavigationOperation.Pop, target, () => _pages.RemoveAt(_pages.Count - 1), reversed: true);
     }
 
     /// <summary>Removes every page above the root.</summary>
-    public void PopToRoot()
+    public bool PopToRoot()
     {
-        if (_pages.Count > 1)
-        {
-            _pages.RemoveRange(1, _pages.Count - 1);
-            Update(reversed: true);
-        }
+        if (_pages.Count <= 1) return false;
+        return TryNavigate(NavigationOperation.PopToRoot, _pages[0],
+            () => _pages.RemoveRange(1, _pages.Count - 1), reversed: true);
     }
 
     /// <summary>Swaps the top page for another without growing the stack.</summary>
-    public void Replace(object page)
+    public bool Replace(object page)
     {
-        if (_pages.Count > 0)
+        ArgumentNullException.ThrowIfNull(page);
+        return TryNavigate(NavigationOperation.Replace, page, () =>
         {
-            _pages.RemoveAt(_pages.Count - 1);
-        }
+            if (_pages.Count > 0) _pages.RemoveAt(_pages.Count - 1);
+            _pages.Add(page);
+        }, reversed: false);
+    }
 
-        Push(page);
+    /// <summary>Raises <see cref="Navigating"/>. Override to apply a reusable navigation policy.</summary>
+    protected virtual void OnNavigating(NavigationStackEventArgs e) => Navigating?.Invoke(this, e);
+
+    /// <summary>Raises the detailed and compatibility completion events.</summary>
+    protected virtual void OnNavigated(NavigationStackEventArgs e)
+    {
+        NavigationCompleted?.Invoke(this, e);
+        Navigated?.Invoke(this, EventArgs.Empty);
     }
 
     /// <inheritdoc />
@@ -191,6 +243,7 @@ public class NavigationStack : TemplatedControl
 
         if (change.Property == RootProperty)
         {
+            var previousDepth = Depth;
             _pages.Clear();
 
             if (Root is { } root)
@@ -198,7 +251,9 @@ public class NavigationStack : TemplatedControl
                 _pages.Add(root);
             }
 
+            var from = CurrentPage;
             Update(reversed: true);
+            OnNavigated(new NavigationStackEventArgs(NavigationOperation.Reset, from, CurrentPage, previousDepth));
         }
     }
 
@@ -210,6 +265,18 @@ public class NavigationStack : TemplatedControl
         {
             e.Handled = true;
         }
+    }
+
+    private bool TryNavigate(NavigationOperation operation, object? target, Action mutate, bool reversed)
+    {
+        var args = new NavigationStackEventArgs(operation, CurrentPage, target, Depth);
+        if (NavigationGuard?.Invoke(args) == false) return false;
+        OnNavigating(args);
+        if (args.Cancel) return false;
+        mutate();
+        Update(reversed);
+        OnNavigated(args);
+        return true;
     }
 
     private void Update(bool reversed)
@@ -224,7 +291,6 @@ public class NavigationStack : TemplatedControl
         CurrentPage = _pages.Count > 0 ? _pages[^1] : null;
         PseudoClasses.Set(":can-go-back", CanGoBack);
         _backCommand.RaiseCanExecuteChanged();
-        Navigated?.Invoke(this, EventArgs.Empty);
     }
 }
 
@@ -255,6 +321,8 @@ public class NavigationDrawer : ContentControl
         AvaloniaProperty.Register<NavigationDrawer, bool>(nameof(IsDismissable), true);
 
     private Border? _drawer;
+    private bool _knownOpen;
+    private bool _changingOpen;
 
     /// <summary>What the drawer holds. The control's own content is the page it slides over.</summary>
     public object? Drawer
@@ -291,6 +359,30 @@ public class NavigationDrawer : ContentControl
         set => SetValue(IsDismissableProperty, value);
     }
 
+    /// <summary>Raised before opening or closing. Set Cancel to reject the transition.</summary>
+    public event EventHandler<CancelEventArgs>? Opening;
+    /// <inheritdoc cref="Opening"/>
+    public event EventHandler<CancelEventArgs>? Closing;
+    /// <summary>Raised after opening.</summary>
+    public event EventHandler? Opened;
+    /// <summary>Raised after closing.</summary>
+    public event EventHandler? Closed;
+
+    /// <summary>Opens the drawer.</summary>
+    public bool Open() { if (IsOpen) return true; SetCurrentValue(IsOpenProperty, true); return IsOpen; }
+
+    /// <summary>Closes the drawer regardless of <see cref="IsDismissable"/>.</summary>
+    public bool Close() { if (!IsOpen) return false; SetCurrentValue(IsOpenProperty, false); return !IsOpen; }
+
+    /// <summary>Raises <see cref="Opening"/>.</summary>
+    protected virtual void OnOpening(CancelEventArgs e) => Opening?.Invoke(this, e);
+    /// <summary>Raises <see cref="Closing"/>.</summary>
+    protected virtual void OnClosing(CancelEventArgs e) => Closing?.Invoke(this, e);
+    /// <summary>Raises <see cref="Opened"/>.</summary>
+    protected virtual void OnOpened() => Opened?.Invoke(this, EventArgs.Empty);
+    /// <summary>Raises <see cref="Closed"/>.</summary>
+    protected virtual void OnClosed() => Closed?.Invoke(this, EventArgs.Empty);
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(NavigationDrawer);
 
@@ -306,7 +398,7 @@ public class NavigationDrawer : ContentControl
             {
                 if (IsDismissable)
                 {
-                    SetCurrentValue(IsOpenProperty, false);
+                    Close();
                 }
 
                 args.Handled = true;
@@ -323,7 +415,7 @@ public class NavigationDrawer : ContentControl
 
         if (e.Key == Key.Escape && IsOpen && IsDismissable)
         {
-            SetCurrentValue(IsOpenProperty, false);
+            Close();
             e.Handled = true;
         }
     }
@@ -335,8 +427,27 @@ public class NavigationDrawer : ContentControl
 
         if (change.Property == IsOpenProperty || change.Property == DrawerWidthProperty)
         {
+            if (change.Property == IsOpenProperty && !ApproveOpenState()) return;
             ApplyOpenState();
         }
+    }
+
+    private bool ApproveOpenState()
+    {
+        if (_changingOpen || IsOpen == _knownOpen) return true;
+        var args = new CancelEventArgs();
+        if (IsOpen) OnOpening(args); else OnClosing(args);
+        if (args.Cancel)
+        {
+            _changingOpen = true;
+            SetCurrentValue(IsOpenProperty, _knownOpen);
+            _changingOpen = false;
+            return false;
+        }
+
+        _knownOpen = IsOpen;
+        if (IsOpen) OnOpened(); else OnClosed();
+        return true;
     }
 
     private void ApplyOpenState()
@@ -353,15 +464,63 @@ public class NavigationDrawer : ContentControl
     }
 }
 
+/// <summary>Arguments for an index-based selection commit.</summary>
+public sealed class IndexSelectionChangedEventArgs(int previousIndex, int index) : EventArgs
+{
+    /// <summary>The previous index.</summary>
+    public int PreviousIndex { get; } = previousIndex;
+    /// <summary>The committed index.</summary>
+    public int Index { get; } = index;
+}
+
 /// <summary>A strip of tabs above the content of whichever is selected. Swipe the content to move between them.</summary>
 public class Tabs : TabControl
 {
+    /// <summary>Defines the <see cref="CanSelectIndex"/> property.</summary>
+    public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty =
+        AvaloniaProperty.Register<Tabs, Func<int, bool>?>(nameof(CanSelectIndex));
+
+    private int _lastSelectedIndex = -1;
+
     /// <summary>Creates a <see cref="Tabs"/>.</summary>
-    public Tabs() => _ = new SwipeWatcher(this, direction =>
+    public Tabs()
     {
-        var index = Math.Clamp(SelectedIndex + direction, 0, Math.Max(0, ItemCount - 1));
+        _ = new SwipeWatcher(this, direction => SelectIndex(SelectedIndex + direction));
+        SelectionChanged += (_, _) =>
+        {
+            if (SelectedIndex == _lastSelectedIndex) return;
+            var previous = _lastSelectedIndex;
+            _lastSelectedIndex = SelectedIndex;
+            OnSelectionCommitted(new IndexSelectionChangedEventArgs(previous, SelectedIndex));
+        };
+    }
+
+    /// <summary>Optional composable policy for imperative and swipe selection.</summary>
+    public Func<int, bool>? CanSelectIndex
+    {
+        get => GetValue(CanSelectIndexProperty);
+        set => SetValue(CanSelectIndexProperty, value);
+    }
+
+    /// <summary>Raised after the selected tab changes.</summary>
+    public event EventHandler<IndexSelectionChangedEventArgs>? SelectionCommitted;
+
+    /// <summary>Selects a tab by index. Returns false for an invalid or rejected index.</summary>
+    public bool SelectIndex(int index)
+    {
+        if (index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
         SetCurrentValue(SelectedIndexProperty, index);
-    });
+        return SelectedIndex == index;
+    }
+
+    /// <summary>Selects the next tab without moving beyond the end.</summary>
+    public bool SelectNext() => SelectIndex(SelectedIndex + 1);
+
+    /// <summary>Selects the previous tab without moving beyond the start.</summary>
+    public bool SelectPrevious() => SelectIndex(SelectedIndex - 1);
+
+    /// <summary>Raises <see cref="SelectionCommitted"/>.</summary>
+    protected virtual void OnSelectionCommitted(IndexSelectionChangedEventArgs e) => SelectionCommitted?.Invoke(this, e);
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Tabs);
@@ -389,18 +548,31 @@ public class Pager : Carousel
     public static readonly StyledProperty<bool> ShowIndicatorProperty =
         AvaloniaProperty.Register<Pager, bool>(nameof(ShowIndicator), true);
 
+    /// <summary>Defines the <see cref="IsLooping"/> property.</summary>
+    public static readonly StyledProperty<bool> IsLoopingProperty =
+        AvaloniaProperty.Register<Pager, bool>(nameof(IsLooping));
+
+    /// <summary>Defines the <see cref="CanSelectIndex"/> property.</summary>
+    public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty =
+        AvaloniaProperty.Register<Pager, Func<int, bool>?>(nameof(CanSelectIndex));
+
+    private int _lastSelectedIndex = -1;
+
     /// <summary>Creates a <see cref="Pager"/>.</summary>
-    public Pager() => _ = new SwipeWatcher(this, direction =>
+    public Pager()
     {
-        if (direction > 0)
+        _ = new SwipeWatcher(this, direction =>
         {
-            Next();
-        }
-        else
+            if (direction > 0) MoveNext(); else MovePrevious();
+        });
+        SelectionChanged += (_, _) =>
         {
-            Previous();
-        }
-    });
+            if (SelectedIndex == _lastSelectedIndex) return;
+            var previous = _lastSelectedIndex;
+            _lastSelectedIndex = SelectedIndex;
+            OnPageChanged(new IndexSelectionChangedEventArgs(previous, SelectedIndex));
+        };
+    }
 
     /// <summary>Whether the row of dots is shown.</summary>
     public bool ShowIndicator
@@ -408,6 +580,50 @@ public class Pager : Carousel
         get => GetValue(ShowIndicatorProperty);
         set => SetValue(ShowIndicatorProperty, value);
     }
+
+    /// <summary>Whether next/previous navigation wraps at either end.</summary>
+    public bool IsLooping
+    {
+        get => GetValue(IsLoopingProperty);
+        set => SetValue(IsLoopingProperty, value);
+    }
+
+    /// <summary>Optional composable policy for imperative and swipe page selection.</summary>
+    public Func<int, bool>? CanSelectIndex
+    {
+        get => GetValue(CanSelectIndexProperty);
+        set => SetValue(CanSelectIndexProperty, value);
+    }
+
+    /// <summary>Raised after the current page changes.</summary>
+    public event EventHandler<IndexSelectionChangedEventArgs>? PageChanged;
+
+    /// <summary>Moves to a page by index. Returns false for an invalid or rejected index.</summary>
+    public bool MoveTo(int index)
+    {
+        if (index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
+        SetCurrentValue(SelectedIndexProperty, index);
+        return SelectedIndex == index;
+    }
+
+    /// <summary>Moves forward, wrapping when <see cref="IsLooping"/> is true.</summary>
+    public bool MoveNext()
+    {
+        var next = SelectedIndex + 1;
+        if (next >= ItemCount && IsLooping) next = 0;
+        return MoveTo(next);
+    }
+
+    /// <summary>Moves backward, wrapping when <see cref="IsLooping"/> is true.</summary>
+    public bool MovePrevious()
+    {
+        var previous = SelectedIndex - 1;
+        if (previous < 0 && IsLooping) previous = ItemCount - 1;
+        return MoveTo(previous);
+    }
+
+    /// <summary>Raises <see cref="PageChanged"/>.</summary>
+    protected virtual void OnPageChanged(IndexSelectionChangedEventArgs e) => PageChanged?.Invoke(this, e);
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Pager);
@@ -431,6 +647,10 @@ public class PageIndicator : Control
     /// <summary>Defines the <see cref="Spacing"/> property.</summary>
     public static readonly StyledProperty<double> SpacingProperty =
         AvaloniaProperty.Register<PageIndicator, double>(nameof(Spacing), 8d, coerce: (_, v) => Math.Max(0, v));
+
+    /// <summary>Defines the <see cref="CanSelectIndex"/> property.</summary>
+    public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty =
+        AvaloniaProperty.Register<PageIndicator, Func<int, bool>?>(nameof(CanSelectIndex));
 
     /// <summary>Breathing room around the dots, which is also what makes them pressable.</summary>
     private const double Inset = 10;
@@ -469,6 +689,29 @@ public class PageIndicator : Control
         set => SetValue(SpacingProperty, value);
     }
 
+    /// <summary>Composable policy for pointer and imperative selection.</summary>
+    public Func<int, bool>? CanSelectIndex
+    {
+        get => GetValue(CanSelectIndexProperty);
+        set => SetValue(CanSelectIndexProperty, value);
+    }
+
+    /// <summary>Raised after a page dot is selected through the control.</summary>
+    public event EventHandler<IndexSelectionChangedEventArgs>? SelectionCommitted;
+
+    /// <summary>Selects an index through the policy.</summary>
+    public bool SelectIndex(int index)
+    {
+        if (index < 0 || index >= Count || CanSelectIndex?.Invoke(index) == false || index == SelectedIndex) return false;
+        var previous = SelectedIndex;
+        SetCurrentValue(SelectedIndexProperty, index);
+        OnSelectionCommitted(new IndexSelectionChangedEventArgs(previous, SelectedIndex));
+        return true;
+    }
+
+    /// <summary>Raises <see cref="SelectionCommitted"/>.</summary>
+    protected virtual void OnSelectionCommitted(IndexSelectionChangedEventArgs e) => SelectionCommitted?.Invoke(this, e);
+
     /// <inheritdoc />
     public override void Render(DrawingContext context)
     {
@@ -501,8 +744,7 @@ public class PageIndicator : Control
         }
 
         var index = (int)Math.Floor((e.GetPosition(this).X - Origin + Spacing / 2) / (DotSize + Spacing));
-        SetCurrentValue(SelectedIndexProperty, Math.Clamp(index, 0, Count - 1));
-        e.Handled = true;
+        e.Handled = SelectIndex(Math.Clamp(index, 0, Count - 1));
     }
 
     private double Origin => (Bounds.Width - (Count * DotSize + Math.Max(0, Count - 1) * Spacing)) / 2;

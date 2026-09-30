@@ -2,6 +2,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Input;
 
 namespace AvaloniaControls.Kit.Controls;
 
@@ -22,6 +23,8 @@ public class TextField : TextBox
     public static readonly StyledProperty<string?> ErrorTextProperty = AvaloniaProperty.Register<TextField, string?>(nameof(ErrorText));
     /// <summary>Defines the <see cref="IsClearable"/> property.</summary>
     public static readonly StyledProperty<bool> IsClearableProperty = AvaloniaProperty.Register<TextField, bool>(nameof(IsClearable));
+    /// <summary>Defines the <see cref="SubmitOnEnter"/> property.</summary>
+    public static readonly StyledProperty<bool> SubmitOnEnterProperty = AvaloniaProperty.Register<TextField, bool>(nameof(SubmitOnEnter));
 
     /// <summary>Outlined or filled treatment.</summary>
     public FieldVariant Variant { get => GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
@@ -35,6 +38,13 @@ public class TextField : TextBox
     public string? ErrorText { get => GetValue(ErrorTextProperty); set => SetValue(ErrorTextProperty, value); }
     /// <summary>Shows a clear action while text is present.</summary>
     public bool IsClearable { get => GetValue(IsClearableProperty); set => SetValue(IsClearableProperty, value); }
+    /// <summary>Whether Enter invokes <see cref="Submit"/> instead of being ignored.</summary>
+    public bool SubmitOnEnter { get => GetValue(SubmitOnEnterProperty); set => SetValue(SubmitOnEnterProperty, value); }
+
+    /// <summary>Raised after non-empty text is cleared through <see cref="ClearText"/>.</summary>
+    public event EventHandler? TextCleared;
+    /// <summary>Raised when <see cref="Submit"/> is invoked.</summary>
+    public event EventHandler? Submitted;
 
     private Avalonia.Controls.Button? _clearButton;
 
@@ -60,10 +70,48 @@ public class TextField : TextBox
         if (change.Property is var property && (property == VariantProperty || property == SizeProperty || property == LabelProperty || property == HelperTextProperty || property == ErrorTextProperty || property == IsClearableProperty || property == TextProperty)) UpdatePseudoClasses();
     }
 
-    /// <summary>Clears the current text.</summary>
-    public void ClearText() => SetCurrentValue(TextProperty, string.Empty);
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (!e.Handled && SubmitOnEnter && e.Key == Key.Enter && Submit())
+        {
+            e.Handled = true;
+            return;
+        }
 
-    private void ClearButtonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e) => ClearText();
+        base.OnKeyDown(e);
+    }
+
+    /// <summary>Clears the current text.</summary>
+    public bool ClearText()
+    {
+        if (string.IsNullOrEmpty(Text)) return false;
+        SetCurrentValue(TextProperty, string.Empty);
+        OnTextCleared();
+        return true;
+    }
+
+    /// <summary>Replaces the text without replacing an existing binding.</summary>
+    public void SetText(string? text) => SetCurrentValue(TextProperty, text ?? string.Empty);
+
+    /// <summary>Commits the current text as an intent. Returns false when disabled or read-only.</summary>
+    public bool Submit()
+    {
+        if (!IsEffectivelyEnabled || IsReadOnly) return false;
+        OnSubmitted();
+        return true;
+    }
+
+    /// <summary>Raises <see cref="TextCleared"/>.</summary>
+    protected virtual void OnTextCleared() => TextCleared?.Invoke(this, EventArgs.Empty);
+
+    /// <summary>Raises <see cref="Submitted"/>.</summary>
+    protected virtual void OnSubmitted() => Submitted?.Invoke(this, EventArgs.Empty);
+
+    private void ClearButtonClick(object? sender, Avalonia.Interactivity.RoutedEventArgs e)
+    {
+        if (ClearText()) e.Handled = true;
+    }
 
     private void UpdatePseudoClasses()
     {

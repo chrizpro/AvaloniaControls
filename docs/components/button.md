@@ -127,6 +127,11 @@ control that cannot be used should stop advertising the emphasis it would have h
   { name: 'Command', type: 'ICommand?', default: 'null', summary: 'Inherited from Avalonia\'s Button, along with CommandParameter, Click, ClickMode, IsDefault and IsCancel.' },
 ]" />
 
+### Methods
+
+`CanInvoke` reports the combined enabled, loading, and command state. `Invoke()` enters the same
+`Click` and command path as pointer or keyboard activation and returns whether it ran.
+
 ## Styling
 
 Every colour the button draws resolves through a token. To restyle every button in your app,

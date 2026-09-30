@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
@@ -28,6 +29,8 @@ public class Alert : ContentControl
         RoutedEvent.Register<Alert, RoutedEventArgs>(nameof(Dismissed), RoutingStrategies.Bubble);
 
     private Avalonia.Controls.Button? _closeButton;
+    private bool _knownDismissed;
+    private bool _changingDismissed;
 
     /// <summary>Semantic message meaning. Defaults to <see cref="AlertSeverity.Info"/>.</summary>
     public AlertSeverity Severity { get => GetValue(SeverityProperty); set => SetValue(SeverityProperty, value); }
@@ -39,6 +42,10 @@ public class Alert : ContentControl
     public bool IsDismissed { get => GetValue(IsDismissedProperty); set => SetValue(IsDismissedProperty, value); }
     /// <summary>Raised when the close action dismisses the alert.</summary>
     public event EventHandler<RoutedEventArgs> Dismissed { add => AddHandler(DismissedEvent, value); remove => RemoveHandler(DismissedEvent, value); }
+    /// <summary>Raised before dismissal. Set Cancel to keep the alert visible.</summary>
+    public event EventHandler<CancelEventArgs>? Dismissing;
+    /// <summary>Raised after a dismissed alert is restored.</summary>
+    public event EventHandler? Restored;
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Alert);
@@ -46,18 +53,43 @@ public class Alert : ContentControl
     /// <summary>Creates an informational alert.</summary>
     public Alert() => UpdatePseudoClasses();
 
+    /// <summary>Dismisses the alert. Returns false when dismissal is canceled.</summary>
+    public bool Dismiss()
+    {
+        if (IsDismissed) return true;
+        SetCurrentValue(IsDismissedProperty, true);
+        return IsDismissed;
+    }
+
+    /// <summary>Makes a dismissed alert visible again.</summary>
+    public bool Restore()
+    {
+        if (!IsDismissed) return false;
+        SetCurrentValue(IsDismissedProperty, false);
+        return !IsDismissed;
+    }
+
+    /// <summary>Raises <see cref="Dismissing"/>. Override to apply a reusable dismissal policy.</summary>
+    protected virtual void OnDismissing(CancelEventArgs e) => Dismissing?.Invoke(this, e);
+
+    /// <summary>Raises <see cref="Dismissed"/>.</summary>
+    protected virtual void OnDismissed() => RaiseEvent(new RoutedEventArgs(DismissedEvent));
+
+    /// <summary>Raises <see cref="Restored"/>.</summary>
+    protected virtual void OnRestored() => Restored?.Invoke(this, EventArgs.Empty);
+
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         if (_closeButton is not null)
         {
-            _closeButton.Click -= Close;
+            _closeButton.Click -= OnCloseClick;
         }
         base.OnApplyTemplate(e);
         _closeButton = e.NameScope.Find<Avalonia.Controls.Button>("PART_CloseButton");
         if (_closeButton is not null)
         {
-            _closeButton.Click += Close;
+            _closeButton.Click += OnCloseClick;
         }
     }
 
@@ -69,12 +101,39 @@ public class Alert : ContentControl
         {
             UpdatePseudoClasses();
         }
+
+        if (change.Property == IsDismissedProperty) ApplyDismissedState();
     }
 
-    private void Close(object? sender, RoutedEventArgs e)
+    private void OnCloseClick(object? sender, RoutedEventArgs e)
     {
-        SetCurrentValue(IsDismissedProperty, true);
-        RaiseEvent(new RoutedEventArgs(DismissedEvent));
+        if (Dismiss()) e.Handled = true;
+    }
+
+    private void ApplyDismissedState()
+    {
+        if (_changingDismissed || IsDismissed == _knownDismissed) return;
+
+        if (IsDismissed)
+        {
+            var args = new CancelEventArgs();
+            OnDismissing(args);
+            if (args.Cancel)
+            {
+                _changingDismissed = true;
+                SetCurrentValue(IsDismissedProperty, false);
+                _changingDismissed = false;
+                return;
+            }
+
+            _knownDismissed = true;
+            OnDismissed();
+        }
+        else
+        {
+            _knownDismissed = false;
+            OnRestored();
+        }
     }
 
     private void UpdatePseudoClasses()

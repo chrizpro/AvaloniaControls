@@ -15,6 +15,7 @@ public class SearchBar : TextField
     {
         Watermark = "Search";
         IsClearable = true;
+        SubmitOnEnter = true;
         PseudoClasses.Set(":search", true);
     }
 }

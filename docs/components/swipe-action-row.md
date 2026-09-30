@@ -8,3 +8,7 @@ view model can open or close either edge as well.
 ```xml
 <kit:SwipeActionRow RevealSide="Trailing" TrailingActions="Delete">Message preview</kit:SwipeActionRow>
 ```
+
+Use `RevealLeading()`, `RevealTrailing()`, or `CloseActions()` from code. `CanRevealSide` can reject
+an edge—for example, suppressing Delete for a protected row—and `RevealChanged` plus
+`OnRevealChanged` expose the committed state.

@@ -17,6 +17,18 @@ namespace AvaloniaControls.Kit.Tests;
 public class SliderTests
 {
     [AvaloniaFact]
+    public void Intent_methods_apply_policy_and_report_commits()
+    {
+        var slider = new KitSlider { Minimum = 0, Maximum = 10, Value = 2, SmallChange = 2, CanChangeValue = value => value != 6 };
+        var commits = 0;
+        slider.ValueCommitted += (_, _) => commits++;
+
+        Assert.True(slider.Increase());
+        Assert.Equal(4, slider.Value);
+        Assert.False(slider.Increase());
+        Assert.Equal(1, commits);
+    }
+    [AvaloniaFact]
     public void Display_value_uses_the_format_and_the_suffix()
     {
         var slider = new KitSlider { Minimum = 0, Maximum = 100, Value = 42 };

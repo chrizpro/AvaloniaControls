@@ -3,30 +3,47 @@ layout: home
 
 hero:
   name: AvaloniaControls.Kit
-  text: Avalonia controls, built on tokens
-  tagline: Desktop first, mobile second, one assembly for both. Three controls to start with, and no literal colour anywhere in a template.
+  text: Controls that still feel like Avalonia
+  tagline: Bindable state, useful methods, replaceable templates, and adaptive behaviour. One token-driven assembly for desktop, mobile, and WebAssembly.
   actions:
     - theme: brand
       text: Get started
       link: /guide/getting-started
     - theme: alt
-      text: Components
-      link: /components/button
+      text: How the API works
+      link: /guide/api-design
     - theme: alt
       text: Playground
       link: /playground/index.html
       target: _self
 
 features:
-  - title: Token-driven
-    details: Every control resolves its colours, spacing and radii through named resources. Override a handful of brushes and the whole library follows — in both theme variants, at once.
-  - title: Built on the framework
-    details: Button derives from Avalonia's Button and Dropdown from ComboBox. Commands, keyboard navigation, selection and virtualization are the framework's, not a reimplementation.
-  - title: Adapts on width, not on OS
-    details: Controls switch layout, density and touch targets on how wide the window is and whether the last input was a finger — so a snapped desktop window and a phone get the same correct answer.
+  - title: State and action
+    details: Avalonia properties describe durable state. Methods perform immediate work. Commands and events connect the same behaviour to MVVM and the control tree.
+  - title: Composable by default
+    details: Content regions and data templates handle local changes. Control themes replace the whole visual structure. Focused virtual hooks and policies change behaviour.
+  - title: Adaptive, not platform-sniffing
+    details: Layout, density and touch targets follow window width and the current input mode, so a snapped desktop window and a phone reach the same useful answer.
 ---
 
-## Every figure on this site is a real frame
+## One control, several ways in
+
+The API does not force every application into either code-behind or MVVM. Bind state when it belongs
+to a view model, call a method when the view needs to do something now, and replace a template when
+the default visual structure is not yours.
+
+<div class="kit-api-path" role="list" aria-label="The five parts of a Kit control API">
+  <div class="kit-api-path__item" role="listitem"><strong>Properties</strong><span>describe state</span></div>
+  <div class="kit-api-path__item" role="listitem"><strong>Methods</strong><span>perform actions</span></div>
+  <div class="kit-api-path__item" role="listitem"><strong>Events</strong><span>report lifecycle</span></div>
+  <div class="kit-api-path__item" role="listitem"><strong>Templates</strong><span>compose appearance</span></div>
+  <div class="kit-api-path__item" role="listitem"><strong>Hooks</strong><span>specialize behaviour</span></div>
+</div>
+
+[Read the API design philosophy](/guide/api-design), then see [how to extend a control without
+forking it](/guide/extending-controls).
+
+## Every figure is a real frame
 
 The screenshots in these pages are not mockups. They are rendered by the test suite from the actual
 controls, in both theme variants, on every build — so a figure cannot show something the library no

@@ -40,3 +40,9 @@ these two; the API above will not change when they are done.
   { name: 'TimeField.MinuteIncrement', type: 'int', default: '1', summary: 'Step between the minutes offered.' },
   { name: 'TimeField.Is24Hour', type: 'bool', default: 'false', summary: 'Uses a 24-hour clock instead of AM and PM.' },
 ]" />
+
+### Methods and events
+
+`DateField.SetDate()` / `ClearDate()` enforce the year range and raise `DateCommitted`.
+`TimeField.SetTime()` / `ClearTime()` reject values outside one day and raise `TimeCommitted`.
+Both preserve their two-way bindings and expose protected `On…Committed` hooks.

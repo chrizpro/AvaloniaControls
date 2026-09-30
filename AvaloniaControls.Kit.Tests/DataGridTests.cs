@@ -89,6 +89,33 @@ public class DataGridTests
     }
 
     [AvaloniaFact]
+    public void Appended_sorts_apply_in_priority_order()
+    {
+        var (grid, _) = Show();
+
+        grid.Sort(grid.Columns[2]);
+        grid.Sort(grid.Columns[1], DataGridSortDirection.Descending, append: true);
+
+        Assert.Equal(["Callum", "anton", "Mara", "Zofia", "Bea"], Names(grid));
+        Assert.Equal(2, grid.SortDescriptions.Count);
+        Assert.Same(grid.Columns[2], grid.SortDescriptions[0].Column);
+        Assert.Same(grid.Columns[1], grid.SortColumn);
+    }
+
+    [AvaloniaFact]
+    public void Programmatic_multi_sort_remains_available_when_user_multi_sort_is_disabled()
+    {
+        var (grid, _) = Show();
+        grid.CanUserMultiSort = false;
+
+        grid.Sort(grid.Columns[2]);
+        grid.Sort(grid.Columns[1], DataGridSortDirection.Ascending, append: true);
+
+        Assert.Equal(2, grid.SortDescriptions.Count);
+        Assert.Same(grid.Columns[1], grid.SortColumn);
+    }
+
+    [AvaloniaFact]
     public void A_bound_column_sorts_and_searches_by_its_binding()
     {
         var (grid, _) = Show();

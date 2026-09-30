@@ -10,6 +10,10 @@ An in-context semantic message for information, success, warnings and errors.
 
 `Alert` is not a toast: it stays beside the content it explains. Use a title for a scannable summary and the content for the next useful detail.
 
+Call `Dismiss()` when dismissal is an application intent and `Restore()` when the same alert should
+return. `Dismissing` is cancellable; derived alert families can override `OnDismissing`,
+`OnDismissed`, and `OnRestored` while ordinary screens use events.
+
 <Example example="alert"
   poster="/snapshots/feedback-components-light.png"
   posterDark="/snapshots/feedback-components-dark.png"
@@ -24,7 +28,21 @@ An in-context semantic message for information, success, warnings and errors.
   { name: 'Content', type: 'object?', default: 'null', summary: 'Inherited message content.' },
   { name: 'IsClosable', type: 'bool', default: 'false', summary: 'Shows a close action.' },
   { name: 'IsDismissed', type: 'bool', default: 'false', summary: 'Two-way dismissed state; hides the alert when true.' },
-  { name: 'Dismissed', type: 'RoutedEvent', summary: 'Raised by the close action after IsDismissed becomes true.' },
+]" />
+
+### Methods
+
+<Api kind="methods" :rows="[
+  { name: 'Dismiss()', type: 'bool', summary: 'Requests dismissal and reports whether it committed.' },
+  { name: 'Restore()', type: 'bool', summary: 'Makes a dismissed alert visible again.' },
+]" />
+
+### Events
+
+<Api kind="events" :rows="[
+  { name: 'Dismissing', type: 'CancelEventArgs', summary: 'Cancelable event before dismissal.' },
+  { name: 'Dismissed', type: 'RoutedEvent', summary: 'Raised after IsDismissed becomes true.' },
+  { name: 'Restored', type: 'event', summary: 'Raised after a dismissed alert becomes visible again.' },
 ]" />
 
 ## Styling

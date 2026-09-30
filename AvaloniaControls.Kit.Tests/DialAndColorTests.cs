@@ -20,6 +20,18 @@ namespace AvaloniaControls.Kit.Tests;
 /// </summary>
 public class DialAndColorTests
 {
+    [AvaloniaFact]
+    public void Dial_and_color_intent_methods_apply_their_policies()
+    {
+        var dial = new Dial { Minimum = 0, Maximum = 10, Value = 2, CanChangeValue = value => value != 5 };
+        Assert.False(dial.SetDialValue(5));
+        Assert.True(dial.SetDialValue(7));
+
+        var picker = new ColorPicker { CanSelectColor = color => color != Colors.Red };
+        Assert.False(picker.SetColor(Colors.Red));
+        Assert.True(picker.CommitHex("#00FF00"));
+        Assert.Equal(Colors.Lime, picker.Color);
+    }
     private static Window Show(Control content, double width = 400, double height = 600)
     {
         var window = new Window { Width = width, Height = height, Content = content };

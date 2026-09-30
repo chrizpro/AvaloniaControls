@@ -168,6 +168,11 @@ results" and a way out of it.
 
 ## API
 
+The same interaction path is available from code: `Activate()` mirrors pointer/keyboard
+activation, while `Expand()`, `Collapse()`, and `ToggleExpansion()` preserve bindings and honor the
+cancellable `Expanding` / `Collapsing` lifecycle. Derived card families can override the matching
+protected hooks.
+
 <Api :rows="[
   { name: 'Variant', type: 'CardVariant', default: 'Elevated', summary: 'Elevated, Outlined or Filled.' },
   { name: 'Elevation', type: 'int', default: '1', summary: 'Shadow depth 0-4, clamped. Elevated variant only.' },
@@ -190,6 +195,22 @@ results" and a way out of it.
   { name: 'IsLoading', type: 'bool', default: 'false', summary: 'Replaces the slots with a skeleton shaped like them.' },
   { name: 'IsBusy / BusyContent', type: 'bool', default: 'false', summary: 'Scrim and progress ring over live content; blocks activation.' },
   { name: 'EmptyContent', type: 'object?', default: 'null', summary: 'Shown when Content is null and the card is not loading.' },
+]" />
+
+### Methods
+
+<Api kind="methods" :rows="[
+  { name: 'Activate()', type: 'bool', summary: 'Runs selection, Click, and Command exactly as user activation would.' },
+  { name: 'Expand() / Collapse()', type: 'bool', summary: 'Requests an expansion transition and reports whether it committed.' },
+  { name: 'ToggleExpansion()', type: 'bool', summary: 'Opens or closes the expandable region.' },
+]" />
+
+### Events
+
+<Api kind="events" :rows="[
+  { name: 'Click', type: 'RoutedEvent', summary: 'A clickable card was activated.' },
+  { name: 'Expanding / Collapsing', type: 'CancelEventArgs', summary: 'Cancelable events before the expandable state changes.' },
+  { name: 'Expanded / Collapsed', type: 'RoutedEvent', summary: 'The expandable state changed.' },
 ]" />
 
 ## Platform notes

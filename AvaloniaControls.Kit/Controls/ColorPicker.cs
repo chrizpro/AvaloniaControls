@@ -75,6 +75,10 @@ public class ColorPicker : TemplatedControl
     public static readonly DirectProperty<ColorPicker, Color> OpaqueColorProperty =
         AvaloniaProperty.RegisterDirect<ColorPicker, Color>(nameof(OpaqueColor), o => o.OpaqueColor);
 
+    /// <summary>Defines the <see cref="CanSelectColor"/> property.</summary>
+    public static readonly StyledProperty<Func<Color, bool>?> CanSelectColorProperty =
+        AvaloniaProperty.Register<ColorPicker, Func<Color, bool>?>(nameof(CanSelectColor));
+
     private TextBox? _hex;
     private ColorPalette? _palette;
     private IBrush _previewBrush = Brushes.Transparent;
@@ -86,6 +90,8 @@ public class ColorPicker : TemplatedControl
 
     /// <summary>Raised when <see cref="Color"/> changes, whichever part of the picker changed it.</summary>
     public event EventHandler? ColorChanged;
+    /// <summary>Raised after an imperative color request commits.</summary>
+    public event EventHandler? ColorCommitted;
 
     /// <summary>The chosen colour. Binds two-way.</summary>
     public Color Color
@@ -177,6 +183,32 @@ public class ColorPicker : TemplatedControl
         get => _opaqueColor;
         private set => SetAndRaise(OpaqueColorProperty, ref _opaqueColor, value);
     }
+
+    /// <summary>Composable policy for imperative color requests.</summary>
+    public Func<Color, bool>? CanSelectColor
+    {
+        get => GetValue(CanSelectColorProperty);
+        set => SetValue(CanSelectColorProperty, value);
+    }
+
+    /// <summary>Requests a color while preserving the binding.</summary>
+    public bool SetColor(Color color)
+    {
+        if (color == Color || CanSelectColor?.Invoke(color) == false) return false;
+        SetCurrentValue(ColorProperty, color);
+        OnColorCommitted();
+        return true;
+    }
+
+    /// <summary>Parses and commits a hex color.</summary>
+    public bool CommitHex(string? text)
+    {
+        if (!TryParseHex(text, out var color)) return false;
+        return SetColor(color);
+    }
+
+    /// <summary>Raises <see cref="ColorCommitted"/>.</summary>
+    protected virtual void OnColorCommitted() => ColorCommitted?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
@@ -409,6 +441,7 @@ public class ColorField : PickerField
     private Sheet? _sheet;
     private IBrush _previewBrush = Brushes.Transparent;
     private string _hexText = string.Empty;
+    private bool _knownOpen;
 
     /// <summary>Creates a <see cref="ColorField"/>.</summary>
     public ColorField() => Publish();
@@ -458,6 +491,25 @@ public class ColorField : PickerField
     /// <summary>Whether the picker would open in a sheet rather than a popup right now.</summary>
     public bool UsesSheet => KitAdaptive.ResolveFormFactor(this) == FormFactor.Compact;
 
+    /// <summary>Raised after the picker opens.</summary>
+    public event EventHandler? Opened;
+    /// <summary>Raised after the picker closes.</summary>
+    public event EventHandler? Closed;
+
+    /// <summary>Opens the adaptive picker presentation.</summary>
+    public bool Open() { if (IsOpen) return true; SetCurrentValue(IsOpenProperty, true); return IsOpen; }
+
+    /// <summary>Closes the picker presentation.</summary>
+    public bool Close() { if (!IsOpen) return false; SetCurrentValue(IsOpenProperty, false); return !IsOpen; }
+
+    /// <summary>Clears the selected color to transparent.</summary>
+    public void ClearColor() => SetCurrentValue(ColorProperty, Colors.Transparent);
+
+    /// <summary>Raises <see cref="Opened"/>.</summary>
+    protected virtual void OnOpened() => Opened?.Invoke(this, EventArgs.Empty);
+    /// <summary>Raises <see cref="Closed"/>.</summary>
+    protected virtual void OnClosed() => Closed?.Invoke(this, EventArgs.Empty);
+
     /// <inheritdoc />
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
@@ -493,12 +545,14 @@ public class ColorField : PickerField
         {
             if (IsOpen)
             {
-                Open();
+                PresentPicker();
             }
             else
             {
-                Close();
+                HidePicker();
             }
+
+            if (_knownOpen != IsOpen) { _knownOpen = IsOpen; if (IsOpen) OnOpened(); else OnClosed(); }
         }
     }
 
@@ -514,7 +568,7 @@ public class ColorField : PickerField
         }
     }
 
-    private void Open()
+    private void PresentPicker()
     {
         if (UsesSheet)
         {
@@ -556,7 +610,7 @@ public class ColorField : PickerField
         }
     }
 
-    private void Close()
+    private void HidePicker()
     {
         _sheet?.Close();
 
