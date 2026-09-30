@@ -49,6 +49,8 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 | **Stepper** | A bounded number moved one step at a time with touch-sized minus and plus buttons. Derives from `RangeBase`. |
 | **PinField** | One-time code and PIN entry into a row of boxes, backed by a real `TextBox` so the numeric keyboard and paste work. |
 | **DateField / TimeField** | Label, helper and error text around the framework date and time wheels. |
+| **Dial** | A rotary knob whose value follows the angle of the pointer, with ticks, snapping, any start and sweep angle, and a drag that does not wrap past either end. Derives from `RangeBase`. |
+| **ColorPicker / ColorField / ColorPalette** | A saturation and brightness square, hue and opacity strips, a hex field and swatches, all editing one `Color`; and a form field that opens it in a popup, or a sheet on a phone. Built on the core `HsvColor`. |
 | **DataGrid** | Sortable, searchable, pageable table with single, multiple and toggle selection, resizable and flexible columns, formatted or templated cells, striping, density, and loading and empty states. Its rows are a `ListBox`. |
 
 Plus the primitives they are built from: `ProgressRing`, `Skeleton`, `SelectionSheet`.
@@ -183,7 +185,7 @@ reference, so editing a control is immediately visible in it.
 
 ```sh
 dotnet build AvaloniaControls.slnx -c Release
-dotnet test                                        # ~280 tests, and regenerates every figure
+dotnet test                                        # ~300 tests, and regenerates every figure
 dotnet run --project AvaloniaControls.Desktop      # the playground
 dotnet pack AvaloniaControls.Kit -c Release        # the nupkg
 ```

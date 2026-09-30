@@ -65,6 +65,8 @@ export default defineConfig({
               { text: 'Stepper', link: '/components/stepper' },
               { text: 'PIN field', link: '/components/pin-field' },
               { text: 'Date and time fields', link: '/components/date-field' },
+              { text: 'Dial', link: '/components/dial' },
+              { text: 'Color picker', link: '/components/color-picker' },
             ],
           },
           {
