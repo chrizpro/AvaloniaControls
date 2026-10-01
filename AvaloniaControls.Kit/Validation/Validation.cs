@@ -276,7 +276,7 @@ internal sealed class FieldValidator
         ?? (string.IsNullOrEmpty(_control.Name) ? null : _control.Name)
         ?? "This field";
 
-    public bool Run(bool immediate)
+    public bool Run(bool immediate, bool startAsync = true)
     {
         _pending?.Cancel();
 
@@ -296,7 +296,7 @@ internal sealed class FieldValidator
         var asyncRules = rules.OfType<AsyncValidationRule>().ToList();
         Show(null);
 
-        if (asyncRules.Count > 0)
+        if (startAsync && asyncRules.Count > 0)
         {
             _ = RunAsyncRules(context, asyncRules, debounce: !immediate);
         }
@@ -306,7 +306,8 @@ internal sealed class FieldValidator
 
     public async Task<bool> RunAsync()
     {
-        if (!Run(immediate: true))
+        // The synchronous rules only: the asynchronous ones are started below, once, and awaited.
+        if (!Run(immediate: true, startAsync: false))
         {
             return false;
         }

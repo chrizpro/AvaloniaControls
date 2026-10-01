@@ -373,6 +373,18 @@ public class ValidationTests
     }
 
     [AvaloniaFact]
+    public async Task Validating_a_field_asks_an_async_rule_once()
+    {
+        var calls = 0;
+        var username = Field("Username", new CustomAsyncRule((_, _) => { calls++; return Task.FromResult(true); }, "{0} is taken.") { Debounce = TimeSpan.Zero });
+        username.Text = "ada";
+        Show(new StackPanel { Children = { username } });
+
+        Assert.True(await V.ValidateAsync(username));
+        Assert.Equal(1, calls);
+    }
+
+    [AvaloniaFact]
     public void Collections_and_other_controls_are_read_from_the_property_they_are_for()
     {
         var upload = new FileUpload();
@@ -420,6 +432,9 @@ public class ValidationTests
         var email = Find<TextField>("Email");
         var postcode = Find<TextField>("Postcode");
         var terms = Find<KitCheckBox>("Terms");
+
+        // An attached property can be bound to like any other: nothing is waiting, so nothing shows.
+        Assert.False(Find<TextBlock>("Checking").IsVisible);
 
         Assert.Equal(5, form.Fields.Count);
         Assert.Equal(2, V.GetRules(email).Count);

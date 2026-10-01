@@ -13,11 +13,8 @@ hero:
       text: Get started
       link: /guide/getting-started
     - theme: alt
-      text: Explore recipes
-      link: /recipes/
-    - theme: alt
-      text: How the API works
-      link: /guide/api-design
+      text: Validation
+      link: /validation/
     - theme: alt
       text: Playground
       link: /playground/index.html
@@ -30,6 +27,15 @@ features:
     details: Content regions and data templates handle local changes. Control themes replace the whole visual structure. Focused virtual hooks and policies change behaviour.
   - title: Adaptive, not platform-sniffing
     details: Layout, density and touch targets follow window width and the current input mode, so a snapped desktop window and a phone reach the same useful answer.
+  - title: Validation for any control
+    details: Rules, four interaction modes, async checks and a Form that submits only when everything passes — on text fields, pickers, check boxes and more.
+    link: /validation/
+  - title: Figures the tests draw
+    details: Every image is rendered from the real control, on its own, in both themes, on every run.
+    link: /blog/figures-found-the-bugs
+  - title: Honest about the gaps
+    details: What is deliberately missing, and why, is written down on the roadmap rather than left to be discovered.
+    link: /releases/roadmap
 ---
 
 ## One control, several ways in
@@ -80,3 +86,9 @@ reloads the same build with the mobile code path forced, rather than showing you
     </kit:Card.Actions>
 </kit:Card>
 ```
+
+## Latest from the blog
+
+<LatestPosts :count="3" />
+
+More in the [blog](/blog/), and what each version contains in the [release notes](/releases/).

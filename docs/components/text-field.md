@@ -23,7 +23,7 @@ place of `HelperText`, so there is nothing to clear to show one or the other.
 ```
 
 To have rules fill `ErrorText` for you — required, email, a minimum length, a match with another
-field — see [Validation](/guide/validation):
+field — see [Validation](/validation/):
 
 ```xml
 <kit:TextField Label="Email" kit:Validation.Rule="required|email" />

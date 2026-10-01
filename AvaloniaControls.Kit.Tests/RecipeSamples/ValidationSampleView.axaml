@@ -11,6 +11,7 @@
                     <kit:EmailRule Message="That is not an email address." />
                 </kit:Validation.Rules>
             </kit:TextField>
+            <TextBlock Name="Checking" Text="Checking…" IsVisible="{Binding #Email.(kit:Validation.IsValidating)}" />
             <kit:PasswordField Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
             <kit:PasswordField Name="Confirm" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
             <kit:TextField Name="Postcode" Label="Postcode" kit:Validation.Rule="pattern:\d{5}" kit:Validation.Mode="Aggressive" />

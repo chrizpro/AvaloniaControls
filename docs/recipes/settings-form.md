@@ -3,6 +3,10 @@
 **Goal:** edit a display name and notification preference, then show a useful error when Save is
 pressed. Use normal bindings; the controls should not become your validation or persistence layer.
 
+This recipe keeps validation in the view model. To put rules on the controls instead — required,
+lengths, formats, a confirmation field — see the [Validation section](/validation/), and for this
+same form with dirty tracking, [Settings with unsaved changes](/validation/unsaved-changes).
+
 ## Assemble the form
 
 ```xml

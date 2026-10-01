@@ -82,7 +82,8 @@ A `Form` checks them all before it submits.
   problem, and list what is wrong in a `ValidationSummary`.
 
 It is deliberately not a schema system. Rules that belong to the model still go through
-`INotifyDataErrorInfo` and Avalonia's own binding validation.
+`INotifyDataErrorInfo` and Avalonia's own binding validation. The documentation site has
+it as a section of its own: concepts, guides, worked examples and a full API reference.
 
 ---
 
@@ -166,6 +167,12 @@ Static HTML with the Avalonia app embedded only where interaction is the point.
 An Avalonia application renders to a `<canvas>`, which means the browser cannot see inside it: text
 is not selectable, `Ctrl+F` finds nothing, and screen readers get nothing from the DOM. So the prose,
 tables and figures are documents, and only the playgrounds are a canvas.
+
+The site is split into sections, each with its own sidebar: **Guide**, **Components**, **Validation**
+(rules, modes, forms, async, testing and an API reference), **C# API**, **Recipes**, **Release notes**
+(per-version notes, changelog, compatibility, versioning, roadmap) and a **Blog**. A blog post is a
+markdown file in `docs/blog/` with `title`, `date`, `description` and `tags` frontmatter; the index
+and the home page's latest posts are generated from them.
 
 Each component page is **overview → examples → API**, and each example section carries only its own
 properties rather than one panel with everything on it. Press **Try it** and the real controls start
