@@ -183,6 +183,7 @@ public static class Validation
     public static AvaloniaProperty? ResolveValueProperty(Control control) => GetValueProperty(control) ?? control switch
     {
         NumericField => NumericField.ValueProperty,
+        RichTextEditor => RichTextEditor.TextProperty,
         TextBox => TextBox.TextProperty,
         FileUpload => null,
         PickList => PickList.TargetItemsProperty,
@@ -224,6 +225,11 @@ internal sealed class FieldValidator
     private readonly Control _control;
     private readonly AvaloniaProperty? _errorText;
     private IDisposable? _errorOverride;
+
+    // The message the rules want shown, and the one placed as a current value when a binding to a
+    // null view-model value (which outranks the style-priority message) would otherwise hide it.
+    private string? _applied;
+    private string? _reasserted;
     private readonly HashSet<Control> _dependencies = [];
     private CancellationTokenSource? _pending;
     private Form? _form;
@@ -243,9 +249,15 @@ internal sealed class FieldValidator
         control.AttachedToLogicalTree += (_, _) => Join();
         control.DetachedFromLogicalTree += (_, _) => Leave();
 
+        // These two edit their collections in place, so the property that holds the value never
+        // changes; their own notifications are the signal that the value did.
         if (control is FileUpload upload)
         {
             upload.Files.CollectionChanged += (_, _) => OnValueChanged();
+        }
+        else if (control is PickList pickList)
+        {
+            pickList.Moved += (_, _) => OnValueChanged();
         }
 
         if (((ILogical)control).IsAttachedToLogicalTree)
@@ -380,6 +392,39 @@ internal sealed class FieldValidator
         {
             OnValueChanged();
         }
+        else if (e.Property == _errorText && _applied is not null && string.IsNullOrEmpty(e.NewValue as string))
+        {
+            // The application's ErrorText just went empty — a view model clearing a server message —
+            // while the rules still have something to say.
+            Reassert();
+        }
+    }
+
+    // A message the application sets wins over the rules'. An *empty* one does not: a binding to a
+    // property that is usually null would otherwise hide every rule message on the field. The rule
+    // message is then written as a current value, which the binding replaces the next time it has
+    // something to say.
+    private void Reassert()
+    {
+        if (_errorText is null || _applied is null || !string.IsNullOrEmpty(_control.GetValue(_errorText) as string))
+        {
+            return;
+        }
+
+        _control.SetCurrentValue(_errorText, _applied);
+        _reasserted = _applied;
+    }
+
+    private void Release()
+    {
+        // Only take back what this validator put there: if the application's own message has
+        // replaced it since, that message is not ours to clear.
+        if (_errorText is not null && _reasserted is not null && _control.GetValue(_errorText) as string == _reasserted)
+        {
+            _control.SetCurrentValue(_errorText, null);
+        }
+
+        _reasserted = null;
     }
 
     private void OnValueChanged()
@@ -388,7 +433,7 @@ internal sealed class FieldValidator
 
         // A choice — a selection, a checked box, a slider let go — is committed as it is made; text
         // is committed when the field is left.
-        var committed = _control is not TextBox;
+        var committed = _control is not (TextBox or RichTextEditor);
         var hasError = Error is not null;
         var submitted = _form?.HasSubmitted == true;
 
@@ -438,12 +483,18 @@ internal sealed class FieldValidator
 
         _errorOverride?.Dispose();
         _errorOverride = null;
+        _applied = message;
 
         if (_errorText is not null)
         {
             if (message is not null)
             {
                 _errorOverride = _control.SetValue(_errorText, message, BindingPriority.Style);
+                Reassert();
+            }
+            else
+            {
+                Release();
             }
         }
         else

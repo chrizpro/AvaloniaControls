@@ -133,6 +133,52 @@ public class ValidationTests
         Assert.DoesNotContain("invalid", email.Classes);
     }
 
+    private sealed class ErrorVm : System.ComponentModel.INotifyPropertyChanged
+    {
+        private string? _error;
+
+        public event System.ComponentModel.PropertyChangedEventHandler? PropertyChanged;
+
+        public string? Error
+        {
+            get => _error;
+            set { _error = value; PropertyChanged?.Invoke(this, new(nameof(Error))); }
+        }
+    }
+
+    [AvaloniaFact]
+    public void An_ErrorText_bound_to_a_view_model_does_not_hide_the_rules_while_it_is_empty()
+    {
+        var vm = new ErrorVm();
+        var email = new TextField { Label = "Email", DataContext = vm };
+        email.Bind(TextField.ErrorTextProperty, new Avalonia.Data.Binding(nameof(ErrorVm.Error)));
+        V.SetRule(email, "required|email");
+        Show(new StackPanel { Children = { email } });
+
+        // The binding has written null; the rules' message still has to show.
+        V.Validate(email);
+        Assert.Equal("Email is required.", email.ErrorText);
+
+        // A server message replaces it...
+        vm.Error = "That address is already registered.";
+        Assert.Equal("That address is already registered.", email.ErrorText);
+
+        // ...and when the server message is cleared, the rules' message is still true.
+        vm.Error = null;
+        Assert.Equal("Email is required.", email.ErrorText);
+
+        // Fixing the field takes the rules' message away, and leaves the binding's empty value.
+        email.Text = "ada@example.com";
+        V.Validate(email);
+        Assert.True(string.IsNullOrEmpty(email.ErrorText));
+
+        // A later server message is still the application's to set and clear.
+        vm.Error = "Rejected.";
+        Assert.Equal("Rejected.", email.ErrorText);
+        vm.Error = null;
+        Assert.True(string.IsNullOrEmpty(email.ErrorText));
+    }
+
     [AvaloniaFact]
     public void Eager_waits_for_the_field_to_be_left_then_follows_every_change()
     {
@@ -162,6 +208,21 @@ public class ValidationTests
 
         Assert.True(V.GetIsTouched(name));
         Assert.Null(V.GetError(name));
+    }
+
+    [AvaloniaFact]
+    public void The_rich_text_editor_is_judged_on_its_text_and_treated_like_typing()
+    {
+        var notes = new RichTextEditor { Label = "Notes" };
+        V.SetRule(notes, "required|min:10");
+        Show(notes);
+
+        Assert.False(V.Validate(notes));
+        notes.Text = "short";
+        Assert.Equal("Notes must be at least 10 characters.", V.GetError(notes));
+
+        notes.Text = "long enough to pass";
+        Assert.Null(V.GetError(notes));
     }
 
     [AvaloniaFact]
@@ -327,6 +388,25 @@ public class ValidationTests
         Assert.True(V.Validate(columns));
         columns.TargetItems!.Add("A");
         Assert.True(V.Validate(columns));
+    }
+
+    [AvaloniaFact]
+    public void A_pick_list_is_rechecked_as_items_move_across()
+    {
+        var columns = new PickList
+        {
+            SourceItems = new ObservableCollection<string> { "Customer", "Region" },
+            TargetItems = new ObservableCollection<string>(),
+        };
+        V.AddRules(columns, new RequiredRule { Message = "Choose at least one column." });
+        Show(columns);
+
+        Assert.False(V.Validate(columns));
+        Assert.Equal("Choose at least one column.", V.GetError(columns));
+
+        columns.MoveAllToTarget();
+        Assert.Null(V.GetError(columns));
+        Assert.True(V.GetIsDirty(columns));
     }
 
     [AvaloniaFact]
