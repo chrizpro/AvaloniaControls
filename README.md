@@ -55,6 +55,35 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 
 Plus the primitives they are built from: `ProgressRing`, `Skeleton`, `SelectionSheet`.
 
+### Validation
+
+Rules attach to any form control and write their message where that control already shows errors.
+A `Form` checks them all before it submits.
+
+```xml
+<kit:Form Command="{Binding CreateAccountCommand}">
+    <StackPanel>
+        <kit:ValidationSummary />
+        <kit:TextField Label="Email" kit:Validation.Rule="required|email" />
+        <kit:PasswordField x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+        <kit:PasswordField Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+        <kit:Button Content="Create account" Command="{Binding $parent[kit:Form].SubmitCommand}" />
+    </StackPanel>
+</kit:Form>
+```
+
+- **Rules**: required, min/max length, pattern, email, url, range, matches, and custom or
+  asynchronous functions — as elements, or in a short form.
+- **Interaction modes**: Eager (the default: quiet while typing, checked on leaving the field, then
+  live until fixed), Aggressive, Lazy and Passive — VeeValidate's, set once on the form.
+- **Messages** go into `ErrorText` *beneath* any value you set yourself, so a server's error wins;
+  everything else gets an `invalid` class and a `ValidationMessage`.
+- **Forms** submit only when every field passes, wait for asynchronous rules, focus the first
+  problem, and list what is wrong in a `ValidationSummary`.
+
+It is deliberately not a schema system. Rules that belong to the model still go through
+`INotifyDataErrorInfo` and Avalonia's own binding validation.
+
 ---
 
 ## Four ideas the library is built on
@@ -170,6 +199,7 @@ AvaloniaControls.Kit/          the library — the only thing that ships
                                and the navigation, list and input controls a phone screen is built from
   Primitives/                  ProgressRing, Skeleton, SelectionSheet, PanTracker
   Text/                        MarkdownSyntax, MarkdownRenderer
+  Validation/                  rules, interaction modes, and the attached properties that run them
   Themes/Tokens/               colours, metrics, elevation, motion
   Themes/Controls/             one ControlTheme per control
 

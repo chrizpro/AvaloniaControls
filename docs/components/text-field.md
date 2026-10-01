@@ -22,6 +22,13 @@ place of `HelperText`, so there is nothing to clear to show one or the other.
                ErrorText="{Binding EmailError}" />
 ```
 
+To have rules fill `ErrorText` for you — required, email, a minimum length, a match with another
+field — see [Validation](/guide/validation):
+
+```xml
+<kit:TextField Label="Email" kit:Validation.Rule="required|email" />
+```
+
 ## Sizes
 
 <Figure src="/snapshots/fig-text-field-sizes-light.png" dark="/snapshots/fig-text-field-sizes-dark.png" alt="Small, medium and large text fields" />

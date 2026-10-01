@@ -31,6 +31,7 @@ public class ViewLocator : IDataTemplate
         MobileKitPageViewModel => new MobileKitPageView(),
         PickersPageViewModel => new PickersPageView(),
         MorePageViewModel => new MorePageView(),
+        ValidationPageViewModel => new ValidationPageView(),
         GraphsPageViewModel => new GraphsPageView(),
         DataGridPageViewModel => new DataGridPageView(),
         FormsPageViewModel => new FormsPageView(),

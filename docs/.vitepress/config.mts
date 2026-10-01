@@ -76,6 +76,7 @@ export default defineConfig({
           { text: 'Getting started', link: '/guide/getting-started' },
           { text: 'API design', link: '/guide/api-design' },
           { text: 'Extending controls', link: '/guide/extending-controls' },
+          { text: 'Validation', link: '/guide/validation' },
           { text: 'Theming', link: '/guide/theming' },
           { text: 'Platforms', link: '/guide/platforms' },
           { text: 'Adaptive axis', link: '/guide/adaptive' },

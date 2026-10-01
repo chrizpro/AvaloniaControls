@@ -6,6 +6,10 @@ All notable changes to AvaloniaControls.Kit are recorded here. This project foll
 ## [Unreleased]
 
 ### Added
+- Validation — rules for any form control (`kit:Validation.Rules`, or the short form
+  `kit:Validation.Rule="required|email|min:8"`): required, min/max length, pattern, email, url,
+  range, matches, custom and asynchronous rules; Eager, Aggressive, Lazy and Passive interaction
+  modes; `Form`, `ValidationSummary` and `ValidationMessage`.
 - `Badge` — `Count` capped at `MaxCount` (shown as `99+`) and hidden at zero unless `ShowZero`,
   and `Variant` (Danger, Primary, Neutral, Success, Warning).
 - `Divider` — `Label` for a labelled break in a horizontal divider.
@@ -15,6 +19,7 @@ All notable changes to AvaloniaControls.Kit are recorded here. This project foll
   and `Tooltip`. The combined lists-and-feedback page is retired in their favour.
 
 ### Fixed
+- `PinField.HasError` never reached the boxes: the error style lost to the boxes' own styles.
 - `LinearProgress` bound its fill width to `Value`, so a value of 50 drew fifty pixels.
 - Charts looked their theme brushes up without walking the tree and always drew in fallback colours.
 - `Rating` stars did not render; they are now drawn paths bound to the theme.

@@ -214,6 +214,11 @@
                                 <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
                                 <Setter Property="BorderThickness" Value="2" />
                             </Style>
+                            <!-- Here rather than in the control theme: styles on the ItemsControl outrank
+                                 the theme's, so an error style there never reached the boxes. -->
+                            <Style Selector="kit|PinField:error Border.cell, kit|PinField.invalid Border.cell">
+                                <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
+                            </Style>
                         </ItemsControl.Styles>
                         <ItemsControl.ItemTemplate>
                             <DataTemplate x:DataType="kit:PinCell">
@@ -249,10 +254,6 @@
             </ControlTemplate>
         </Setter>
 
-        <Style Selector="^:error /template/ ItemsControl Border.cell">
-            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
-        </Style>
-        <Style Selector="^.invalid /template/ ItemsControl Border.cell"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
     </ControlTheme>
 
     <!-- DateField / TimeField -->
