@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:models="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             xmlns:vm="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             x:Class="AvaloniaControls.Kit.Tests.RecipeSamples.ThemeRecipeView"
+             x:DataType="vm:SettingsViewModel" x:CompileBindings="True">
+<UserControl.Resources>
+<ControlTheme x:Key="QuietAction"
+              TargetType="kit:Button"
+              BasedOn="{StaticResource {x:Type kit:Button}}">
+  <Setter Property="Variant" Value="Outlined" />
+  <Setter Property="Size" Value="Small" />
+  <Setter Property="CornerRadius" Value="12" />
+  <Setter Property="Padding" Value="16,8" />
+  <Setter Property="IsRippleEnabled" Value="False" />
+</ControlTheme>
+</UserControl.Resources>
+<StackPanel Orientation="Horizontal" Spacing="8">
+  <kit:Button Content="Reset preferences" Theme="{StaticResource QuietAction}" />
+  <kit:Button Content="Save changes" />
+</StackPanel>
+</UserControl>

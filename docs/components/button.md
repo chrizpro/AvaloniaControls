@@ -1,5 +1,7 @@
 # Button
 
+For construction, bindings, methods, and subclassing without XAML, see the [Button C# API](/csharp/button).
+
 The control that runs a command. Six emphasis variants, three sizes, an icon slot on either side,
 and a loading state that refuses to fire twice.
 
@@ -113,6 +115,31 @@ guard against double submission themselves.
 appearance; a disabled one drops to a single flat treatment shared by every variant, because a
 control that cannot be used should stop advertising the emphasis it would have had.
 
+## Raised surfaces and click feedback
+
+`Elevation` adds a theme-aware shadow from 0 (flat) to 4. Enable `IsRippleEnabled` to play a
+clipped ripple at the pointer position; keyboard activation and `Invoke()` start it at the center.
+`RippleBrush` overrides its color. Loading and disabled buttons do not play activation feedback.
+
+<Example example="button-feedback" poster="/snapshots/button-feedback-light.png" posterDark="/snapshots/button-feedback-dark.png" :height="560" caption="Try it, change the elevation, and press the button to see the ripple." />
+
+```xml
+<kit:Button Content="Save" Elevation="2" IsRippleEnabled="True" />
+```
+
+Set `IsAnimationEnabled="False"` to suppress the ripple and surface color transitions while keeping
+the pressed state and keyboard focus ring. This switch controls button feedback; it does not stop
+animations inside content supplied by the application or the loading spinner.
+
+`LoadingContent` and `LoadingContentTemplate` replace the spinner without changing loading protection:
+
+```xml
+<kit:Button Content="Save" IsLoading="{Binding IsSaving}" LoadingContent="…" />
+```
+
+These options adapt MUI's [elevation, ripple, and loading-indicator choices](https://mui.com/material-ui/api/button/)
+to Avalonia properties and content templates.
+
 ## API
 
 <Api :rows="[
@@ -124,6 +151,11 @@ control that cannot be used should stop advertising the emphasis it would have h
   { name: 'IconPlacement', type: 'IconPlacement', default: 'Left', summary: 'Which side of the label the icon sits on.' },
   { name: 'IsLoading', type: 'bool', default: 'false', summary: 'Shows a progress ring and suppresses both Click and Command. Does not touch IsEnabled.' },
   { name: 'IsFullWidth', type: 'bool', default: 'false', summary: 'Stretches the button across its parent.' },
+  { name: 'Elevation', type: 'int', default: '0', summary: 'Shadow depth, clamped from 0 (flat) to 4.' },
+  { name: 'IsRippleEnabled', type: 'bool', default: 'false', summary: 'Plays activation feedback for pointer, keyboard, and Invoke().' },
+  { name: 'IsAnimationEnabled', type: 'bool', default: 'true', summary: 'Enables ripple and surface transitions. Focus feedback remains visible when false.' },
+  { name: 'RippleBrush', type: 'IBrush?', default: 'null', summary: 'Ripple color; defaults to Foreground.' },
+  { name: 'LoadingContent / LoadingContentTemplate', type: 'object? / IDataTemplate?', default: 'null', summary: 'Replaces the spinner while retaining loading activation protection.' },
   { name: 'Command', type: 'ICommand?', default: 'null', summary: 'Inherited from Avalonia\'s Button, along with CommandParameter, Click, ClickMode, IsDefault and IsCancel.' },
 ]" />
 

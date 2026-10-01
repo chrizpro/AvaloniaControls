@@ -40,6 +40,16 @@ public enum TimelineVariant
 /// </remarks>
 public class Timeline : ItemsControl
 {
+    /// <summary>Defines the <see cref="ItemSpacing"/> property.</summary>
+    public static readonly StyledProperty<double> ItemSpacingProperty = AvaloniaProperty.Register<Timeline, double>(nameof(ItemSpacing), 26d, inherits: true, coerce: (_, value) => double.IsFinite(value) ? Math.Max(0, value) : 0);
+    /// <summary>Space below each entry except the final entry.</summary>
+    public double ItemSpacing { get => GetValue(ItemSpacingProperty); set => SetValue(ItemSpacingProperty, value); }
+
+    /// <summary>Defines the <see cref="ShowConnectors"/> property.</summary>
+    public static readonly StyledProperty<bool> ShowConnectorsProperty = AvaloniaProperty.Register<Timeline, bool>(nameof(ShowConnectors), true, inherits: true);
+    /// <summary>Whether lines connect timeline entries.</summary>
+    public bool ShowConnectors { get => GetValue(ShowConnectorsProperty); set => SetValue(ShowConnectorsProperty, value); }
+
     /// <summary>Defines the <see cref="TimeWidth"/> property.</summary>
     public static readonly StyledProperty<double> TimeWidthProperty =
         AvaloniaProperty.Register<Timeline, double>(nameof(TimeWidth), 88d, coerce: (_, v) => Math.Max(0, v));
@@ -116,6 +126,22 @@ public class Timeline : ItemsControl
 [PseudoClasses(":last", ":timed", ":has-header", ":primary", ":neutral", ":success", ":warning", ":danger", ":has-marker")]
 public class TimelineItem : ContentControl
 {
+    /// <summary>Defines the <see cref="ItemSpacing"/> property.</summary>
+    public static readonly StyledProperty<double> ItemSpacingProperty = Timeline.ItemSpacingProperty.AddOwner<TimelineItem>();
+    /// <summary>Defines the <see cref="ShowConnectors"/> property.</summary>
+    public static readonly StyledProperty<bool> ShowConnectorsProperty = Timeline.ShowConnectorsProperty.AddOwner<TimelineItem>();
+    /// <summary>Inherited gap after this item; ignored for the final entry.</summary>
+    public double ItemSpacing { get => GetValue(ItemSpacingProperty); set => SetValue(ItemSpacingProperty, value); }
+    /// <summary>Whether this item's connector is shown.</summary>
+    public bool ShowConnectors { get => GetValue(ShowConnectorsProperty); set => SetValue(ShowConnectorsProperty, value); }
+    /// <summary>Defines the <see cref="HeaderTemplate"/> property.</summary>
+    public static readonly StyledProperty<IDataTemplate?> HeaderTemplateProperty = AvaloniaProperty.Register<TimelineItem, IDataTemplate?>(nameof(HeaderTemplate));
+    /// <summary>Template for the entry title.</summary>
+    public IDataTemplate? HeaderTemplate { get => GetValue(HeaderTemplateProperty); set => SetValue(HeaderTemplateProperty, value); }
+    /// <summary>Defines the <see cref="MarkerTemplate"/> property.</summary>
+    public static readonly StyledProperty<IDataTemplate?> MarkerTemplateProperty = AvaloniaProperty.Register<TimelineItem, IDataTemplate?>(nameof(MarkerTemplate));
+    /// <summary>Template for custom marker content.</summary>
+    public IDataTemplate? MarkerTemplate { get => GetValue(MarkerTemplateProperty); set => SetValue(MarkerTemplateProperty, value); }
     /// <summary>Defines the <see cref="Header"/> property.</summary>
     public static readonly StyledProperty<object?> HeaderProperty =
         AvaloniaProperty.Register<TimelineItem, object?>(nameof(Header));

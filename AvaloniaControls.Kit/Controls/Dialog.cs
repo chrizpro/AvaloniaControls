@@ -7,6 +7,7 @@ using Avalonia.Controls.Primitives;
 using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Interactivity;
+using Avalonia.Media;
 
 namespace AvaloniaControls.Kit.Controls;
 
@@ -43,7 +44,7 @@ public sealed class DialogClosedEventArgs(DialogCloseReason reason) : EventArgs
 /// <summary>An in-tree modal dialog surface. Place it last in a panel so it renders over page content.</summary>
 [TemplatePart(PartScrim, typeof(Border))]
 [TemplatePart(PartCloseButton, typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":open", ":has-title", ":has-header", ":has-footer", ":dismissible")]
+[PseudoClasses(":open", ":has-title", ":has-header", ":has-footer", ":dismissible", ":full-width", ":full-screen")]
 public class Dialog : ContentControl
 {
     /// <summary>The scrim template part.</summary>
@@ -65,6 +66,24 @@ public class Dialog : ContentControl
     public static readonly StyledProperty<IDataTemplate?> FooterTemplateProperty = AvaloniaProperty.Register<Dialog, IDataTemplate?>(nameof(FooterTemplate));
     /// <summary>Defines the <see cref="IsDismissible"/> property.</summary>
     public static readonly StyledProperty<bool> IsDismissibleProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(IsDismissible), true);
+    /// <summary>Defines the <see cref="CloseOnEscape"/> property.</summary>
+    public static readonly StyledProperty<bool> CloseOnEscapeProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(CloseOnEscape), true);
+    /// <summary>Defines the <see cref="CloseOnScrim"/> property.</summary>
+    public static readonly StyledProperty<bool> CloseOnScrimProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(CloseOnScrim), true);
+    /// <summary>Defines the <see cref="ShowCloseButton"/> property.</summary>
+    public static readonly StyledProperty<bool> ShowCloseButtonProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(ShowCloseButton), true);
+    /// <summary>Defines the <see cref="IsFullWidth"/> property.</summary>
+    public static readonly StyledProperty<bool> IsFullWidthProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(IsFullWidth));
+    /// <summary>Defines the <see cref="IsFullScreen"/> property.</summary>
+    public static readonly StyledProperty<bool> IsFullScreenProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(IsFullScreen));
+    /// <summary>Defines the <see cref="SurfaceMaxWidth"/> property.</summary>
+    public static readonly StyledProperty<double> SurfaceMaxWidthProperty = AvaloniaProperty.Register<Dialog, double>(nameof(SurfaceMaxWidth), 480, coerce: (_, value) => double.IsNaN(value) ? 480 : Math.Max(0, value));
+    /// <summary>Defines the <see cref="SurfaceMaxHeight"/> property.</summary>
+    public static readonly StyledProperty<double> SurfaceMaxHeightProperty = AvaloniaProperty.Register<Dialog, double>(nameof(SurfaceMaxHeight), double.PositiveInfinity, coerce: (_, value) => double.IsNaN(value) ? double.PositiveInfinity : Math.Max(0, value));
+    /// <summary>Defines the <see cref="SurfacePadding"/> property.</summary>
+    public static readonly StyledProperty<Thickness> SurfacePaddingProperty = AvaloniaProperty.Register<Dialog, Thickness>(nameof(SurfacePadding), new Thickness(24));
+    /// <summary>Defines the <see cref="ScrimBrush"/> property.</summary>
+    public static readonly StyledProperty<IBrush?> ScrimBrushProperty = AvaloniaProperty.Register<Dialog, IBrush?>(nameof(ScrimBrush));
     /// <summary>Defines the legacy <see cref="Dismissed"/> event.</summary>
     public static readonly RoutedEvent<RoutedEventArgs> DismissedEvent = RoutedEvent.Register<Dialog, RoutedEventArgs>(nameof(Dismissed), RoutingStrategies.Bubble);
 
@@ -78,7 +97,7 @@ public class Dialog : ContentControl
     /// <summary>Creates a closed dialog.</summary>
     public Dialog()
     {
-        _closeCommand = new DelegateCommand(() => Close(DialogCloseReason.CloseButton), () => IsOpen && IsDismissible);
+        _closeCommand = new DelegateCommand(() => Close(DialogCloseReason.CloseButton), () => IsOpen && CanClose(DialogCloseReason.CloseButton));
         UpdatePseudoClasses();
     }
 
@@ -96,6 +115,24 @@ public class Dialog : ContentControl
     public IDataTemplate? FooterTemplate { get => GetValue(FooterTemplateProperty); set => SetValue(FooterTemplateProperty, value); }
     /// <summary>Gets or sets whether the close button, Escape and the scrim may close the dialog.</summary>
     public bool IsDismissible { get => GetValue(IsDismissibleProperty); set => SetValue(IsDismissibleProperty, value); }
+    /// <summary>Allows Escape dismissal when IsDismissible is true.</summary>
+    public bool CloseOnEscape { get => GetValue(CloseOnEscapeProperty); set => SetValue(CloseOnEscapeProperty, value); }
+    /// <summary>Allows outside-surface pointer dismissal when IsDismissible is true.</summary>
+    public bool CloseOnScrim { get => GetValue(CloseOnScrimProperty); set => SetValue(CloseOnScrimProperty, value); }
+    /// <summary>Shows the built-in close affordance when IsDismissible is true. Custom CloseCommand affordances remain available.</summary>
+    public bool ShowCloseButton { get => GetValue(ShowCloseButtonProperty); set => SetValue(ShowCloseButtonProperty, value); }
+    /// <summary>Stretches the surface to the available width, capped by SurfaceMaxWidth.</summary>
+    public bool IsFullWidth { get => GetValue(IsFullWidthProperty); set => SetValue(IsFullWidthProperty, value); }
+    /// <summary>Fills the host, ignoring surface size limits and outside margins.</summary>
+    public bool IsFullScreen { get => GetValue(IsFullScreenProperty); set => SetValue(IsFullScreenProperty, value); }
+    /// <summary>Maximum surface width in device-independent pixels, default 480. Positive infinity removes the cap.</summary>
+    public double SurfaceMaxWidth { get => GetValue(SurfaceMaxWidthProperty); set => SetValue(SurfaceMaxWidthProperty, value); }
+    /// <summary>Maximum surface height. The body scrolls while the header and footer remain visible.</summary>
+    public double SurfaceMaxHeight { get => GetValue(SurfaceMaxHeightProperty); set => SetValue(SurfaceMaxHeightProperty, value); }
+    /// <summary>Padding inside the dialog surface.</summary>
+    public Thickness SurfacePadding { get => GetValue(SurfacePaddingProperty); set => SetValue(SurfacePaddingProperty, value); }
+    /// <summary>The overlay brush. Defaults to the theme scrim token.</summary>
+    public IBrush? ScrimBrush { get => GetValue(ScrimBrushProperty); set => SetValue(ScrimBrushProperty, value); }
     /// <summary>A command for close affordances in custom templates.</summary>
     public ICommand CloseCommand => _closeCommand;
 
@@ -121,7 +158,7 @@ public class Dialog : ContentControl
     /// <summary>Requests that the dialog close. Returns false when it is closed or closing is canceled.</summary>
     public bool Close(DialogCloseReason reason = DialogCloseReason.Programmatic)
     {
-        if (!IsOpen) return false;
+        if (!IsOpen || !CanClose(reason)) return false;
         _pendingCloseReason = reason;
         SetCurrentValue(IsOpenProperty, false);
         return !IsOpen;
@@ -129,6 +166,16 @@ public class Dialog : ContentControl
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Dialog);
+
+    /// <summary>Evaluates per-reason dismissal settings. Override for a reusable dismissal policy.</summary>
+    protected virtual bool CanClose(DialogCloseReason reason) => reason == DialogCloseReason.Programmatic ||
+        (IsDismissible && (reason switch
+        {
+            DialogCloseReason.EscapeKey => CloseOnEscape,
+            DialogCloseReason.ScrimPressed => CloseOnScrim,
+            DialogCloseReason.CloseButton => true,
+            _ => false,
+        }));
 
     /// <summary>Raises <see cref="Opening"/>. Override to specialize the opening decision.</summary>
     protected virtual void OnOpening(DialogOpeningEventArgs e) => Opening?.Invoke(this, e);
@@ -156,7 +203,7 @@ public class Dialog : ContentControl
     protected override void OnKeyDown(KeyEventArgs e)
     {
         base.OnKeyDown(e);
-        if (e.Key == Key.Escape && IsOpen && IsDismissible && Close(DialogCloseReason.EscapeKey)) e.Handled = true;
+        if (e.Key == Key.Escape && Close(DialogCloseReason.EscapeKey)) e.Handled = true;
     }
 
     /// <inheritdoc />
@@ -167,10 +214,14 @@ public class Dialog : ContentControl
 
         if (change.Property == IsOpenProperty || change.Property == TitleProperty ||
             change.Property == HeaderProperty || change.Property == FooterProperty ||
-            change.Property == IsDismissibleProperty)
+            change.Property == IsDismissibleProperty || change.Property == ShowCloseButtonProperty ||
+            change.Property == IsFullWidthProperty || change.Property == IsFullScreenProperty)
         {
             UpdatePseudoClasses();
         }
+        if (change.Property == IsDismissibleProperty || change.Property == ShowCloseButtonProperty ||
+            change.Property == CloseOnEscapeProperty || change.Property == CloseOnScrimProperty)
+            _closeCommand.RaiseCanExecuteChanged();
     }
 
     private void ApplyOpenState()
@@ -210,12 +261,12 @@ public class Dialog : ContentControl
 
     private void OnCloseClick(object? sender, RoutedEventArgs e)
     {
-        if (IsDismissible && Close(DialogCloseReason.CloseButton)) e.Handled = true;
+        if (Close(DialogCloseReason.CloseButton)) e.Handled = true;
     }
 
     private void OnScrimPressed(object? sender, PointerPressedEventArgs e)
     {
-        if (IsDismissible && ReferenceEquals(e.Source, _scrim) && Close(DialogCloseReason.ScrimPressed)) e.Handled = true;
+        if (ReferenceEquals(e.Source, _scrim) && Close(DialogCloseReason.ScrimPressed)) e.Handled = true;
     }
 
     private void UpdatePseudoClasses()
@@ -224,7 +275,9 @@ public class Dialog : ContentControl
         PseudoClasses.Set(":has-title", !string.IsNullOrWhiteSpace(Title));
         PseudoClasses.Set(":has-header", Header is not null);
         PseudoClasses.Set(":has-footer", Footer is not null);
-        PseudoClasses.Set(":dismissible", IsDismissible);
+        PseudoClasses.Set(":dismissible", IsDismissible && ShowCloseButton);
+        PseudoClasses.Set(":full-width", IsFullWidth);
+        PseudoClasses.Set(":full-screen", IsFullScreen);
     }
 }
 

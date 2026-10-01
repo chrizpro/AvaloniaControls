@@ -22,12 +22,10 @@
     <TextBlock Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold"/>
     <WrapPanel>
 
-      <!-- Dial -->
+      <!-- Instrument dial -->
       <Border Classes="surface" IsVisible="{Binding ShowDial}">
         <StackPanel Spacing="20">
           <StackPanel Orientation="Horizontal" Spacing="28">
-            <kit:Dial Label="Volume" Maximum="100" FormatString="{}{0:0}%" Size="{Binding DialSize}"
-                      SweepAngle="{Binding Sweep}" Value="{Binding Volume}" VerticalAlignment="Bottom"/>
             <kit:Dial Label="Heating" Minimum="10" Maximum="30" TickFrequency="2" FormatString="{}{0:0}°"
                       IsSnapToTickEnabled="{Binding Snap}" Size="{Binding DialSize}"
                       SweepAngle="{Binding Sweep}" Value="{Binding Temperature}" VerticalAlignment="Bottom"/>
@@ -36,7 +34,7 @@
             <kit:Dial Label="Disabled" Maximum="10" Value="4" IsEnabled="False" Size="{Binding DialSize}" VerticalAlignment="Bottom"/>
           </StackPanel>
           <TextBlock Classes="muted" MaxWidth="520" HorizontalAlignment="Left"
-                     Text="Drag round a dial, or focus it and use the arrow keys, Home and End. The wheel turns a dial only while it has focus."/>
+                     Text="Read the needle against the scale. Drag round the face, or focus it and use the arrow keys, Home and End."/>
           <Grid ColumnDefinitions="Auto,160,Auto,Auto,Auto,160" ColumnSpacing="12">
             <TextBlock Text="Size" VerticalAlignment="Center"/>
             <ComboBox Grid.Column="1" ItemsSource="{Binding Sizes}" SelectedItem="{Binding DialSize}" HorizontalAlignment="Stretch"/>
@@ -45,6 +43,22 @@
             <TextBlock Grid.Column="4" Text="Sweep" VerticalAlignment="Center" Margin="12,0,0,0"/>
             <Slider Grid.Column="5" Minimum="90" Maximum="330" Value="{Binding Sweep}"/>
           </Grid>
+        </StackPanel>
+      </Border>
+
+      <!-- Rotary knob -->
+      <Border Classes="surface" IsVisible="{Binding ShowKnob}">
+        <StackPanel Spacing="20">
+          <StackPanel Orientation="Horizontal" Spacing="28">
+            <kit:Knob Label="Volume" Maximum="100" FormatString="{}{0:0}%" Size="{Binding DialSize}"
+                      SweepAngle="{Binding Sweep}" Value="{Binding Volume}" VerticalAlignment="Bottom"/>
+            <kit:Knob Label="Heating" Minimum="10" Maximum="30" TickFrequency="2" FormatString="{}{0:0}°"
+                      IsSnapToTickEnabled="{Binding Snap}" Size="{Binding DialSize}"
+                      Value="{Binding Temperature}" VerticalAlignment="Bottom"/>
+            <kit:Knob Label="Disabled" Maximum="10" Value="4" IsEnabled="False" Size="{Binding DialSize}" VerticalAlignment="Bottom"/>
+          </StackPanel>
+          <TextBlock Classes="muted" MaxWidth="520" HorizontalAlignment="Left"
+                     Text="Turn the raised face to set a value. The short line shows its position on the arc."/>
         </StackPanel>
       </Border>
 

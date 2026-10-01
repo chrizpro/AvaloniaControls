@@ -1,6 +1,8 @@
 using System;
 using AvaloniaControls.Docs;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
+using AvaloniaControls.Kit.Controls;
 
 namespace AvaloniaControls.ViewModels.Docs;
 
@@ -20,6 +22,7 @@ public enum FeedbackControl
 /// </summary>
 public partial class FeedbackPageViewModel : ViewModelBase
 {
+    public FeedbackPageViewModel(FeedbackControl control = FeedbackControl.ListItem) => Control = control;
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Xaml))]
     [NotifyPropertyChangedFor(nameof(IsListItem))]
@@ -75,6 +78,16 @@ public partial class FeedbackPageViewModel : ViewModelBase
     [NotifyPropertyChangedFor(nameof(Xaml))]
     private string _actionText = "Undo";
 
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Xaml)), NotifyPropertyChangedFor(nameof(AutoHideDuration))]
+    private double _autoHideSeconds;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Xaml))] private bool _pauseOnPointerOver = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Xaml))] private bool _pauseOnFocus = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Xaml))] private bool _closeOnEscape = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Xaml))] private bool _snackbarFullWidth;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(Xaml))] private bool _dismissOnAction = true;
+    public TimeSpan AutoHideDuration => TimeSpan.FromSeconds(AutoHideSeconds);
+    [RelayCommand] private void ReopenSnackbar(Snackbar? snackbar) => snackbar?.Open();
+
     public FeedbackControl[] Controls { get; } = Enum.GetValues<FeedbackControl>();
 
     public bool IsListItem => Control == FeedbackControl.ListItem;
@@ -124,6 +137,12 @@ public partial class FeedbackPageViewModel : ViewModelBase
         FeedbackControl.Snackbar => new XamlSnippet("kit:Snackbar")
             .Flag("IsOpen", IsOpen)
             .Attr("ActionText", ActionText)
+            .Attr("AutoHideDuration", AutoHideDuration, TimeSpan.Zero)
+            .Attr("PauseOnPointerOver", PauseOnPointerOver, true)
+            .Attr("PauseOnFocus", PauseOnFocus, true)
+            .Attr("CloseOnEscape", CloseOnEscape, true)
+            .Attr("DismissOnAction", DismissOnAction, true)
+            .Flag("IsFullWidth", SnackbarFullWidth)
             .Child(Content)
             .ToString(),
         FeedbackControl.Tooltip => new XamlSnippet("kit:Tooltip")

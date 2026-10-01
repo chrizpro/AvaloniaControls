@@ -10,8 +10,9 @@
         <Panel>
           <Border Name="PART_Root" Background="{DynamicResource KitBrushPrimarySubtle}" CornerRadius="{DynamicResource KitRadiusPill}" ClipToBounds="True">
             <Grid>
-              <Image Name="PART_Image" Source="{TemplateBinding Source}" Stretch="UniformToFill" IsVisible="False" />
+              <Image Name="PART_Image" Source="{TemplateBinding Source}" Stretch="{TemplateBinding ImageStretch}" IsVisible="False" />
               <ContentPresenter Name="PART_Initials" Content="{TemplateBinding Initials}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" />
+              <ContentPresenter Name="PART_Fallback" Content="{TemplateBinding FallbackContent}" ContentTemplate="{TemplateBinding FallbackContentTemplate}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" IsVisible="False" />
             </Grid>
           </Border>
           <Border Name="PART_Status" Width="10" Height="10" CornerRadius="{DynamicResource KitRadiusPill}" BorderBrush="{DynamicResource KitBrushSurface}" BorderThickness="2" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsVisible="False" />
@@ -23,6 +24,8 @@
     <Style Selector="^:square /template/ Border#PART_Root"><Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" /></Style>
     <Style Selector="^:has-source /template/ Image#PART_Image"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="^:has-source /template/ ContentPresenter#PART_Initials"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:has-fallback /template/ ContentPresenter#PART_Initials"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:has-fallback:not(:has-source) /template/ ContentPresenter#PART_Fallback"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="^:has-status /template/ Border#PART_Status"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="^:status-success /template/ Border#PART_Status"><Setter Property="Background" Value="{DynamicResource KitBrushSuccess}" /></Style>
     <Style Selector="^:status-warning /template/ Border#PART_Status"><Setter Property="Background" Value="{DynamicResource KitBrushWarning}" /></Style>

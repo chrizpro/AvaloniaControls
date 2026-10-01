@@ -26,6 +26,16 @@ public sealed class BreadcrumbEventArgs(object? item, int index) : EventArgs
 /// </remarks>
 public class Breadcrumb : ItemsControl
 {
+    /// <summary>Defines the <see cref="SeparatorTemplate"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> SeparatorTemplateProperty = AvaloniaProperty.Register<Breadcrumb, Avalonia.Controls.Templates.IDataTemplate?>(nameof(SeparatorTemplate), null, inherits: true);
+    /// <summary>Template used to render the separator.</summary>
+    public Avalonia.Controls.Templates.IDataTemplate? SeparatorTemplate { get => GetValue(SeparatorTemplateProperty); set => SetValue(SeparatorTemplateProperty, value); }
+
+    /// <summary>Defines the <see cref="CollapsedLabel"/> property.</summary>
+    public static readonly StyledProperty<string> CollapsedLabelProperty = AvaloniaProperty.Register<Breadcrumb, string>(nameof(CollapsedLabel), "…", inherits: true);
+    /// <summary>Label of the collapsed-middle expansion affordance.</summary>
+    public string CollapsedLabel { get => GetValue(CollapsedLabelProperty); set => SetValue(CollapsedLabelProperty, value); }
+
     /// <summary>Defines the <see cref="Separator"/> property.</summary>
     public static readonly StyledProperty<object?> SeparatorProperty =
         AvaloniaProperty.Register<Breadcrumb, object?>(nameof(Separator), "/");
@@ -188,6 +198,14 @@ public class Breadcrumb : ItemsControl
 [PseudoClasses(":first", ":current", ":ellipsis", ":collapsed")]
 public class BreadcrumbItem : Avalonia.Controls.Button
 {
+    /// <summary>Defines the <see cref="SeparatorTemplate"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> SeparatorTemplateProperty = Breadcrumb.SeparatorTemplateProperty.AddOwner<BreadcrumbItem>();
+    /// <summary>Template for the separator, inherited from the breadcrumb.</summary>
+    public Avalonia.Controls.Templates.IDataTemplate? SeparatorTemplate { get => GetValue(SeparatorTemplateProperty); set => SetValue(SeparatorTemplateProperty, value); }
+    /// <summary>Defines the <see cref="CollapsedLabel"/> property.</summary>
+    public static readonly StyledProperty<string> CollapsedLabelProperty = Breadcrumb.CollapsedLabelProperty.AddOwner<BreadcrumbItem>();
+    /// <summary>Expansion label inherited from the breadcrumb.</summary>
+    public string CollapsedLabel { get => GetValue(CollapsedLabelProperty); set => SetValue(CollapsedLabelProperty, value); }
     /// <summary>Defines the <see cref="Separator"/> property.</summary>
     public static readonly StyledProperty<object?> SeparatorProperty =
         AvaloniaProperty.Register<BreadcrumbItem, object?>(nameof(Separator), "/");
@@ -236,6 +254,11 @@ public class BreadcrumbItem : Avalonia.Controls.Button
 [PseudoClasses(":first-step", ":last-step")]
 public class Steps : TabControl
 {
+    /// <summary>Defines the <see cref="CanMoveTo"/> property.</summary>
+    public static readonly StyledProperty<Func<int, bool>?> CanMoveToProperty = AvaloniaProperty.Register<Steps, Func<int, bool>?>(nameof(CanMoveTo), null);
+    /// <summary>Composable policy for Next, Back, and direct step selection.</summary>
+    public Func<int, bool>? CanMoveTo { get => GetValue(CanMoveToProperty); set => SetValue(CanMoveToProperty, value); }
+
     /// <summary>Defines the <see cref="IsLinear"/> property.</summary>
     public static readonly StyledProperty<bool> IsLinearProperty =
         AvaloniaProperty.Register<Steps, bool>(nameof(IsLinear), true);
@@ -258,12 +281,19 @@ public class Steps : TabControl
     private bool _canGoNext;
     private int _furthest;
     private bool _moving;
+    private bool _rejecting;
+
+    /// <summary>Checks the composed navigation policy. Override for reusable validation.</summary>
+    protected virtual bool OnCanMoveTo(int index) => CanMoveTo?.Invoke(index) != false;
+
+    /// <summary>Refreshes command availability after external validation state changes.</summary>
+    public void RefreshNavigation() => Sync();
 
     /// <summary>Creates a <see cref="Steps"/>.</summary>
     public Steps()
     {
-        _next = new DelegateCommand(() => Next(), () => CanGoNext);
-        _back = new DelegateCommand(() => Back(), () => CanGoBack);
+        _next = new DelegateCommand(() => Next(), () => CanGoNext && IsEffectivelyEnabled && OnCanMoveTo(SelectedIndex + 1));
+        _back = new DelegateCommand(() => Back(), () => CanGoBack && IsEffectivelyEnabled && OnCanMoveTo(SelectedIndex - 1));
         Items.CollectionChanged += (_, _) => Sync();
     }
 
@@ -308,34 +338,36 @@ public class Steps : TabControl
     /// <summary>Moves to the next step, if there is one.</summary>
     public bool Next()
     {
-        if (!CanGoNext)
+        if (!CanGoNext || !IsEffectivelyEnabled)
         {
             return false;
         }
 
+        var previous = SelectedIndex;
         _moving = true;
-        SetCurrentValue(SelectedIndexProperty, SelectedIndex + 1);
-        _moving = false;
-        return true;
+        try { SetCurrentValue(SelectedIndexProperty, previous + 1); }
+        finally { _moving = false; }
+        return SelectedIndex != previous;
     }
 
     /// <summary>Moves to the previous step, if there is one.</summary>
     public bool Back()
     {
-        if (!CanGoBack)
+        if (!CanGoBack || !IsEffectivelyEnabled)
         {
             return false;
         }
 
-        SetCurrentValue(SelectedIndexProperty, SelectedIndex - 1);
-        return true;
+        var previous = SelectedIndex;
+        SetCurrentValue(SelectedIndexProperty, previous - 1);
+        return SelectedIndex != previous;
     }
 
     /// <summary>Returns to the first step and forgets how far the task had got.</summary>
     public void Reset()
     {
-        FurthestIndex = 0;
         SetCurrentValue(SelectedIndexProperty, 0);
+        if (SelectedIndex == 0) FurthestIndex = 0;
         Sync();
     }
 
@@ -367,13 +399,16 @@ public class Steps : TabControl
 
         if (change.Property == SelectedIndexProperty)
         {
+            if (_rejecting) return;
             var index = change.GetNewValue<int>();
 
             // Pressing a marker past the furthest step reached is refused in a linear task: the step
             // in between has not been done.
-            if (IsLinear && !_moving && index > FurthestIndex)
+            if ((IsLinear && !_moving && index > FurthestIndex) || (index >= 0 && !OnCanMoveTo(index)))
             {
-                SetCurrentValue(SelectedIndexProperty, change.GetOldValue<int>());
+                _rejecting = true;
+                try { SetCurrentValue(SelectedIndexProperty, change.GetOldValue<int>()); }
+                finally { _rejecting = false; }
                 return;
             }
 
@@ -384,7 +419,7 @@ public class Steps : TabControl
 
             Sync();
         }
-        else if (change.Property == IsLinearProperty)
+        else if (change.Property == IsLinearProperty || change.Property == CanMoveToProperty || change.Property == IsEnabledProperty)
         {
             Sync();
         }
@@ -392,8 +427,8 @@ public class Steps : TabControl
 
     private void Sync()
     {
-        CanGoBack = SelectedIndex > 0;
-        CanGoNext = SelectedIndex >= 0 && SelectedIndex < ItemCount - 1;
+        CanGoBack = IsEffectivelyEnabled && SelectedIndex > 0 && OnCanMoveTo(SelectedIndex - 1);
+        CanGoNext = IsEffectivelyEnabled && SelectedIndex >= 0 && SelectedIndex < ItemCount - 1 && OnCanMoveTo(SelectedIndex + 1);
         PseudoClasses.Set(":first-step", SelectedIndex <= 0);
         PseudoClasses.Set(":last-step", SelectedIndex == ItemCount - 1);
         _next.RaiseCanExecuteChanged();

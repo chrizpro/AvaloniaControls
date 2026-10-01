@@ -180,10 +180,20 @@ public partial class DocsFigures
                 new Dial { Label = "Small", Maximum = 100, Value = 40, Size = ControlSize.Small },
                 new Dial { Label = "Medium", Maximum = 100, Value = 62 },
                 new Dial { Label = "Large", Maximum = 100, Value = 80, FormatString = "{0:0}%", Size = ControlSize.Large })),
-            Example("Ticks, a full circle, disabled", Row(
+            Example("Needle, ticks and a full circle", Row(
                 new Dial { Label = "Heating", Minimum = 10, Maximum = 30, TickFrequency = 2, IsSnapToTickEnabled = true, Value = 21, FormatString = "{0:0}°", Size = ControlSize.Large },
                 new Dial { Label = "Bearing", Maximum = 360, StartAngle = 0, SweepAngle = 360, TickFrequency = 45, Value = 135, FormatString = "{0:0}°", Size = ControlSize.Large },
                 new Dial { Label = "Disabled", Maximum = 10, Value = 4, IsEnabled = false, Size = ControlSize.Large }))));
+
+        Figure("knob", theme, 760, () => Column(
+            Example("Sizes", Row(
+                new Knob { Label = "Small", Maximum = 100, Value = 40, Size = ControlSize.Small },
+                new Knob { Label = "Medium", Maximum = 100, Value = 62 },
+                new Knob { Label = "Large", Maximum = 100, Value = 80, FormatString = "{0:0}%", Size = ControlSize.Large })),
+            Example("Raised face and indicator", Row(
+                new Knob { Label = "Volume", Maximum = 100, Value = 70, Size = ControlSize.Large },
+                new Knob { Label = "Heating", Minimum = 10, Maximum = 30, TickFrequency = 2, Value = 21, FormatString = "{0:0}°", Size = ControlSize.Large },
+                new Knob { Label = "Disabled", Maximum = 10, Value = 4, IsEnabled = false, Size = ControlSize.Large }))));
 
         Figure("color-picker", theme, 820, () => Row(
             Example("Default", new ColorPicker { Color = Color.FromRgb(0x1E, 0x88, 0xE5), Width = 240 }),

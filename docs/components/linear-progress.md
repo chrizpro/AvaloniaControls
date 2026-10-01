@@ -1,5 +1,24 @@
 # Linear progress
 
+## Presentation and behavior options
+
+Related design reference: [MUI LinearProgress API](https://mui.com/material-ui/api/linear-progress/). These options use Avalonia properties and templates rather than React slots.
+
+<Example example="linear-progress-options" poster="/snapshots/fig-linear-progress-options-light.png" posterDark="/snapshots/fig-linear-progress-options-dark.png" :height="520" caption="Switch between the default and customized configuration." />
+
+```xml
+<kit:LinearProgress Value="{Binding UploadPercent}" ShowValue="True"
+                    ValueFormat="{}{0:0.0}% complete" IsAnimationEnabled="False" />
+```
+
+`TrackBrush` customizes the unfilled track while inherited `Foreground` controls the fill. `IsAnimationEnabled=false` leaves an indeterminate segment static; it does not switch to determinate mode. `ValueFormat` is a C# composite format receiving the normalized percentage (0–100), using current culture. Invalid composite formats fall back to the default percentage text.
+
+<Api :rows="[
+  { name: 'IsAnimationEnabled', type: 'bool', default: 'true', summary: 'Allows indeterminate sweep animation.' },
+  { name: 'TrackBrush', type: 'IBrush?', default: 'null', summary: 'Brush for the unfilled track.' },
+  { name: 'ValueFormat', type: 'string', default: '{0:0}%', summary: 'Composite format for the normalized percentage.' },
+]" />
+
 A horizontal bar showing how much of a known amount of work is done, or that work is under way when
 the amount is not known.
 

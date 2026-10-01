@@ -48,4 +48,46 @@ public class ChartApiTests
         Assert.Equal(10, chart.Maximum);
         Assert.False(chart.ShowMarkers);
     }
+
+    [Fact]
+    public void New_chart_data_methods_replace_and_clear_typed_data()
+    {
+        var box = new BoxPlot();
+        var heat = new HeatMap();
+        var map = new BubbleMap();
+        var changes = 0;
+        box.DataChanged += (_, _) => changes++;
+        heat.DataChanged += (_, _) => changes++;
+        map.DataChanged += (_, _) => changes++;
+        box.SetBoxes([new(1, 2, 3, 4, 5)]);
+        heat.SetCells([new(0, 0, 3)]);
+        map.SetPoints([new(4, 12, 10)]);
+        Assert.Single(box.Boxes);
+        Assert.Single(heat.Cells);
+        Assert.Single(map.Points);
+        box.ClearBoxes(); heat.ClearCells(); map.ClearPoints();
+        Assert.Empty(box.Boxes);
+        Assert.Empty(heat.Cells);
+        Assert.Empty(map.Points);
+        Assert.Equal(6, changes);
+    }
+
+    [Fact]
+    public void New_chart_dimensions_are_coerced_to_safe_ranges()
+    {
+        var box = new BoxPlot { BoxWidthRatio = 4, StrokeThickness = -1 };
+        var heat = new HeatMap { Rows = -2, Columns = -1, CellGap = -3 };
+        var map = new BubbleMap { MinimumBubbleSize = -2, MaximumBubbleSize = -4, MinimumX = -10, MaximumX = 10, Minimum = 0, Maximum = 100 };
+        Assert.Equal(.95, box.BoxWidthRatio);
+        Assert.Equal(0, box.StrokeThickness);
+        Assert.Equal(0, heat.Rows);
+        Assert.Equal(0, heat.Columns);
+        Assert.Equal(0, heat.CellGap);
+        Assert.Equal(0, map.MinimumBubbleSize);
+        Assert.Equal(0, map.MaximumBubbleSize);
+        Assert.Equal(-10, map.MinimumX);
+        Assert.Equal(10, map.MaximumX);
+        Assert.Equal(0, map.Minimum);
+        Assert.Equal(100, map.Maximum);
+    }
 }

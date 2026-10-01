@@ -1,5 +1,22 @@
 # Divider
 
+## Presentation and behavior options
+
+Related design reference: [MUI Divider API](https://mui.com/material-ui/api/divider/). These options use Avalonia properties and templates rather than React slots.
+
+<Example example="divider-options" poster="/snapshots/fig-divider-options-light.png" posterDark="/snapshots/fig-divider-options-dark.png" :height="520" caption="Switch between the default and customized configuration." />
+
+```xml
+<kit:Divider Label="OR" LineThickness="2" LabelAlignment="Left" />
+```
+
+`LineThickness` applies to horizontal and vertical separators, including lines beside a label. `LabelAlignment` supports Left, Center, and Right on horizontal labeled dividers; Stretch uses the centered layout. Inherited `Background` is the line brush. Negative or non-finite thickness becomes zero.
+
+<Api :rows="[
+  { name: 'LineThickness', type: 'double', default: '1d', summary: 'Thickness of the separator in device-independent pixels.' },
+  { name: 'LabelAlignment', type: 'HorizontalAlignment', default: 'HorizontalAlignment.Center', summary: 'Positions the label at the left, center, or right of the line.' },
+]" />
+
 A horizontal or vertical rule between groups of related content.
 
 ```xml

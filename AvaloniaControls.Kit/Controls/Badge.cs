@@ -32,6 +32,16 @@ public enum BadgeVariant
 [PseudoClasses(":dot", ":danger", ":primary", ":neutral", ":success", ":warning", ":hidden")]
 public class Badge : ContentControl
 {
+    /// <summary>Defines the <see cref="IsInvisible"/> property.</summary>
+    public static readonly StyledProperty<bool> IsInvisibleProperty = AvaloniaProperty.Register<Badge, bool>(nameof(IsInvisible), false);
+    /// <summary>Hides the badge without changing its count.</summary>
+    public bool IsInvisible { get => GetValue(IsInvisibleProperty); set => SetValue(IsInvisibleProperty, value); }
+
+    /// <summary>Defines the <see cref="CountFormatter"/> property.</summary>
+    public static readonly StyledProperty<Func<int, string>?> CountFormatterProperty = AvaloniaProperty.Register<Badge, Func<int, string>?>(nameof(CountFormatter), null);
+    /// <summary>Optional formatter for counts, including values above MaxCount.</summary>
+    public Func<int, string>? CountFormatter { get => GetValue(CountFormatterProperty); set => SetValue(CountFormatterProperty, value); }
+
     /// <summary>Defines the <see cref="IsDot"/> property.</summary>
     public static readonly StyledProperty<bool> IsDotProperty = AvaloniaProperty.Register<Badge, bool>(nameof(IsDot));
 
@@ -82,7 +92,7 @@ public class Badge : ContentControl
         base.OnPropertyChanged(change);
 
         if (change.Property == IsDotProperty || change.Property == VariantProperty || change.Property == CountProperty ||
-            change.Property == MaxCountProperty || change.Property == ShowZeroProperty)
+            change.Property == MaxCountProperty || change.Property == ShowZeroProperty || change.Property == IsInvisibleProperty || change.Property == CountFormatterProperty)
         {
             Sync();
         }
@@ -92,7 +102,7 @@ public class Badge : ContentControl
     {
         if (Count is { } count && !IsDot)
         {
-            SetCurrentValue(ContentProperty, FormatCount(count, MaxCount));
+            SetCurrentValue(ContentProperty, CountFormatter?.Invoke(count) ?? FormatCount(count, MaxCount));
         }
 
         PseudoClasses.Set(":dot", IsDot);
@@ -103,6 +113,6 @@ public class Badge : ContentControl
         PseudoClasses.Set(":warning", Variant == BadgeVariant.Warning);
 
         // A zero count is usually "nothing to see", and a badge reading 0 is noise.
-        PseudoClasses.Set(":hidden", Count is <= 0 && !ShowZero);
+        PseudoClasses.Set(":hidden", IsInvisible || (Count is <= 0 && !ShowZero));
     }
 }

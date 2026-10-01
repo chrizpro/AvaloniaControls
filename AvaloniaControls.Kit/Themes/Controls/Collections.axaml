@@ -35,17 +35,17 @@
                                 BorderBrush="{DynamicResource KitBrushSurface}"
                                 BorderThickness="0">
                             <ContentPresenter Name="PART_Marker"
-                                              Content="{TemplateBinding Marker}"
+                                              Content="{TemplateBinding Marker}" ContentTemplate="{TemplateBinding MarkerTemplate}"
                                               FontSize="{DynamicResource KitFontSizeSm}"
                                               Foreground="{DynamicResource KitBrushForegroundOnAccent}"
                                               HorizontalAlignment="Center"
                                               VerticalAlignment="Center"
                                               IsVisible="False" />
                         </Border>
-                        <Border Name="PART_Line" Grid.Row="1" Width="2" Margin="0,6,0,0" HorizontalAlignment="Center" CornerRadius="1" Background="{DynamicResource KitBrushOutline}" />
+                        <Border Name="PART_Line" IsVisible="{TemplateBinding ShowConnectors}" Grid.Row="1" Width="2" Margin="0,6,0,0" HorizontalAlignment="Center" CornerRadius="1" Background="{DynamicResource KitBrushOutline}" />
                     </Grid>
-                    <StackPanel Name="PART_Body" Grid.Column="2" Margin="12,0,0,26" Spacing="4">
-                        <ContentPresenter Name="PART_Header" Content="{TemplateBinding Header}" FontWeight="SemiBold" IsVisible="False" />
+                    <StackPanel Name="PART_Body" Grid.Column="2" Margin="{Binding ItemSpacing, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static kit:TimelineSpacingConverter.Instance}}" Spacing="4">
+                        <ContentPresenter Name="PART_Header" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" FontWeight="SemiBold" IsVisible="False" />
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           Foreground="{DynamicResource KitBrushForegroundMuted}" />

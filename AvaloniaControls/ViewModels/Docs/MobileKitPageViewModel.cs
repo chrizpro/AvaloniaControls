@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using AvaloniaControls.Kit.Controls;
 
 namespace AvaloniaControls.ViewModels.Docs;
 
@@ -58,4 +59,11 @@ public partial class MobileKitPageViewModel : ViewModelBase
     [ObservableProperty] private bool _filterUnread = true;
     [ObservableProperty] private bool _filterStarred;
     [ObservableProperty] private bool _isLoadingMore;
+    [ObservableProperty] private ChipVariant _chipVariant;
+    [ObservableProperty] private ControlSize _chipSize = ControlSize.Medium;
+    [ObservableProperty] private bool _chipClickable = true;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(ChipRemoveIcon))] private bool _chipCustomRemoveIcon;
+    public ChipVariant[] ChipVariants { get; } = Enum.GetValues<ChipVariant>();
+    public ControlSize[] ChipSizes { get; } = Enum.GetValues<ControlSize>();
+    public string ChipRemoveIcon => ChipCustomRemoveIcon ? "−" : "×";
 }

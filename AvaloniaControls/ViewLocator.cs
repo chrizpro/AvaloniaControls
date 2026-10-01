@@ -19,6 +19,8 @@ public class ViewLocator : IDataTemplate
     public Control? Build(object? param) => param switch
     {
         ButtonPageViewModel => new ButtonPageView(),
+        DialogPageViewModel => new DialogPageView(),
+        ComponentOptionsViewModel => new ComponentOptionsView(),
         CheckBoxPageViewModel => new CheckBoxPageView(),
         RadioButtonPageViewModel => new RadioButtonPageView(),
         RatingPageViewModel => new RatingPageView(),
@@ -28,6 +30,7 @@ public class ViewLocator : IDataTemplate
         MobilePageViewModel => new MobilePageView(),
         MobileKitPageViewModel => new MobileKitPageView(),
         PickersPageViewModel => new PickersPageView(),
+        MorePageViewModel => new MorePageView(),
         GraphsPageViewModel => new GraphsPageView(),
         DataGridPageViewModel => new DataGridPageView(),
         FormsPageViewModel => new FormsPageView(),

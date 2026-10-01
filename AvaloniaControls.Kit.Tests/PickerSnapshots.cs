@@ -11,6 +11,8 @@ public class PickerSnapshots
     [AvaloniaTheory]
     [InlineData(PickerExample.Dial, "dial", "Light", 760, 420)]
     [InlineData(PickerExample.Dial, "dial", "Dark", 760, 420)]
+    [InlineData(PickerExample.Knob, "knob", "Light", 760, 420)]
+    [InlineData(PickerExample.Knob, "knob", "Dark", 760, 420)]
     [InlineData(PickerExample.ColorPicker, "color-picker", "Light", 660, 560)]
     [InlineData(PickerExample.ColorPicker, "color-picker", "Dark", 660, 560)]
     [InlineData(PickerExample.ColorField, "color-field", "Light", 660, 400)]

@@ -11,6 +11,7 @@ import Example from './components/Example.vue'
 import Figure from './components/Figure.vue'
 import Api from './components/Api.vue'
 import Tokens from './components/Tokens.vue'
+import ComponentIndex from './components/ComponentIndex.vue'
 
 export default {
   extends: DefaultTheme,
@@ -19,5 +20,6 @@ export default {
     app.component('Figure', Figure)
     app.component('Api', Api)
     app.component('Tokens', Tokens)
+    app.component('ComponentIndex', ComponentIndex)
   },
 } satisfies Theme

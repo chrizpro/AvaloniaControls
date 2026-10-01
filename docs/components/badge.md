@@ -1,5 +1,22 @@
 # Badge
 
+## Presentation and behavior options
+
+Related design reference: [MUI Badge API](https://mui.com/material-ui/api/badge/). These options use Avalonia properties and templates rather than React slots.
+
+<Example example="badge-options" poster="/snapshots/fig-badge-options-light.png" posterDark="/snapshots/fig-badge-options-dark.png" :height="520" caption="Switch between the default and customized configuration." />
+
+```xml
+<kit:Badge Count="{Binding UnreadCount}" IsInvisible="{Binding HideBadge}" />
+```
+
+`IsInvisible` hides the badge without losing its count; clearing it restores the normal zero-count rules. `CountFormatter` is a C# delegate called with the uncapped count; returning null falls back to normal `MaxCount` formatting. The formatter must be fast and side-effect free. Use inherited alignment and margin when overlaying a badge on another control.
+
+<Api :rows="[
+  { name: 'IsInvisible', type: 'bool', default: 'false', summary: 'Hides the badge without changing its count.' },
+  { name: 'CountFormatter', type: 'Func<int, string>?', default: 'null', summary: 'Optional formatter for counts, including values above MaxCount.' },
+]" />
+
 A compact count or status adornment for a tab, a menu entry or an avatar.
 
 ```xml

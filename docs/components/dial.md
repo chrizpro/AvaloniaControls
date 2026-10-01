@@ -1,92 +1,57 @@
 # Dial
 
-A rotary knob: a bounded value set by dragging round an arc. It suits a value people think of as a
-turn — volume, temperature, a bearing — and takes less room than a slider of the same precision.
+An instrument face with a needle and visible scale. Choose it when the position of a value within
+a range is part of what the user needs to read: temperature, bearing, pressure, or a target level.
+For a tactile rotary control, use [Knob](/components/knob).
 
 <Example
   example="dial"
   poster="/snapshots/fig-dial-light.png"
   posterDark="/snapshots/fig-dial-dark.png"
-  :height="460"
-  caption="Drag round a dial. Heating snaps to its ticks; Bearing goes all the way round." />
+  :height="480"
+  caption="The needle points to the current value. Tick marks and the arc provide scale." />
 
 ```xml
-<kit:Dial Label="Volume" Maximum="100" FormatString="{}{0:0}%" Value="{Binding Volume}" />
-
-<kit:Dial Label="Heating" Minimum="10" Maximum="30"
-          TickFrequency="2" IsSnapToTickEnabled="True" Value="{Binding Target}" />
+<kit:Dial Label="Heating" Minimum="10" Maximum="30" Value="{Binding Temperature}"
+          TickFrequency="2" IsSnapToTickEnabled="True" FormatString="{}{0:0}°" />
 ```
 
-`Dial` derives from `RangeBase`, so `Minimum`, `Maximum`, `Value`, `SmallChange` and `LargeChange` are
-the framework's and `Value` binds two-way.
+`Dial` derives from Avalonia `RangeBase`, so `Minimum`, `Maximum`, `Value`, `SmallChange` and
+`LargeChange` work as expected. `Value` binds two-way. A drag follows the pointer's angle around
+the face; arrow keys, Page Up/Down and Home/End provide keyboard input. The wheel changes the value
+only while the control has focus. A drag past the open ends of the scale stops at the end rather
+than wrapping around.
 
-## How it turns
-
-The value follows the **angle** of the pointer from the centre, not the distance it has travelled.
-That keeps the thumb under the finger, and it means a press anywhere on the face goes straight to
-that value.
-
-Two things follow from an arc having ends:
-
-- **The gap belongs to the nearer end.** A press in the opening at the bottom gives the minimum or the
-  maximum, whichever is closer.
-- **A drag does not wrap.** Carry on round past the maximum and the dial stays at the maximum, rather
-  than coming out at the minimum on the other side of the gap.
-
-From the keyboard, the arrow keys step by `SmallChange` (or by a tick, when snapping), Page Up and
-Page Down by `LargeChange`, and Home and End go to the ends. The mouse wheel turns the dial only
-while it has focus: a dial that turned whenever the page scrolled over it would change values nobody
-meant to change.
-
-## Shape
-
-`StartAngle` is where the arc begins, in degrees clockwise from twelve o'clock, and `SweepAngle` is
-how far round it runs. The defaults, -135 and 270, give the usual knob with its opening at the bottom.
-A full circle is `StartAngle="0" SweepAngle="360"`, which is the one to use for a bearing or a hue.
-
-`TickFrequency` draws tick marks that far apart in value; `IsSnapToTickEnabled` makes the value land
-on them. `Size` sets the diameter, the stroke and the type together.
-
-`FormatString` takes a numeric format (`0.0`) or a composite string (`{0:0}%`). In XAML a value that
-starts with a brace needs the `{}` escape in front of it, as above.
-
-## Not in this version
-
-A fine-adjustment mode where dragging further from the centre turns more slowly, and a range dial with
-two thumbs.
+The scale shows eleven positions by default. Set `TickFrequency` to place marks at value intervals;
+`IsSnapToTickEnabled` also constrains selection to those intervals. `StartAngle` and `SweepAngle`
+control the scale's arc. `FormatString` accepts a numeric format or a composite string.
 
 ## API
 
 <Api :rows="[
-  { name: 'Value', type: 'double', default: '0', summary: 'The value. Binds two-way, kept between Minimum and Maximum.' },
-  { name: 'Minimum / Maximum', type: 'double', default: '0 / 100', summary: 'The bounds.' },
-  { name: 'SmallChange / LargeChange', type: 'double', default: '1 / 10', summary: 'Arrow-key and page-key steps.' },
-  { name: 'Size', type: 'ControlSize', default: 'Medium', summary: 'Diameter, stroke and type scale.' },
-  { name: 'Label', type: 'string?', default: 'null', summary: 'Caption under the dial.' },
-  { name: 'ShowValue', type: 'bool', default: 'true', summary: 'Whether the value is written in the middle.' },
-  { name: 'FormatString', type: 'string', default: '0.##', summary: 'A numeric format or a composite format string.' },
-  { name: 'StartAngle', type: 'double', default: '-135', summary: 'Where the arc begins, in degrees clockwise from twelve.' },
-  { name: 'SweepAngle', type: 'double', default: '270', summary: 'How far round the arc runs, from 30 to 360.' },
-  { name: 'TickFrequency', type: 'double', default: '0', summary: 'Distance between tick marks, in value units. Zero draws none.' },
-  { name: 'IsSnapToTickEnabled', type: 'bool', default: 'false', summary: 'Makes the value land on tick marks only.' },
-  { name: 'Diameter / TrackThickness', type: 'double', default: '80 / 6', summary: 'Set by Size through the theme; override for a custom size.' },
-  { name: 'Fraction', type: 'double', summary: 'How far along the arc the value is, from 0 to 1.' },
-  { name: 'ValueText', type: 'string', summary: 'The value as the dial shows it.' },
-  { name: 'CanChangeValue', type: 'Func<double, bool>?', default: 'null', summary: 'Policy shared by pointer, wheel, keyboard, and imperative requests.' },
+  { name: 'Value', type: 'double', default: '0', summary: 'Two-way range value.' },
+  { name: 'Minimum / Maximum', type: 'double', default: '0 / 100', summary: 'Range bounds.' },
+  { name: 'SmallChange / LargeChange', type: 'double', default: '1 / 10', summary: 'Keyboard step sizes.' },
+  { name: 'Size', type: 'ControlSize', default: 'Medium', summary: 'Face and type scale.' },
+  { name: 'Label', type: 'string?', default: 'null', summary: 'Caption below the face.' },
+  { name: 'ShowValue', type: 'bool', default: 'true', summary: 'Displays the numeric value below the face.' },
+  { name: 'FormatString', type: 'string', default: '0.##', summary: 'Value display format.' },
+  { name: 'StartAngle / SweepAngle', type: 'double', default: '-135 / 270', summary: 'Scale arc in degrees clockwise from twelve o’clock.' },
+  { name: 'TickFrequency', type: 'double', default: '0', summary: 'Value interval between ticks; zero uses the default visual scale.' },
+  { name: 'IsSnapToTickEnabled', type: 'bool', default: 'false', summary: 'Constrains changes to tick values.' },
+  { name: 'Diameter / TrackThickness', type: 'double', default: '80 / 6', summary: 'Theme dimensions that can be overridden.' },
+  { name: 'Fraction / TickCount / ValueText', type: 'read-only', summary: 'Derived display state for templates.' },
+  { name: 'CanChangeValue', type: 'Func<double, bool>?', default: 'null', summary: 'Policy applied to pointer, keyboard, wheel, and method requests.' },
 ]" />
 
-`SetDialValue()`, `Increase()`, and `Decrease()` run through snapping, clamping, and
-`CanChangeValue`. `ValueCommitted` and `OnValueCommitted` provide event and inheritance routes.
+<Api kind="methods" :rows="[
+  { name: 'SetDialValue(value)', type: 'bool', summary: 'Requests a value through snapping, clamping, and policy.' },
+  { name: 'Increase() / Decrease()', type: 'bool', summary: 'Moves one effective step.' },
+]" />
 
-## Platform notes
+<Api kind="events" :rows="[
+  { name: 'ValueCommitted', type: 'RangeValueCommittedEventArgs', summary: 'Raised after an accepted change; subclasses can override OnValueCommitted.' },
+]" />
 
-<div class="kit-platforms">
-  <div class="kit-platform">
-    <span class="kit-platform__name">Desktop</span>
-    <span>Drag, arrow keys, Page Up/Down, Home/End, and the wheel while focused.</span>
-  </div>
-  <div class="kit-platform">
-    <span class="kit-platform__name">Mobile</span>
-    <span>Use <code>Medium</code> or <code>Large</code>: the whole face takes the press, but a 56px dial is a small thing to turn with a thumb.</span>
-  </div>
-</div>
+The face is a replaceable `DialFace` in `PART_Gauge`; the same range behavior can be paired with a
+different control template.

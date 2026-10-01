@@ -25,16 +25,16 @@
                         Padding="{TemplateBinding Padding}"
                         MinHeight="{TemplateBinding MinHeight}">
                     <StackPanel Orientation="Horizontal" Spacing="6" VerticalAlignment="Center">
-                        <ContentPresenter Name="PART_Icon" Content="{TemplateBinding Icon}" VerticalAlignment="Center" IsVisible="False" />
+                        <ContentPresenter Name="PART_Icon" Content="{TemplateBinding Icon}" ContentTemplate="{TemplateBinding IconTemplate}" VerticalAlignment="Center" IsVisible="False" />
                         <ContentPresenter Name="PART_ContentPresenter"
                                           Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
                                           VerticalAlignment="Center" />
-                        <Button Name="PART_RemoveButton" Margin="0,0,-6,0" Cursor="Hand" IsVisible="False">
+                        <Button Name="PART_RemoveButton" Content="{TemplateBinding RemoveIcon}" ContentTemplate="{TemplateBinding RemoveIconTemplate}" Margin="0,0,-6,0" Cursor="Hand" IsVisible="False" AutomationProperties.Name="Remove">
                             <Button.Template>
                                 <ControlTemplate>
                                     <Border Width="20" Height="20" CornerRadius="10" Background="{DynamicResource KitBrushHover}">
-                                        <TextBlock Text="×" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalAlignment="Center" VerticalAlignment="Center" />
                                     </Border>
                                 </ControlTemplate>
                             </Button.Template>
@@ -47,12 +47,16 @@
         <Style Selector="^:has-icon /template/ ContentPresenter#PART_Icon, ^:removable /template/ Button#PART_RemoveButton">
             <Setter Property="IsVisible" Value="True" />
         </Style>
+        <Style Selector="^:filled"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /><Setter Property="BorderBrush" Value="Transparent" /></Style>
+        <Style Selector="^:small"><Setter Property="MinHeight" Value="26" /><Setter Property="Padding" Value="8,0" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" /></Style>
+        <Style Selector="^:large"><Setter Property="MinHeight" Value="38" /><Setter Property="Padding" Value="16,0" /></Style>
+        <Style Selector="^:not(:clickable)"><Setter Property="Cursor" Value="Arrow" /></Style>
         <Style Selector="^:checked">
             <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimary}" />
             <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
         </Style>
-        <Style Selector="^:pressed /template/ Border#PART_Root">
+        <Style Selector="^:clickable:pressed /template/ Border#PART_Root">
             <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
         </Style>
         <Style Selector="^:focus-visible">
@@ -62,6 +66,8 @@
             <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDisabledOutline}" />
         </Style>
+        <Style Selector="^:touch"><Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" /></Style>
+        <Style Selector="^:touch /template/ Button#PART_RemoveButton"><Setter Property="MinWidth" Value="32" /><Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" /></Style>
     </ControlTheme>
 
     <!-- SegmentedControl -->
@@ -418,16 +424,16 @@
         <Setter Property="MaxWidth" Value="320" />
         <Setter Property="Template">
             <ControlTemplate>
-                <StackPanel Margin="{TemplateBinding Padding}" Spacing="8" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel Margin="{TemplateBinding Padding}" Spacing="{TemplateBinding ContentSpacing}" HorizontalAlignment="Center" VerticalAlignment="Center">
                     <Border Name="PART_Icon"
-                            Width="64"
-                            Height="64"
+                            Width="{TemplateBinding IconSize}"
+                            Height="{TemplateBinding IconSize}"
                             CornerRadius="32"
                             Margin="0,0,0,8"
                             HorizontalAlignment="Center"
                             Background="{DynamicResource KitBrushPrimarySubtle}"
                             IsVisible="False">
-                        <ContentPresenter Content="{TemplateBinding Icon}"
+                        <ContentPresenter Content="{TemplateBinding Icon}" ContentTemplate="{TemplateBinding IconTemplate}"
                                           FontSize="28"
                                           Foreground="{DynamicResource KitBrushPrimaryText}"
                                           HorizontalAlignment="Center"

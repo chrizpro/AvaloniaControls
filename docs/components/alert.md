@@ -1,5 +1,31 @@
 # Alert
 
+## Presentation and behavior options
+
+Related design reference: [MUI Alert API](https://mui.com/material-ui/api/alert/). These options use Avalonia properties and templates rather than React slots.
+
+<Example example="alert-options" poster="/snapshots/fig-alert-options-light.png" posterDark="/snapshots/fig-alert-options-dark.png" :height="520" caption="Switch between the default and customized configuration." />
+
+```xml
+<kit:Alert Title="Saved" ShowIcon="False" IsClosable="True" CloseButtonText="Dismiss notification">
+  <kit:Alert.ActionContent>
+    <kit:Button Content="Undo" Command="{Binding UndoCommand}" />
+  </kit:Alert.ActionContent>
+  Your changes were saved.
+</kit:Alert>
+```
+
+`Icon` replaces the built-in severity glyph; `ShowIcon=false` hides either kind. `ActionContent` is independent of the close affordance, and its commands own their behavior. `IconTemplate` and `ActionContentTemplate` render view-model data in those slots. `CloseButtonText` supplies a localizable accessible name. Existing dismissal cancellation and subclass hooks remain available.
+
+<Api :rows="[
+  { name: 'ShowIcon', type: 'bool', default: 'true', summary: 'Whether severity or custom icons are shown.' },
+  { name: 'Icon', type: 'object?', default: 'null', summary: 'Custom icon replacing the severity glyph.' },
+  { name: 'IconTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Template for custom icon content.' },
+  { name: 'ActionContent', type: 'object?', default: 'null', summary: 'Optional action displayed beside the message.' },
+  { name: 'ActionContentTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Template for action content.' },
+  { name: 'CloseButtonText', type: 'string', default: 'Dismiss', summary: 'Accessible label for the close button.' },
+]" />
+
 An in-context semantic message for information, success, warnings and errors.
 
 ```xml
@@ -48,5 +74,4 @@ return. `Dismissing` is cancellable; derived alert families can override `OnDism
 ## Styling
 
 Info uses the primary subtle surface. Success, warning and error map to `KitBrushSuccessSubtle`, `KitBrushWarningSubtle` and `KitBrushDangerSubtle`; override those semantic tokens to retheme alerts consistently.
-
 

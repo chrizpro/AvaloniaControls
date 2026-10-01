@@ -53,7 +53,7 @@ public class DialAndColorTests
     [AvaloniaFact]
     public void Every_control_theme_resolves_and_applies()
     {
-        foreach (var control in new Control[] { new Dial(), new ColorPicker(), new ColorField(), new ColorPalette(), new ColorSwatch() })
+        foreach (var control in new Control[] { new Dial(), new Knob(), new ColorPicker(), new ColorField(), new ColorPalette(), new ColorSwatch() })
         {
             Show(control);
             control.ApplyTemplate();
@@ -139,6 +139,21 @@ public class DialAndColorTests
         Assert.Equal("42%", dial.ValueText);
         Assert.Contains(":large", dial.Classes);
         Assert.Contains(":has-label", dial.Classes);
+    }
+
+    [AvaloniaFact]
+    public void Dial_and_knob_have_distinct_faces_but_share_range_behavior()
+    {
+        var dial = new Dial { Maximum = 100 };
+        var knob = new Knob { Maximum = 100 };
+        Show(new StackPanel { Children = { dial, knob } });
+
+        Assert.Single(dial.GetVisualDescendants().OfType<DialFace>());
+        Assert.Single(knob.GetVisualDescendants().OfType<KnobFace>());
+        Assert.True(knob.SetKnobValue(72));
+        Assert.Equal(72, knob.Value);
+        Assert.True(dial.SetDialValue(72));
+        Assert.Equal(72, dial.Value);
     }
 
     [AvaloniaFact]

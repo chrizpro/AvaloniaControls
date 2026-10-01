@@ -1,5 +1,19 @@
 # Snackbar
 
+## Timing and customization
+
+Inspired by [MUI Snackbar](https://mui.com/material-ui/api/snackbar/), dismissal policies are independent of appearance.
+
+<Example example="snackbar" poster="/snapshots/fig-snackbar-light.png" posterDark="/snapshots/fig-snackbar-dark.png" :height="640" caption="Try automatic dismissal and pause policies." />
+
+Set `AutoHideDuration="0:0:5"` for a five-second timeout; its default `TimeSpan.Zero` disables automatic dismissal. `PauseOnPointerOver` and `PauseOnFocus` default to true. `ResumeHideDuration` defaults to zero (preserve remaining time); a positive duration replaces the remaining interval after a pause. Timing runs only while attached to the visual tree.
+
+`RestartAutoHide()` resets the interval. `PauseAutoHide()` and `ResumeAutoHide()` control manual pausing independently of hover/focus. Calling `Open()` while already open, or changing the message, restarts the interval.
+
+`CloseOnEscape` defaults to true and handles Escape routed through the snackbar. `Close(SnackbarCloseReason)` supports Programmatic, Timeout, Action, and EscapeKey reasons. The existing `Closing` event receives `SnackbarClosingEventArgs`, derived from `CancelEventArgs`; inspect its `Reason` to cancel particular dismissals. A cancelled timeout does not repeatedly retry: explicitly restart timing. `LastCloseReason` reports the last committed close, including in `Closed` handlers.
+
+`ActionContent` and `ActionContentTemplate` replace the built-in action button. Custom content owns its interactions; call `InvokeAction()` to use the standard action command/event/dismissal policy. `IsFullWidth` stretches horizontally while respecting `MaxWidth`. Inherited horizontal/vertical alignment determines placement; background, foreground, padding and corner radius customize appearance.
+
 A transient, application-owned message with one optional recovery action. Bind `IsOpen` when its
 visibility is state, or use `Open()` and `Close()` when responding directly to UI intent.
 

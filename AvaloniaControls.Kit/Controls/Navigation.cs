@@ -321,8 +321,17 @@ public class NavigationDrawer : ContentControl
         AvaloniaProperty.Register<NavigationDrawer, bool>(nameof(IsDismissable), true);
 
     private Border? _drawer;
+    private readonly DelegateCommand _openCommand;
+    private readonly DelegateCommand _closeCommand;
     private bool _knownOpen;
     private bool _changingOpen;
+
+    /// <summary>Creates a drawer with commands that follow its open state.</summary>
+    public NavigationDrawer()
+    {
+        _openCommand = new DelegateCommand(() => Open(), () => !IsOpen);
+        _closeCommand = new DelegateCommand(() => Close(), () => IsOpen);
+    }
 
     /// <summary>What the drawer holds. The control's own content is the page it slides over.</summary>
     public object? Drawer
@@ -368,11 +377,20 @@ public class NavigationDrawer : ContentControl
     /// <summary>Raised after closing.</summary>
     public event EventHandler? Closed;
 
+    /// <summary>Opens the drawer from an MVVM command.</summary>
+    public ICommand OpenCommand => _openCommand;
+
+    /// <summary>Closes the drawer from an MVVM command.</summary>
+    public ICommand CloseCommand => _closeCommand;
+
     /// <summary>Opens the drawer.</summary>
     public bool Open() { if (IsOpen) return true; SetCurrentValue(IsOpenProperty, true); return IsOpen; }
 
     /// <summary>Closes the drawer regardless of <see cref="IsDismissable"/>.</summary>
     public bool Close() { if (!IsOpen) return false; SetCurrentValue(IsOpenProperty, false); return !IsOpen; }
+
+    /// <summary>Opens or closes the drawer, preserving an existing <see cref="IsOpen"/> binding.</summary>
+    public bool Toggle() => IsOpen ? Close() : Open();
 
     /// <summary>Raises <see cref="Opening"/>.</summary>
     protected virtual void OnOpening(CancelEventArgs e) => Opening?.Invoke(this, e);
@@ -429,6 +447,11 @@ public class NavigationDrawer : ContentControl
         {
             if (change.Property == IsOpenProperty && !ApproveOpenState()) return;
             ApplyOpenState();
+            if (change.Property == IsOpenProperty)
+            {
+                _openCommand.RaiseCanExecuteChanged();
+                _closeCommand.RaiseCanExecuteChanged();
+            }
         }
     }
 

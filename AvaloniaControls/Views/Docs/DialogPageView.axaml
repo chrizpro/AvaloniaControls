@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Views.Docs.DialogPageView"
+             x:DataType="vm:DialogPageViewModel">
+  <docs:Playground Heading="Dialog" Description="Explore surface sizing, scrolling, and dismissal policies." Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <Grid MaxWidth="460" Height="340">
+        <Border Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" Padding="24">
+          <StackPanel Spacing="16"><TextBlock Text="Profile settings" FontSize="22"/><kit:Button Content="Open editor" Command="{Binding OpenDialogCommand}" /></StackPanel>
+        </Border>
+        <kit:Dialog Title="Edit profile" IsOpen="{Binding IsOpen}" IsDismissible="{Binding IsDismissible}"
+                    CloseOnEscape="{Binding CloseOnEscape}" CloseOnScrim="{Binding CloseOnScrim}"
+                    ShowCloseButton="{Binding ShowCloseButton}" IsFullWidth="{Binding IsFullWidth}"
+                    IsFullScreen="{Binding IsFullScreen}" SurfaceMaxWidth="{Binding SurfaceMaxWidth}"
+                    SurfaceMaxHeight="{Binding SurfaceMaxHeight}">
+          <TextBlock Text="{Binding Body}" TextWrapping="Wrap" />
+          <kit:Dialog.Footer><kit:Button Content="Save changes" Command="{Binding SaveCommand}" /></kit:Dialog.Footer>
+        </kit:Dialog>
+      </Grid>
+    </docs:Playground.Preview>
+    <docs:Playground.Options>
+      <StackPanel Spacing="16">
+        <docs:PropRow Label="IsOpen"><CheckBox Content="Open" IsChecked="{Binding IsOpen}" /></docs:PropRow>
+        <docs:PropRow Label="IsDismissible"><CheckBox Content="Allow user dismissal" IsChecked="{Binding IsDismissible}" /></docs:PropRow>
+        <docs:PropRow Label="CloseOnEscape"><CheckBox Content="Escape closes" IsChecked="{Binding CloseOnEscape}" /></docs:PropRow>
+        <docs:PropRow Label="CloseOnScrim"><CheckBox Content="Outside press closes" IsChecked="{Binding CloseOnScrim}" /></docs:PropRow>
+        <docs:PropRow Label="ShowCloseButton"><CheckBox Content="Show close affordance" IsChecked="{Binding ShowCloseButton}" /></docs:PropRow>
+        <docs:PropRow Label="IsFullWidth"><CheckBox Content="Stretch to width limit" IsChecked="{Binding IsFullWidth}" /></docs:PropRow>
+        <docs:PropRow Label="IsFullScreen" Hint="Fills this preview host."><CheckBox Content="Fill the host" IsChecked="{Binding IsFullScreen}" /></docs:PropRow>
+        <docs:PropRow Label="SurfaceMaxWidth"><Slider Minimum="260" Maximum="700" Value="{Binding SurfaceMaxWidth}" /></docs:PropRow>
+        <docs:PropRow Label="SurfaceMaxHeight"><Slider Minimum="180" Maximum="500" Value="{Binding SurfaceMaxHeight}" /></docs:PropRow>
+      </StackPanel>
+    </docs:Playground.Options>
+  </docs:Playground>
+</UserControl>

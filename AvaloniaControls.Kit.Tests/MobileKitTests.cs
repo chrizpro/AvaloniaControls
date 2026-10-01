@@ -269,6 +269,14 @@ public class MobileKitTests
         var drawer = new NavigationDrawer();
         drawer.Opening += (_, e) => e.Cancel = true;
         Assert.False(drawer.Open());
+
+        var commanded = new NavigationDrawer();
+        Assert.True(commanded.OpenCommand.CanExecute(null));
+        commanded.OpenCommand.Execute(null);
+        Assert.True(commanded.IsOpen);
+        Assert.True(commanded.CloseCommand.CanExecute(null));
+        Assert.True(commanded.Toggle());
+        Assert.False(commanded.IsOpen);
     }
 
     [AvaloniaFact]

@@ -49,3 +49,7 @@ Dragging the drawer open from the edge, and a permanently docked rail at desktop
 `Open()` and `Close()` preserve the `IsOpen` binding. `Opening` and `Closing` are cancellable;
 `Opened` and `Closed` observe committed state. Override the corresponding `On…` methods for a
 reusable drawer family.
+
+`Toggle()` switches between open and closed, while `OpenCommand` and `CloseCommand` provide actions
+whose `CanExecute` follows the drawer state. Bind a menu button to `OpenCommand` when the drawer
+itself owns that interaction.

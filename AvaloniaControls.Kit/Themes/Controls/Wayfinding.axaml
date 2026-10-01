@@ -24,7 +24,7 @@
             <ControlTemplate>
                 <StackPanel Orientation="Horizontal">
                     <ContentPresenter Name="PART_Separator"
-                                      Content="{TemplateBinding Separator}"
+                                      Content="{TemplateBinding Separator}" ContentTemplate="{TemplateBinding SeparatorTemplate}"
                                       Margin="6,0"
                                       Foreground="{DynamicResource KitBrushForegroundSubtle}"
                                       VerticalAlignment="Center" />
@@ -35,7 +35,7 @@
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               Foreground="{TemplateBinding Foreground}"
                                               VerticalAlignment="Center" />
-                            <TextBlock Name="PART_Ellipsis" Text="…" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" IsVisible="False" />
+                            <TextBlock Name="PART_Ellipsis" Text="{TemplateBinding CollapsedLabel}" Foreground="{TemplateBinding Foreground}" FontWeight="SemiBold" IsVisible="False" />
                         </Panel>
                     </Border>
                 </StackPanel>

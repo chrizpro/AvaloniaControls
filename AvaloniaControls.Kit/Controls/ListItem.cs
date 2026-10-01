@@ -5,9 +5,24 @@ using Avalonia.Controls.Metadata;
 namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>A touch-friendly row with leading, supporting, and trailing content slots.</summary>
-[PseudoClasses(":selected", ":has-leading", ":has-supporting", ":has-trailing")]
+[PseudoClasses(":selected", ":dense", ":has-leading", ":has-supporting", ":has-trailing")]
 public class ListItem : ContentControl
 {
+    /// <summary>Defines the <see cref="LeadingContentTemplate"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> LeadingContentTemplateProperty = AvaloniaProperty.Register<ListItem, Avalonia.Controls.Templates.IDataTemplate?>(nameof(LeadingContentTemplate), null);
+    /// <summary>Template for leading content.</summary>
+    public Avalonia.Controls.Templates.IDataTemplate? LeadingContentTemplate { get => GetValue(LeadingContentTemplateProperty); set => SetValue(LeadingContentTemplateProperty, value); }
+
+    /// <summary>Defines the <see cref="TrailingContentTemplate"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> TrailingContentTemplateProperty = AvaloniaProperty.Register<ListItem, Avalonia.Controls.Templates.IDataTemplate?>(nameof(TrailingContentTemplate), null);
+    /// <summary>Template for trailing content.</summary>
+    public Avalonia.Controls.Templates.IDataTemplate? TrailingContentTemplate { get => GetValue(TrailingContentTemplateProperty); set => SetValue(TrailingContentTemplateProperty, value); }
+
+    /// <summary>Defines the <see cref="IsDense"/> property.</summary>
+    public static readonly StyledProperty<bool> IsDenseProperty = AvaloniaProperty.Register<ListItem, bool>(nameof(IsDense), false);
+    /// <summary>Uses compact row spacing.</summary>
+    public bool IsDense { get => GetValue(IsDenseProperty); set => SetValue(IsDenseProperty, value); }
+
     /// <summary>Defines the <see cref="LeadingContent"/> property.</summary>
     public static readonly StyledProperty<object?> LeadingContentProperty = AvaloniaProperty.Register<ListItem, object?>(nameof(LeadingContent));
     /// <summary>Defines the <see cref="SupportingText"/> property.</summary>
@@ -49,13 +64,14 @@ public class ListItem : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == LeadingContentProperty || change.Property == SupportingTextProperty || change.Property == TrailingContentProperty || change.Property == IsSelectedProperty) UpdatePseudoClasses();
+        if (change.Property == LeadingContentProperty || change.Property == SupportingTextProperty || change.Property == TrailingContentProperty || change.Property == IsSelectedProperty || change.Property == IsDenseProperty) UpdatePseudoClasses();
         if (change.Property == IsSelectedProperty) OnSelectionChanged();
     }
 
     private void UpdatePseudoClasses()
     {
         PseudoClasses.Set(":selected", IsSelected);
+        PseudoClasses.Set(":dense", IsDense);
         PseudoClasses.Set(":has-leading", LeadingContent is not null);
         PseudoClasses.Set(":has-supporting", !string.IsNullOrWhiteSpace(SupportingText));
         PseudoClasses.Set(":has-trailing", TrailingContent is not null);
@@ -63,8 +79,25 @@ public class ListItem : ContentControl
 }
 
 /// <summary>A <see cref="ListItem"/> tailored for application settings, with an optional detail value.</summary>
+[PseudoClasses(":custom-value")]
 public class SettingsRow : ListItem
 {
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == ValueContentProperty) PseudoClasses.Set(":custom-value", ValueContent is not null);
+    }
+    /// <summary>Defines the <see cref="ValueContent"/> property.</summary>
+    public static readonly StyledProperty<object?> ValueContentProperty = AvaloniaProperty.Register<SettingsRow, object?>(nameof(ValueContent), null);
+    /// <summary>Custom value content replacing the text Value.</summary>
+    public object? ValueContent { get => GetValue(ValueContentProperty); set => SetValue(ValueContentProperty, value); }
+
+    /// <summary>Defines the <see cref="ValueContentTemplate"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> ValueContentTemplateProperty = AvaloniaProperty.Register<SettingsRow, Avalonia.Controls.Templates.IDataTemplate?>(nameof(ValueContentTemplate), null);
+    /// <summary>Template for custom value content.</summary>
+    public Avalonia.Controls.Templates.IDataTemplate? ValueContentTemplate { get => GetValue(ValueContentTemplateProperty); set => SetValue(ValueContentTemplateProperty, value); }
+
     /// <summary>Defines the <see cref="Value"/> property.</summary>
     public static readonly StyledProperty<string?> ValueProperty = AvaloniaProperty.Register<SettingsRow, string?>(nameof(Value));
 

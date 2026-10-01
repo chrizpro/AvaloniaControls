@@ -282,6 +282,21 @@ public class ListSection : HeaderedItemsControl
 [PseudoClasses(":has-icon", ":has-description", ":has-action")]
 public class EmptyState : ContentControl
 {
+    /// <summary>Defines the <see cref="IconTemplate"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> IconTemplateProperty = AvaloniaProperty.Register<EmptyState, Avalonia.Controls.Templates.IDataTemplate?>(nameof(IconTemplate), null);
+    /// <summary>Template for the illustration or icon.</summary>
+    public Avalonia.Controls.Templates.IDataTemplate? IconTemplate { get => GetValue(IconTemplateProperty); set => SetValue(IconTemplateProperty, value); }
+
+    /// <summary>Defines the <see cref="IconSize"/> property.</summary>
+    public static readonly StyledProperty<double> IconSizeProperty = AvaloniaProperty.Register<EmptyState, double>(nameof(IconSize), 64d, coerce: (_, value) => double.IsFinite(value) ? Math.Max(0, value) : 0);
+    /// <summary>Size of the illustration surface.</summary>
+    public double IconSize { get => GetValue(IconSizeProperty); set => SetValue(IconSizeProperty, value); }
+
+    /// <summary>Defines the <see cref="ContentSpacing"/> property.</summary>
+    public static readonly StyledProperty<double> ContentSpacingProperty = AvaloniaProperty.Register<EmptyState, double>(nameof(ContentSpacing), 8d, coerce: (_, value) => double.IsFinite(value) ? Math.Max(0, value) : 0);
+    /// <summary>Gap between the empty-state content sections.</summary>
+    public double ContentSpacing { get => GetValue(ContentSpacingProperty); set => SetValue(ContentSpacingProperty, value); }
+
     /// <summary>Defines the <see cref="Icon"/> property.</summary>
     public static readonly StyledProperty<object?> IconProperty =
         AvaloniaProperty.Register<EmptyState, object?>(nameof(Icon));

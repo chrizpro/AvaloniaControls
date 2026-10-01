@@ -150,18 +150,23 @@
       <!-- Chip -->
       <Border Classes="phone form" IsVisible="{Binding ShowChip}">
         <StackPanel Spacing="12">
+          <TextBlock Text="Surface and size" FontWeight="SemiBold" />
+          <ComboBox ItemsSource="{Binding ChipVariants}" SelectedItem="{Binding ChipVariant}" />
+          <ComboBox ItemsSource="{Binding ChipSizes}" SelectedItem="{Binding ChipSize}" />
+          <CheckBox Content="Body clickable" IsChecked="{Binding ChipClickable}" />
+          <CheckBox Content="Custom remove icon" IsChecked="{Binding ChipCustomRemoveIcon}" />
           <TextBlock Text="Filter chips" FontWeight="SemiBold"/>
           <WrapPanel>
-            <kit:Chip Content="Unread" IsChecked="{Binding FilterUnread}" Margin="0,0,8,8"/>
-            <kit:Chip Content="Starred" Icon="☆" IsChecked="{Binding FilterStarred}" Margin="0,0,8,8"/>
+            <kit:Chip Content="Unread" IsChecked="{Binding FilterUnread}" Variant="{Binding ChipVariant}" Size="{Binding ChipSize}" IsClickable="{Binding ChipClickable}" Margin="0,0,8,8"/>
+            <kit:Chip Content="Starred" Icon="☆" IsChecked="{Binding FilterStarred}" Variant="{Binding ChipVariant}" Size="{Binding ChipSize}" IsClickable="{Binding ChipClickable}" Margin="0,0,8,8"/>
             <kit:Chip Content="Attachments" Margin="0,0,8,8"/>
             <kit:Chip Content="Disabled" IsEnabled="False" Margin="0,0,8,8"/>
           </WrapPanel>
           <TextBlock Text="Input chips" FontWeight="SemiBold"/>
           <WrapPanel Name="InputChips">
-            <kit:Chip Content="mara@example.com" IsSelectable="False" IsRemovable="True" Margin="0,0,8,8"/>
-            <kit:Chip Content="anton@example.com" IsSelectable="False" IsRemovable="True" Margin="0,0,8,8"/>
-            <kit:Chip Content="zofia@example.com" IsSelectable="False" IsRemovable="True" Margin="0,0,8,8"/>
+            <kit:Chip Content="mara@example.com" IsSelectable="False" IsRemovable="True" Variant="{Binding ChipVariant}" Size="{Binding ChipSize}" RemoveIcon="{Binding ChipRemoveIcon}" Margin="0,0,8,8"/>
+            <kit:Chip Content="anton@example.com" IsSelectable="False" IsRemovable="True" Variant="{Binding ChipVariant}" Size="{Binding ChipSize}" RemoveIcon="{Binding ChipRemoveIcon}" Margin="0,0,8,8"/>
+            <kit:Chip Content="zofia@example.com" IsSelectable="False" IsRemovable="True" Variant="{Binding ChipVariant}" Size="{Binding ChipSize}" RemoveIcon="{Binding ChipRemoveIcon}" Margin="0,0,8,8"/>
           </WrapPanel>
         </StackPanel>
       </Border>

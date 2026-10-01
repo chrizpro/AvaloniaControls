@@ -1,5 +1,23 @@
 # Avatar
 
+## Presentation and behavior options
+
+Related design reference: [MUI Avatar API](https://mui.com/material-ui/api/avatar/). These options use Avalonia properties and templates rather than React slots.
+
+<Example example="avatar-options" poster="/snapshots/fig-avatar-options-light.png" posterDark="/snapshots/fig-avatar-options-dark.png" :height="520" caption="Switch between the default and customized configuration." />
+
+```xml
+<kit:Avatar Initials="AM" ImageStretch="Uniform" FallbackContent="●" />
+```
+
+`Source` takes precedence over `FallbackContent`, which takes precedence over `Initials`. Use `FallbackContentTemplate` for an avatar illustration or arbitrary view-model content. `ImageStretch` only affects the image; it does not change the avatar shape. Image loading remains application-owned: supply a decoded `IImage`, or switch to fallback content after a load failure.
+
+<Api :rows="[
+  { name: 'ImageStretch', type: 'Stretch', default: 'Stretch.UniformToFill', summary: 'Scaling applied to the avatar image.' },
+  { name: 'FallbackContent', type: 'object?', default: 'null', summary: 'Content used instead of initials when there is no image.' },
+  { name: 'FallbackContentTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Template for fallback content.' },
+]" />
+
 A compact person or entity representation with image, initials fallback, shape and presence status.
 
 ```xml
@@ -27,5 +45,4 @@ When `Source` is supplied it fills the avatar; `Initials` remains the lightweigh
 ## Styling
 
 The fallback surface uses `KitBrushPrimarySubtle`; status dots use `KitBrushSuccess`, `KitBrushWarning` and `KitBrushDanger` and remain legible against `KitBrushSurface`.
-
 

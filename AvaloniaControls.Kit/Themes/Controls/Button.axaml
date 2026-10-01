@@ -63,6 +63,12 @@
                                           Diameter="{DynamicResource KitIconSizeMd}"
                                           Foreground="{TemplateBinding Foreground}" />
 
+                            <ContentPresenter Name="PART_LoadingContent" IsVisible="False"
+                                              Content="{TemplateBinding LoadingContent}"
+                                              ContentTemplate="{TemplateBinding LoadingContentTemplate}"
+                                              Foreground="{TemplateBinding Foreground}"
+                                              VerticalAlignment="Center" />
+
                             <ContentPresenter Name="PART_ContentPresenter"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -79,6 +85,10 @@
                             </Panel>
                         </StackPanel>
                     </Border>
+                    <prim:RipplePresenter Name="PART_Ripple"
+                                          CornerRadius="{TemplateBinding CornerRadius}"
+                                          RippleBrush="{TemplateBinding RippleBrush}"
+                                          FallbackBrush="{TemplateBinding Foreground}" />
                 </Panel>
             </ControlTemplate>
         </Setter>
@@ -139,6 +149,12 @@
 
         <!-- ======================= loading ======================= -->
         <Style Selector="^:loading /template/ prim|ProgressRing#PART_ProgressRing">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:loading:custom-loading /template/ prim|ProgressRing#PART_ProgressRing">
+            <Setter Property="IsVisible" Value="False" />
+        </Style>
+        <Style Selector="^:loading:custom-loading /template/ ContentPresenter#PART_LoadingContent">
             <Setter Property="IsVisible" Value="True" />
         </Style>
         <Style Selector="^:loading /template/ ContentPresenter#PART_ContentPresenter">
@@ -219,6 +235,12 @@
         </Style>
 
         <!-- ======================= focus ======================= -->
+        <Style Selector="^:elev-0 /template/ Border#PART_Root"><Setter Property="BoxShadow" Value="{DynamicResource KitShadow0}" /></Style>
+        <Style Selector="^:elev-1 /template/ Border#PART_Root"><Setter Property="BoxShadow" Value="{DynamicResource KitShadow1}" /></Style>
+        <Style Selector="^:elev-2 /template/ Border#PART_Root"><Setter Property="BoxShadow" Value="{DynamicResource KitShadow2}" /></Style>
+        <Style Selector="^:elev-3 /template/ Border#PART_Root"><Setter Property="BoxShadow" Value="{DynamicResource KitShadow3}" /></Style>
+        <Style Selector="^:elev-4 /template/ Border#PART_Root"><Setter Property="BoxShadow" Value="{DynamicResource KitShadow4}" /></Style>
+        <Style Selector="^:no-animation /template/ Border#PART_Root"><Setter Property="Transitions" Value="{x:Null}" /></Style>
         <Style Selector="^:focus-visible /template/ Border#PART_FocusRing">
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
         </Style>
@@ -230,6 +252,7 @@
             <Setter Property="Cursor" Value="Arrow" />
         </Style>
         <Style Selector="^:disabled /template/ Border#PART_Root">
+            <Setter Property="BoxShadow" Value="{DynamicResource KitShadow0}" />
             <Setter Property="Background" Value="{DynamicResource KitBrushDisabledBackground}" />
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDisabledOutline}" />
         </Style>

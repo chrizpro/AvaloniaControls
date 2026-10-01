@@ -1,0 +1,77 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="KitExpansionHeader" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    <Setter Property="MinHeight" Value="48" />
+    <Setter Property="Padding" Value="16,12" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Root" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Stretch" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Root">
+      <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type kit:ExpansionPanel}" TargetType="kit:ExpansionPanel">
+    <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                ClipToBounds="True">
+          <StackPanel>
+            <Button Name="PART_HeaderButton" Theme="{StaticResource KitExpansionHeader}" Padding="{TemplateBinding HeaderPadding}" IsEnabled="{TemplateBinding IsHeaderEnabled}">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+                <StackPanel Spacing="2">
+                  <ContentPresenter Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                    TextElement.FontWeight="SemiBold" />
+                  <TextBlock Name="PART_Subtitle" Text="{TemplateBinding Subtitle}"
+                             FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushForegroundMuted}"
+                             IsVisible="False" />
+                </StackPanel>
+                <ContentPresenter Name="PART_Chevron" Grid.Column="1" Content="{TemplateBinding ExpandIcon}" ContentTemplate="{TemplateBinding IndicatorTemplate}"
+                                  TextElement.FontSize="20" Foreground="{DynamicResource KitBrushForegroundMuted}" VerticalAlignment="Center" />
+              </Grid>
+            </Button>
+            <Border Name="PART_Body" IsVisible="{TemplateBinding IsExpanded}" Padding="{TemplateBinding ContentPadding}"
+                    BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="0,1,0,0">
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </Border>
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:has-subtitle /template/ TextBlock#PART_Subtitle">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:expanded /template/ ContentPresenter#PART_Chevron">
+      <Setter Property="Content" Value="{Binding $parent[kit:ExpansionPanel].CollapseIcon}" />
+    </Style>
+    <Style Selector="^:no-indicator /template/ ContentPresenter#PART_Chevron"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:no-divider /template/ Border#PART_Body"><Setter Property="BorderThickness" Value="0" /></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type kit:Accordion}" TargetType="kit:Accordion">
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><StackPanel Spacing="{Binding $parent[kit:Accordion].ItemSpacing}" /></ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate><ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" /></ControlTemplate>
+    </Setter>
+  </ControlTheme>
+</ResourceDictionary>

@@ -12,6 +12,31 @@ namespace AvaloniaControls.Kit.Controls;
 [PseudoClasses(":small", ":medium", ":large", ":readonly")]
 public class Rating : TemplatedControl
 {
+    /// <summary>Defines the <see cref="AllowClear"/> property.</summary>
+    public static readonly StyledProperty<bool> AllowClearProperty = AvaloniaProperty.Register<Rating, bool>(nameof(AllowClear), true);
+    /// <summary>Allows interaction to clear the rating to zero.</summary>
+    public bool AllowClear { get => GetValue(AllowClearProperty); set => SetValue(AllowClearProperty, value); }
+
+    /// <summary>Defines the <see cref="ToggleOnClick"/> property.</summary>
+    public static readonly StyledProperty<bool> ToggleOnClickProperty = AvaloniaProperty.Register<Rating, bool>(nameof(ToggleOnClick), false);
+    /// <summary>Clicking the selected rating clears it when AllowClear is enabled.</summary>
+    public bool ToggleOnClick { get => GetValue(ToggleOnClickProperty); set => SetValue(ToggleOnClickProperty, value); }
+
+    /// <summary>Defines the <see cref="ActiveBrush"/> property.</summary>
+    public static readonly StyledProperty<IBrush?> ActiveBrushProperty = AvaloniaProperty.Register<Rating, IBrush?>(nameof(ActiveBrush), null);
+    /// <summary>Custom brush for selected symbols.</summary>
+    public IBrush? ActiveBrush { get => GetValue(ActiveBrushProperty); set => SetValue(ActiveBrushProperty, value); }
+
+    /// <summary>Defines the <see cref="InactiveBrush"/> property.</summary>
+    public static readonly StyledProperty<IBrush?> InactiveBrushProperty = AvaloniaProperty.Register<Rating, IBrush?>(nameof(InactiveBrush), null);
+    /// <summary>Custom brush for unselected symbols.</summary>
+    public IBrush? InactiveBrush { get => GetValue(InactiveBrushProperty); set => SetValue(InactiveBrushProperty, value); }
+
+    /// <summary>Defines the <see cref="SymbolGeometry"/> property.</summary>
+    public static readonly StyledProperty<Geometry?> SymbolGeometryProperty = AvaloniaProperty.Register<Rating, Geometry?>(nameof(SymbolGeometry), null);
+    /// <summary>Custom vector geometry replacing the star.</summary>
+    public Geometry? SymbolGeometry { get => GetValue(SymbolGeometryProperty); set => SetValue(SymbolGeometryProperty, value); }
+
     /// <summary>Defines the <see cref="Value"/> property.</summary>
     public static readonly StyledProperty<int> ValueProperty =
         AvaloniaProperty.Register<Rating, int>(nameof(Value), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay, coerce: CoerceValue);
@@ -58,7 +83,7 @@ public class Rating : TemplatedControl
     public bool SetRating(int value)
     {
         var requested = Math.Clamp(value, 0, Maximum);
-        if (IsReadOnly || !IsEffectivelyEnabled || requested == Value || CanRate?.Invoke(requested) == false) return false;
+        if (IsReadOnly || !IsEffectivelyEnabled || (!AllowClear && requested == 0) || requested == Value || CanRate?.Invoke(requested) == false) return false;
         SetCurrentValue(ValueProperty, requested);
         OnRatingCommitted();
         return true;
@@ -90,7 +115,7 @@ public class Rating : TemplatedControl
         {
             UpdatePseudoClasses();
         }
-        if (change.Property == ValueProperty || change.Property == MaximumProperty || change.Property == SizeProperty)
+        if (change.Property == ValueProperty || change.Property == MaximumProperty || change.Property == SizeProperty || change.Property == ActiveBrushProperty || change.Property == InactiveBrushProperty || change.Property == SymbolGeometryProperty)
         {
             UpdateStars();
         }
@@ -102,7 +127,16 @@ public class Rating : TemplatedControl
         base.OnPointerPressed(e);
         if (!IsReadOnly && IsEnabled && e.GetCurrentPoint(this).Properties.IsLeftButtonPressed)
         {
-            e.Handled = SetRating(Math.Clamp((int)(e.GetPosition(this).X / Math.Max(Bounds.Width / Maximum, 1)) + 1, 1, Maximum));
+            if (_stars is null || _stars.Children.Count == 0) return;
+            var point = e.GetPosition(_stars);
+            var last = _stars.Children[^1];
+            if (point.X < 0 || point.X > last.Bounds.Right) return;
+            var requested = _stars.Children.Count;
+            for (var index = 0; index < _stars.Children.Count; index++)
+            {
+                if (point.X <= _stars.Children[index].Bounds.Right + 1.5) { requested = index + 1; break; }
+            }
+            e.Handled = SetRating(ToggleOnClick && AllowClear && requested == Value ? 0 : requested);
         }
     }
 
@@ -147,14 +181,16 @@ public class Rating : TemplatedControl
             // every environment nor followed a theme change. The resource binding does both.
             var star = new Avalonia.Controls.Shapes.Path
             {
-                Data = StarGeometry,
+                Data = SymbolGeometry ?? StarGeometry,
                 Stretch = Stretch.Uniform,
                 Width = size,
                 Height = size,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             };
 
-            star.Bind(Avalonia.Controls.Shapes.Shape.FillProperty, star.GetResourceObservable(index <= Value ? "KitBrushPrimary" : "KitBrushOutlineStrong"));
+            var brush = index <= Value ? ActiveBrush : InactiveBrush;
+            if (brush is not null) star.Fill = brush;
+            else star.Bind(Avalonia.Controls.Shapes.Shape.FillProperty, star.GetResourceObservable(index <= Value ? "KitBrushPrimary" : "KitBrushOutlineStrong"));
             _stars.Children.Add(star);
         }
     }
@@ -170,7 +206,4 @@ public class Rating : TemplatedControl
         PseudoClasses.Set(":readonly", IsReadOnly);
     }
 }
-
-
-
 

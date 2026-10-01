@@ -52,5 +52,17 @@ public partial class DocsFigures
                 MarkerSize = 6,
                 MarkerOutlineThickness = 0,
             }))));
+
+        Figure("box-plot", theme, 760, () => Columns(2,
+            Example("Four distributions", Chart(new BoxPlot { Boxes = [new(8, 16, 23, 31, 42), new(13, 21, 29, 37, 52), new(6, 18, 27, 35, 46), new(18, 29, 36, 44, 58)] })),
+            Example("Wider boxes, fixed scale", Chart(new BoxPlot { Boxes = [new(8, 16, 23, 31, 42), new(13, 21, 29, 37, 52), new(6, 18, 27, 35, 46)], BoxWidthRatio = .7, Minimum = 0, Maximum = 60 }))));
+
+        Figure("heat-map", theme, 760, () => Columns(2,
+            Example("Activity by day and hour", Chart(new HeatMap { Cells = [.. Enumerable.Range(0, 7).SelectMany(row => Enumerable.Range(0, 12).Select(column => new HeatMapCell(row, column, (row * 17 + column * 11 + row * column * 3) % 37)))] })),
+            Example("Compact cells", Chart(new HeatMap { Cells = [.. Enumerable.Range(0, 7).SelectMany(row => Enumerable.Range(0, 12).Select(column => new HeatMapCell(row, column, (row * 17 + column * 11 + row * column * 3) % 37)))], CellGap = 7 }))));
+
+        Figure("bubble-map", theme, 760, () => Columns(2,
+            Example("Three dimensions", Chart(new BubbleMap { Points = [new(1, 18, 38), new(2, 31, 27), new(2.7, 25, 51), new(3.5, 47, 22), new(4.2, 43, 32), new(5, 68, 17), new(6, 61, 43), new(7, 82, 29)] })),
+            Example("Large markers", Chart(new BubbleMap { Points = [new(1, 18, 38), new(2, 31, 27), new(2.7, 25, 51), new(3.5, 47, 22), new(4.2, 43, 32), new(5, 68, 17), new(6, 61, 43), new(7, 82, 29)], MaximumBubbleSize = 50, ShowGridLines = false }))));
     }
 }

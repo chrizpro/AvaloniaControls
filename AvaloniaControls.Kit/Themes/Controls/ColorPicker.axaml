@@ -15,7 +15,7 @@
             <ControlTemplate>
                 <StackPanel Spacing="4">
                     <Panel Width="{TemplateBinding Diameter}" Height="{TemplateBinding Diameter}" HorizontalAlignment="Center">
-                        <kit:DialGauge Name="PART_Gauge"
+                        <kit:DialFace Name="PART_Gauge"
                                        Fraction="{TemplateBinding Fraction}"
                                        StartAngle="{TemplateBinding StartAngle}"
                                        SweepAngle="{TemplateBinding SweepAngle}"
@@ -24,13 +24,12 @@
                                        TrackBrush="{DynamicResource KitBrushSurfaceVariant}"
                                        ValueBrush="{DynamicResource KitBrushPrimary}"
                                        ThumbBrush="{DynamicResource KitBrushSurfaceRaised}" />
-                        <TextBlock Text="{TemplateBinding ValueText}"
-                                   FontWeight="SemiBold"
-                                   HorizontalAlignment="Center"
-                                   VerticalAlignment="Center"
-                                   IsHitTestVisible="False"
-                                   IsVisible="{TemplateBinding ShowValue}" />
                     </Panel>
+                    <TextBlock Text="{TemplateBinding ValueText}"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               IsHitTestVisible="False"
+                               IsVisible="{TemplateBinding ShowValue}" />
                     <TextBlock Name="PART_Label"
                                Text="{TemplateBinding Label}"
                                FontSize="{DynamicResource KitFontSizeSm}"
@@ -55,14 +54,77 @@
             <Setter Property="TrackThickness" Value="8" />
             <Setter Property="FontSize" Value="{DynamicResource KitFontSize2Xl}" />
         </Style>
-        <Style Selector="^:focus-visible /template/ kit|DialGauge#PART_Gauge">
+        <Style Selector="^:focus-visible /template/ kit|DialFace#PART_Gauge">
             <Setter Property="FocusBrush" Value="{DynamicResource KitBrushFocusRing}" />
         </Style>
         <Style Selector="^:disabled">
             <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
             <Setter Property="Cursor" Value="Arrow" />
         </Style>
-        <Style Selector="^:disabled /template/ kit|DialGauge#PART_Gauge">
+        <Style Selector="^:disabled /template/ kit|DialFace#PART_Gauge">
+            <Setter Property="ValueBrush" Value="{DynamicResource KitBrushDisabledForeground}" />
+        </Style>
+    </ControlTheme>
+
+    <!-- Knob shares Dial's range API but has its own tangible rotary face. -->
+    <ControlTheme x:Key="{x:Type kit:Knob}" TargetType="kit:Knob">
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" />
+        <Setter Property="Diameter" Value="80" />
+        <Setter Property="TrackThickness" Value="6" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Spacing="4">
+                    <Panel Width="{TemplateBinding Diameter}" Height="{TemplateBinding Diameter}" HorizontalAlignment="Center">
+                        <kit:KnobFace Name="PART_Gauge"
+                                      Fraction="{TemplateBinding Fraction}"
+                                      StartAngle="{TemplateBinding StartAngle}"
+                                      SweepAngle="{TemplateBinding SweepAngle}"
+                                      Thickness="{TemplateBinding TrackThickness}"
+                                      TickCount="{TemplateBinding TickCount}"
+                                      TrackBrush="{DynamicResource KitBrushSurfaceVariant}"
+                                      ValueBrush="{DynamicResource KitBrushPrimary}"
+                                      ThumbBrush="{DynamicResource KitBrushSurfaceRaised}" />
+                    </Panel>
+                    <TextBlock Text="{TemplateBinding ValueText}"
+                               FontWeight="SemiBold"
+                               HorizontalAlignment="Center"
+                               IsHitTestVisible="False"
+                               IsVisible="{TemplateBinding ShowValue}" />
+                    <TextBlock Name="PART_Label"
+                               Text="{TemplateBinding Label}"
+                               FontSize="{DynamicResource KitFontSizeSm}"
+                               FontWeight="SemiBold"
+                               Foreground="{DynamicResource KitBrushForegroundMuted}"
+                               HorizontalAlignment="Center"
+                               IsVisible="False" />
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:has-label /template/ TextBlock#PART_Label">
+            <Setter Property="IsVisible" Value="True" />
+        </Style>
+        <Style Selector="^:small">
+            <Setter Property="Diameter" Value="56" />
+            <Setter Property="TrackThickness" Value="4" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+        </Style>
+        <Style Selector="^:large">
+            <Setter Property="Diameter" Value="116" />
+            <Setter Property="TrackThickness" Value="8" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSize2Xl}" />
+        </Style>
+        <Style Selector="^:focus-visible /template/ kit|KnobFace#PART_Gauge">
+            <Setter Property="FocusBrush" Value="{DynamicResource KitBrushFocusRing}" />
+        </Style>
+        <Style Selector="^:disabled">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" />
+            <Setter Property="Cursor" Value="Arrow" />
+        </Style>
+        <Style Selector="^:disabled /template/ kit|KnobFace#PART_Gauge">
             <Setter Property="ValueBrush" Value="{DynamicResource KitBrushDisabledForeground}" />
         </Style>
     </ControlTheme>

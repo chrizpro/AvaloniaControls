@@ -4,7 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 
 namespace AvaloniaControls.ViewModels.Docs;
 
-public enum PickerExample { All, Dial, ColorPicker, ColorField }
+public enum PickerExample { All, Dial, Knob, ColorPicker, ColorField }
 
 public partial class PickersPageViewModel : ViewModelBase
 {
@@ -13,13 +13,14 @@ public partial class PickersPageViewModel : ViewModelBase
     public PickerExample Example { get; }
     public bool ShowAll => Example == PickerExample.All;
     public bool ShowDial => ShowAll || Example == PickerExample.Dial;
+    public bool ShowKnob => ShowAll || Example == PickerExample.Knob;
     public bool ShowColorPicker => ShowAll || Example == PickerExample.ColorPicker;
     public bool ShowColorField => ShowAll || Example == PickerExample.ColorField;
     public bool ShowColorOptions => ShowColorPicker || ShowColorField;
     public string Heading => Example switch
     {
-        PickerExample.Dial => "Dial", PickerExample.ColorPicker => "Color picker",
-        PickerExample.ColorField => "Color field", _ => "Dial and color",
+        PickerExample.Dial => "Dial", PickerExample.Knob => "Knob", PickerExample.ColorPicker => "Color picker",
+        PickerExample.ColorField => "Color field", _ => "Dial, knob and color",
     };
 
     public ControlSize[] Sizes { get; } = Enum.GetValues<ControlSize>();

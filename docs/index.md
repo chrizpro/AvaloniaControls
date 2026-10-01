@@ -7,8 +7,14 @@ hero:
   tagline: Bindable state, useful methods, replaceable templates, and adaptive behaviour. One token-driven assembly for desktop, mobile, and WebAssembly.
   actions:
     - theme: brand
+      text: Browse components
+      link: /components/
+    - theme: alt
       text: Get started
       link: /guide/getting-started
+    - theme: alt
+      text: Explore recipes
+      link: /recipes/
     - theme: alt
       text: How the API works
       link: /guide/api-design
@@ -31,6 +37,15 @@ features:
 The API does not force every application into either code-behind or MVVM. Bind state when it belongs
 to a view model, call a method when the view needs to do something now, and replace a template when
 the default visual structure is not yours.
+
+Browse **73 component guides**—from form fields and navigation to box plots, heat maps, and X/Y bubble maps—in the [alphabetical component catalogue](/components/).
+
+Turn those controls into application features with [Recipes](/recipes/): validated settings,
+MVVM dialogs, loading and recovery states, custom item templates, behavior overrides, reusable
+control themes, and touch-friendly layouts.
+
+Prefer code to XAML? The [C# API](/csharp/) covers code-first setup, control class contracts,
+and useful public supporting types, starting with Button and Dialog.
 
 <div class="kit-api-path" role="list" aria-label="The five parts of a Kit control API">
   <div class="kit-api-path__item" role="listitem"><strong>Properties</strong><span>describe state</span></div>

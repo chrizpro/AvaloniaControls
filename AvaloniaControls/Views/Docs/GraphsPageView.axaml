@@ -12,7 +12,7 @@
           <TextBlock Text="A focused preview with live theme and display settings."
                      Foreground="{DynamicResource KitBrushForegroundMuted}" TextWrapping="Wrap"/>
         </StackPanel>
-        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16" IsVisible="{Binding ShowAll}">
+        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16" IsVisible="{Binding ShowAll}">
           <Border Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
             <StackPanel><TextBlock Text="Bar chart" FontWeight="SemiBold"/><kit:BarChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
           </Border>
@@ -30,6 +30,15 @@
           </Border>
           <Border Grid.Row="2" Grid.Column="1" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
             <StackPanel><TextBlock Text="Scatter plot" FontWeight="SemiBold"/><kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="3" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Box plot" FontWeight="SemiBold"/><kit:BoxPlot Boxes="{Binding Quartiles}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="3" Grid.Column="1" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Heat map" FontWeight="SemiBold"/><kit:HeatMap Cells="{Binding Activity}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="4" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Bubble map" FontWeight="SemiBold"/><kit:BubbleMap Points="{Binding BubbleValues}"/></StackPanel>
           </Border>
         </Grid>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBar}">
@@ -49,6 +58,15 @@
         </Border>
         <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowScatter}">
           <kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" MarkerSize="{Binding ScatterMarkerSize}" MarkerOutlineThickness="{Binding ScatterOutlineThickness}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBox}">
+          <kit:BoxPlot Boxes="{Binding Quartiles}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" BoxWidthRatio="{Binding BoxWidthRatio}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowHeat}">
+          <kit:HeatMap Cells="{Binding Activity}" CellGap="{Binding HeatCellGap}" MinHeight="360"/>
+        </Border>
+        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBubble}">
+          <kit:BubbleMap Points="{Binding BubbleValues}" ShowGridLines="{Binding ShowGridLines}" MaximumBubbleSize="{Binding BubbleMaximumSize}" MinHeight="360"/>
         </Border>
       </StackPanel>
       <Border Grid.Column="1" Padding="18" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" VerticalAlignment="Top">
@@ -80,6 +98,9 @@
             <TextBlock Text="Marker size"/><Slider Minimum="2" Maximum="30" Value="{Binding ScatterMarkerSize}"/>
             <TextBlock Text="Outline thickness"/><Slider Minimum="0" Maximum="10" Value="{Binding ScatterOutlineThickness}"/>
           </StackPanel>
+          <StackPanel IsVisible="{Binding ShowBox}" Spacing="4"><TextBlock Text="Box width"/><Slider Minimum="0.1" Maximum="0.9" Value="{Binding BoxWidthRatio}"/></StackPanel>
+          <StackPanel IsVisible="{Binding ShowHeat}" Spacing="4"><TextBlock Text="Cell gap"/><Slider Minimum="0" Maximum="14" Value="{Binding HeatCellGap}"/></StackPanel>
+          <StackPanel IsVisible="{Binding ShowBubble}" Spacing="4"><TextBlock Text="Maximum bubble size"/><Slider Minimum="10" Maximum="70" Value="{Binding BubbleMaximumSize}"/></StackPanel>
           <TextBlock Text="The controls use the active theme colors automatically. Set Accent when a series needs a semantic color."
                      TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
         </StackPanel>

@@ -95,6 +95,21 @@ public class ButtonSnapshots
                 new KitButton { Content = "Danger", IsEnabled = false, Variant = ButtonVariant.Danger })));
     }
 
+    [AvaloniaTheory, InlineData("Light"), InlineData("Dark")]
+    public void Feedback(string theme)
+    {
+        SnapshotHarness.CaptureFigure($"button-feedback-{theme.ToLowerInvariant()}", theme, 520, 220, Stack(
+            Labelled("Elevation — flat through raised",
+                new KitButton { Content = "Flat" },
+                new KitButton { Content = "Low", Elevation = 1 },
+                new KitButton { Content = "Raised", Elevation = 2 },
+                new KitButton { Content = "High", Elevation = 4 }),
+            Labelled("Feedback and a custom loading slot",
+                new KitButton { Content = "Click me", IsRippleEnabled = true, Elevation = 2 },
+                new KitButton { Content = "Save", IsLoading = true, LoadingContent = "…" },
+                new KitButton { Content = "No motion", IsAnimationEnabled = false })));
+    }
+
     private static StackPanel Stack(params Control[] groups)
     {
         var panel = new StackPanel { Spacing = 18, Margin = new Thickness(24) };

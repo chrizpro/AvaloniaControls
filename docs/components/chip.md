@@ -1,4 +1,22 @@
 # Chip
+## Surface and interaction options
+
+Inspired by [MUI Chip](https://mui.com/material-ui/api/chip/), chips separate appearance, activation, and removal.
+
+```xml
+<kit:Chip Content="Recipient" Variant="Filled" Size="Small"
+          IsSelectable="False" IsRemovable="True" RemoveIcon="−" />
+```
+
+<Api :rows="[
+  { name: 'Variant', type: 'ChipVariant', default: 'Outlined', summary: 'Outlined or Filled surface.' },
+  { name: 'Size', type: 'ControlSize', default: 'Medium', summary: 'Small, Medium, or Large. Touch mode preserves a 44px minimum hit target.' },
+  { name: 'IsClickable', type: 'bool', default: 'true', summary: 'Allows body activation; removal remains independently available.' },
+  { name: 'IconTemplate', type: 'IDataTemplate?', summary: 'Custom rendering for Icon.' },
+  { name: 'RemoveIcon / RemoveIconTemplate', type: 'object? / IDataTemplate?', summary: 'Customize the removal affordance; default icon is ×.' },
+]" />
+
+Call `Invoke()` to activate programmatically; it checks enabled state, clickability, and command availability. A focused removable chip supports Delete and Backspace through `RequestRemove()`. Removal never toggles `IsChecked`; the application still owns removal from the collection.
 
 A `Chip` is a compact pill for a filter, a choice, or an entered value.
 

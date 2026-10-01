@@ -9,9 +9,24 @@ namespace AvaloniaControls.Kit.Controls;
 /// <summary>A horizontal determinate or indeterminate progress indicator.</summary>
 [TemplatePart("PART_Track", typeof(Border))]
 [TemplatePart("PART_Value", typeof(Border))]
-[PseudoClasses(":indeterminate", ":has-header")]
+[PseudoClasses(":indeterminate", ":animated", ":has-header")]
 public class LinearProgress : TemplatedControl
 {
+    /// <summary>Defines the <see cref="IsAnimationEnabled"/> property.</summary>
+    public static readonly StyledProperty<bool> IsAnimationEnabledProperty = AvaloniaProperty.Register<LinearProgress, bool>(nameof(IsAnimationEnabled), true);
+    /// <summary>Allows indeterminate sweep animation.</summary>
+    public bool IsAnimationEnabled { get => GetValue(IsAnimationEnabledProperty); set => SetValue(IsAnimationEnabledProperty, value); }
+
+    /// <summary>Defines the <see cref="TrackBrush"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Media.IBrush?> TrackBrushProperty = AvaloniaProperty.Register<LinearProgress, Avalonia.Media.IBrush?>(nameof(TrackBrush), null);
+    /// <summary>Brush for the unfilled track.</summary>
+    public Avalonia.Media.IBrush? TrackBrush { get => GetValue(TrackBrushProperty); set => SetValue(TrackBrushProperty, value); }
+
+    /// <summary>Defines the <see cref="ValueFormat"/> property.</summary>
+    public static readonly StyledProperty<string> ValueFormatProperty = AvaloniaProperty.Register<LinearProgress, string>(nameof(ValueFormat), "{0:0}%");
+    /// <summary>Composite format for the normalized percentage.</summary>
+    public string ValueFormat { get => GetValue(ValueFormatProperty); set => SetValue(ValueFormatProperty, value); }
+
     /// <summary>Defines the <see cref="Minimum"/> property.</summary>
     public static readonly StyledProperty<double> MinimumProperty = AvaloniaProperty.Register<LinearProgress, double>(nameof(Minimum));
     /// <summary>Defines the <see cref="Maximum"/> property.</summary>
@@ -89,8 +104,8 @@ public LinearProgress() => UpdatePseudoClasses();
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == IsIndeterminateProperty || change.Property == LabelProperty || change.Property == ShowValueProperty) UpdatePseudoClasses();
-        if (change.Property == ValueProperty || change.Property == MinimumProperty || change.Property == MaximumProperty || change.Property == IsIndeterminateProperty) UpdateFill();
+        if (change.Property == IsIndeterminateProperty || change.Property == LabelProperty || change.Property == ShowValueProperty || change.Property == IsAnimationEnabledProperty) UpdatePseudoClasses();
+        if (change.Property == ValueProperty || change.Property == MinimumProperty || change.Property == MaximumProperty || change.Property == IsIndeterminateProperty || change.Property == ValueFormatProperty) UpdateFill();
         if (change.Property == ValueProperty && !IsIndeterminate && Value >= Maximum) OnCompleted();
     }
 
@@ -103,7 +118,8 @@ public LinearProgress() => UpdatePseudoClasses();
     // width of the track, and binding Width to Value made 50 mean fifty pixels rather than half.
     private void UpdateFill()
     {
-        ValueText = Math.Round(Fraction * 100).ToString(CultureInfo.CurrentCulture) + "%";
+        try { ValueText = string.Format(CultureInfo.CurrentCulture, ValueFormat, Fraction * 100); }
+        catch (FormatException) { ValueText = Math.Round(Fraction * 100).ToString(CultureInfo.CurrentCulture) + "%"; }
 
         if (_fill is null)
         {
@@ -123,8 +139,7 @@ public LinearProgress() => UpdatePseudoClasses();
     private void UpdatePseudoClasses()
     {
         PseudoClasses.Set(":indeterminate", IsIndeterminate);
+        PseudoClasses.Set(":animated", IsAnimationEnabled);
         PseudoClasses.Set(":has-header", !string.IsNullOrWhiteSpace(Label) || ShowValue);
     }
 }
-
-

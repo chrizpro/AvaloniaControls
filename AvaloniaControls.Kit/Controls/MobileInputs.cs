@@ -5,23 +5,60 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Primitives;
+using Avalonia.Controls.Templates;
 using Avalonia.Input;
 using Avalonia.Input.TextInput;
 using Avalonia.Interactivity;
+using AvaloniaControls.Kit.Adaptive;
 
 namespace AvaloniaControls.Kit.Controls;
+
+/// <summary>The surface treatment of a chip.</summary>
+public enum ChipVariant
+{
+    /// <summary>A transparent surface with an outline.</summary>
+    Outlined,
+    /// <summary>A solid neutral surface.</summary>
+    Filled,
+}
 
 /// <summary>
 /// A compact pill for a filter, a choice or an entered value. Toggles like a filter chip by default;
 /// turn <see cref="IsSelectable"/> off and <see cref="IsRemovable"/> on for an input chip.
 /// </summary>
 [TemplatePart("PART_RemoveButton", typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":has-icon", ":removable")]
+[PseudoClasses(":has-icon", ":removable", ":filled", ":small", ":large", ":clickable", ":touch")]
 public class Chip : ToggleButton
 {
     /// <summary>Defines the <see cref="Icon"/> property.</summary>
     public static readonly StyledProperty<object?> IconProperty =
         AvaloniaProperty.Register<Chip, object?>(nameof(Icon));
+
+    /// <summary>Defines the <see cref="Variant"/> property.</summary>
+    public static readonly StyledProperty<ChipVariant> VariantProperty = AvaloniaProperty.Register<Chip, ChipVariant>(nameof(Variant));
+    /// <summary>Defines the <see cref="Size"/> property.</summary>
+    public static readonly StyledProperty<ControlSize> SizeProperty = AvaloniaProperty.Register<Chip, ControlSize>(nameof(Size), ControlSize.Medium);
+    /// <summary>Defines the <see cref="IsClickable"/> property.</summary>
+    public static readonly StyledProperty<bool> IsClickableProperty = AvaloniaProperty.Register<Chip, bool>(nameof(IsClickable), true);
+    /// <summary>Defines the <see cref="IconTemplate"/> property.</summary>
+    public static readonly StyledProperty<IDataTemplate?> IconTemplateProperty = AvaloniaProperty.Register<Chip, IDataTemplate?>(nameof(IconTemplate));
+    /// <summary>Defines the <see cref="RemoveIcon"/> property.</summary>
+    public static readonly StyledProperty<object?> RemoveIconProperty = AvaloniaProperty.Register<Chip, object?>(nameof(RemoveIcon), "×");
+    /// <summary>Defines the <see cref="RemoveIconTemplate"/> property.</summary>
+    public static readonly StyledProperty<IDataTemplate?> RemoveIconTemplateProperty = AvaloniaProperty.Register<Chip, IDataTemplate?>(nameof(RemoveIconTemplate));
+
+    /// <summary>Outlined or filled treatment. Defaults to Outlined.</summary>
+    public ChipVariant Variant { get => GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
+    /// <summary>Small, medium, or large sizing. Touch targets remain at least 44 pixels.</summary>
+    public ControlSize Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+    /// <summary>Allows body activation and selection. Removal remains independent.</summary>
+    public bool IsClickable { get => GetValue(IsClickableProperty); set => SetValue(IsClickableProperty, value); }
+    /// <summary>Template for the leading icon or avatar content.</summary>
+    public IDataTemplate? IconTemplate { get => GetValue(IconTemplateProperty); set => SetValue(IconTemplateProperty, value); }
+    /// <summary>Content of the remove affordance, default ×.</summary>
+    public object? RemoveIcon { get => GetValue(RemoveIconProperty); set => SetValue(RemoveIconProperty, value); }
+    /// <summary>Template for the remove affordance.</summary>
+    public IDataTemplate? RemoveIconTemplate { get => GetValue(RemoveIconTemplateProperty); set => SetValue(RemoveIconTemplateProperty, value); }
 
     /// <summary>Defines the <see cref="IsSelectable"/> property.</summary>
     public static readonly StyledProperty<bool> IsSelectableProperty =
@@ -44,9 +81,34 @@ public class Chip : ToggleButton
         RoutedEvent.Register<Chip, RoutedEventArgs>(nameof(Removed), RoutingStrategies.Bubble);
 
     private Avalonia.Controls.Button? _remove;
+    private readonly AdaptiveWatcher _adaptive;
 
     /// <summary>Creates a <see cref="Chip"/>.</summary>
-    public Chip() => UpdatePseudoClasses();
+    public Chip() { _adaptive = new AdaptiveWatcher(this, UpdatePseudoClasses); UpdatePseudoClasses(); }
+
+    /// <summary>Activates the chip through its normal click/command path.</summary>
+    public bool Invoke()
+    {
+        if (!IsClickable || !IsEffectivelyEnabled || Command?.CanExecute(CommandParameter) == false) return false;
+        OnClick();
+        return true;
+    }
+
+    /// <inheritdoc />
+    protected override void OnClick() { if (IsClickable) base.OnClick(); }
+
+    /// <inheritdoc />
+    protected override void OnKeyUp(KeyEventArgs e)
+    {
+        if (IsFocused && (e.Key is Key.Delete or Key.Back) && RequestRemove()) { e.Handled = true; return; }
+        base.OnKeyUp(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e) { base.OnAttachedToVisualTree(e); _adaptive.Attach(); UpdatePseudoClasses(); }
+
+    /// <inheritdoc />
+    protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e) { _adaptive.Detach(); base.OnDetachedFromVisualTree(e); }
 
     /// <summary>Raised when the remove button is pressed. The chip does not remove itself.</summary>
     public event EventHandler<RoutedEventArgs> Removed
@@ -128,7 +190,9 @@ public class Chip : ToggleButton
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == IconProperty || change.Property == IsRemovableProperty)
+        if (AdaptiveWatcher.IsAdaptiveProperty(change.Property)) _adaptive.Refresh();
+        if (change.Property == IconProperty || change.Property == IsRemovableProperty ||
+            change.Property == VariantProperty || change.Property == SizeProperty || change.Property == IsClickableProperty)
         {
             UpdatePseudoClasses();
         }
@@ -146,6 +210,11 @@ public class Chip : ToggleButton
     {
         PseudoClasses.Set(":has-icon", Icon is not null);
         PseudoClasses.Set(":removable", IsRemovable);
+        PseudoClasses.Set(":filled", Variant == ChipVariant.Filled);
+        PseudoClasses.Set(":small", Size == ControlSize.Small);
+        PseudoClasses.Set(":large", Size == ControlSize.Large);
+        PseudoClasses.Set(":clickable", IsClickable);
+        PseudoClasses.Set(":touch", _adaptive.IsTouch);
     }
 }
 

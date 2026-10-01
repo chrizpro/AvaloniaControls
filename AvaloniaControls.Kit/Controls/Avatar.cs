@@ -6,9 +6,24 @@ using Avalonia.Media;
 namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>A person or entity representation with image, initials fallback, and optional presence status.</summary>
-[PseudoClasses(":small", ":medium", ":large", ":circle", ":square", ":has-source", ":has-status", ":status-success", ":status-warning", ":status-danger")]
+[PseudoClasses(":small", ":medium", ":large", ":circle", ":square", ":has-source", ":has-fallback", ":has-status", ":status-success", ":status-warning", ":status-danger")]
 public class Avatar : ContentControl
 {
+    /// <summary>Defines the <see cref="ImageStretch"/> property.</summary>
+    public static readonly StyledProperty<Stretch> ImageStretchProperty = AvaloniaProperty.Register<Avatar, Stretch>(nameof(ImageStretch), Stretch.UniformToFill);
+    /// <summary>Scaling applied to the avatar image.</summary>
+    public Stretch ImageStretch { get => GetValue(ImageStretchProperty); set => SetValue(ImageStretchProperty, value); }
+
+    /// <summary>Defines the <see cref="FallbackContent"/> property.</summary>
+    public static readonly StyledProperty<object?> FallbackContentProperty = AvaloniaProperty.Register<Avatar, object?>(nameof(FallbackContent), null);
+    /// <summary>Content used instead of initials when there is no image.</summary>
+    public object? FallbackContent { get => GetValue(FallbackContentProperty); set => SetValue(FallbackContentProperty, value); }
+
+    /// <summary>Defines the <see cref="FallbackContentTemplate"/> property.</summary>
+    public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> FallbackContentTemplateProperty = AvaloniaProperty.Register<Avatar, Avalonia.Controls.Templates.IDataTemplate?>(nameof(FallbackContentTemplate), null);
+    /// <summary>Template for fallback content.</summary>
+    public Avalonia.Controls.Templates.IDataTemplate? FallbackContentTemplate { get => GetValue(FallbackContentTemplateProperty); set => SetValue(FallbackContentTemplateProperty, value); }
+
     /// <summary>Defines the <see cref="Source"/> property.</summary>
     public static readonly StyledProperty<IImage?> SourceProperty = AvaloniaProperty.Register<Avatar, IImage?>(nameof(Source));
     /// <summary>Defines the <see cref="Initials"/> property.</summary>
@@ -41,7 +56,7 @@ public class Avatar : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property is var property && (property == SourceProperty || property == SizeProperty || property == ShapeProperty || property == StatusProperty))
+        if (change.Property is var property && (property == SourceProperty || property == SizeProperty || property == ShapeProperty || property == StatusProperty || property == FallbackContentProperty))
         {
             UpdatePseudoClasses();
         }
@@ -55,6 +70,7 @@ public class Avatar : ContentControl
         PseudoClasses.Set(":circle", Shape == AvatarShape.Circle);
         PseudoClasses.Set(":square", Shape == AvatarShape.Square);
         PseudoClasses.Set(":has-source", Source is not null);
+        PseudoClasses.Set(":has-fallback", FallbackContent is not null);
         PseudoClasses.Set(":has-status", Status != AvatarStatus.None);
         PseudoClasses.Set(":status-success", Status == AvatarStatus.Success);
         PseudoClasses.Set(":status-warning", Status == AvatarStatus.Warning);

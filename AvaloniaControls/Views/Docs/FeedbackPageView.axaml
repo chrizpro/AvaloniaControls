@@ -11,7 +11,7 @@
                      Description="Choose a primitive, adjust its public properties, then copy the XAML produced by that exact state."
                      Xaml="{Binding Xaml}">
         <docs:Playground.Preview>
-            <Grid Width="460" MaxWidth="460">
+            <Grid MaxWidth="460">
                 <kit:ListItem IsVisible="{Binding IsListItem}" Content="{Binding Content}"
                               LeadingContent="{Binding LeadingContent}" SupportingText="{Binding SupportingText}"
                               TrailingContent="{Binding TrailingContent}" IsSelected="{Binding IsSelected}" />
@@ -22,8 +22,11 @@
                            Content="{Binding Content}" IsDot="{Binding IsDot}" />
                 <kit:LinearProgress IsVisible="{Binding IsProgress}" Value="{Binding ProgressValue}"
                                     IsIndeterminate="{Binding IsIndeterminate}" />
-                <kit:Snackbar IsVisible="{Binding IsSnackbar}" Content="{Binding Content}"
-                              ActionText="{Binding ActionText}" IsOpen="{Binding IsOpen}" />
+                <kit:Snackbar Name="SnackbarPreview" IsVisible="{Binding IsSnackbar}" Content="{Binding Content}"
+                              ActionText="{Binding ActionText}" IsOpen="{Binding IsOpen}"
+                              AutoHideDuration="{Binding AutoHideDuration}" PauseOnPointerOver="{Binding PauseOnPointerOver}"
+                              PauseOnFocus="{Binding PauseOnFocus}" CloseOnEscape="{Binding CloseOnEscape}"
+                              IsFullWidth="{Binding SnackbarFullWidth}" DismissOnAction="{Binding DismissOnAction}" />
                 <kit:Tooltip IsVisible="{Binding IsTooltip}" HorizontalAlignment="Center"
                              Content="{Binding Content}" />
             </Grid>
@@ -70,6 +73,13 @@
                         <TextBox Text="{Binding ActionText}" />
                     </docs:PropRow>
                     <docs:PropRow Label="IsOpen"><CheckBox IsChecked="{Binding IsOpen}" Content="Open" /></docs:PropRow>
+                    <docs:PropRow Label="AutoHideDuration" Hint="Seconds; zero leaves the message open."><Slider Minimum="0" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding AutoHideSeconds}" /></docs:PropRow>
+                    <docs:PropRow Label="PauseOnPointerOver"><CheckBox IsChecked="{Binding PauseOnPointerOver}" Content="Pause on hover" /></docs:PropRow>
+                    <docs:PropRow Label="PauseOnFocus"><CheckBox IsChecked="{Binding PauseOnFocus}" Content="Pause during keyboard interaction" /></docs:PropRow>
+                    <docs:PropRow Label="CloseOnEscape"><CheckBox IsChecked="{Binding CloseOnEscape}" Content="Escape closes" /></docs:PropRow>
+                    <docs:PropRow Label="DismissOnAction"><CheckBox IsChecked="{Binding DismissOnAction}" Content="Action closes" /></docs:PropRow>
+                    <docs:PropRow Label="IsFullWidth"><CheckBox IsChecked="{Binding SnackbarFullWidth}" Content="Stretch the message" /></docs:PropRow>
+                    <kit:Button Content="Show / restart message" Command="{Binding ReopenSnackbarCommand}" CommandParameter="{Binding #SnackbarPreview}" />
                 </StackPanel>
             </StackPanel>
         </docs:Playground.Options>

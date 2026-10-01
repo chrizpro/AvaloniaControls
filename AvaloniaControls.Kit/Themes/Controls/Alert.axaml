@@ -6,16 +6,18 @@
     <Setter Property="Template">
       <ControlTemplate>
         <Border Name="PART_Root" Background="{DynamicResource KitBrushPrimarySubtle}" BorderBrush="{DynamicResource KitBrushPrimary}" BorderThickness="{DynamicResource KitBorderThin}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
-          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="10">
+          <Grid ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="10">
             <TextBlock Name="PART_InfoIcon" Text="i" FontWeight="Bold" VerticalAlignment="Top" />
             <TextBlock Name="PART_SuccessIcon" Text="✓" FontWeight="Bold" VerticalAlignment="Top" IsVisible="False" />
             <TextBlock Name="PART_WarningIcon" Text="!" FontWeight="Bold" VerticalAlignment="Top" IsVisible="False" />
             <TextBlock Name="PART_ErrorIcon" Text="!" FontWeight="Bold" VerticalAlignment="Top" IsVisible="False" />
+            <ContentPresenter Name="PART_CustomIcon" Content="{TemplateBinding Icon}" ContentTemplate="{TemplateBinding IconTemplate}" VerticalAlignment="Top" IsVisible="False" />
             <StackPanel Grid.Column="1" Spacing="3">
               <TextBlock Name="PART_Title" Text="{TemplateBinding Title}" FontWeight="SemiBold" IsVisible="False" TextWrapping="Wrap" />
-              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" />
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextWrapping="Wrap" TextElement.Foreground="{TemplateBinding Foreground}" />
             </StackPanel>
-            <Button Name="PART_CloseButton" Grid.Column="2" Content="×" Padding="4,0" Background="Transparent" BorderThickness="0" IsVisible="False" />
+            <ContentPresenter Name="PART_Action" Grid.Column="2" Content="{TemplateBinding ActionContent}" ContentTemplate="{TemplateBinding ActionContentTemplate}" VerticalAlignment="Center" IsVisible="False" />
+            <Button Name="PART_CloseButton" Grid.Column="3" Content="×" AutomationProperties.Name="{TemplateBinding CloseButtonText}" Padding="4,0" Background="Transparent" BorderThickness="0" IsVisible="False" />
           </Grid>
         </Border>
       </ControlTemplate>
@@ -27,10 +29,12 @@
     <Style Selector="^:success /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushSuccessSubtle}" /><Setter Property="BorderBrush" Value="{DynamicResource KitBrushSuccess}" /></Style>
     <Style Selector="^:warning /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushWarningSubtle}" /><Setter Property="BorderBrush" Value="{DynamicResource KitBrushWarning}" /></Style>
     <Style Selector="^:error /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushDangerSubtle}" /><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
-    <Style Selector="^:success /template/ TextBlock#PART_InfoIcon"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:success /template/ TextBlock#PART_InfoIcon, ^:warning /template/ TextBlock#PART_InfoIcon, ^:error /template/ TextBlock#PART_InfoIcon"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="^:success /template/ TextBlock#PART_SuccessIcon, ^:warning /template/ TextBlock#PART_WarningIcon, ^:error /template/ TextBlock#PART_ErrorIcon"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="^:has-title /template/ TextBlock#PART_Title, ^:closable /template/ Button#PART_CloseButton"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="^:dismissed"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:custom-icon /template/ TextBlock#PART_InfoIcon, ^:custom-icon /template/ TextBlock#PART_SuccessIcon, ^:custom-icon /template/ TextBlock#PART_WarningIcon, ^:custom-icon /template/ TextBlock#PART_ErrorIcon, ^:no-icon /template/ TextBlock#PART_InfoIcon, ^:no-icon /template/ TextBlock#PART_SuccessIcon, ^:no-icon /template/ TextBlock#PART_WarningIcon, ^:no-icon /template/ TextBlock#PART_ErrorIcon"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:custom-icon:not(:no-icon) /template/ ContentPresenter#PART_CustomIcon, ^:has-action /template/ ContentPresenter#PART_Action"><Setter Property="IsVisible" Value="True" /></Style>
   </ControlTheme>
 </ResourceDictionary>
 

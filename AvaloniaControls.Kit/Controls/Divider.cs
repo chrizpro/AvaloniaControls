@@ -10,6 +10,16 @@ namespace AvaloniaControls.Kit.Controls;
 [PseudoClasses(":horizontal", ":vertical", ":has-label")]
 public class Divider : TemplatedControl
 {
+    /// <summary>Defines the <see cref="LineThickness"/> property.</summary>
+    public static readonly StyledProperty<double> LineThicknessProperty = AvaloniaProperty.Register<Divider, double>(nameof(LineThickness), 1d, coerce: (_, value) => double.IsFinite(value) ? Math.Max(0, value) : 0);
+    /// <summary>Thickness of the separator in device-independent pixels.</summary>
+    public double LineThickness { get => GetValue(LineThicknessProperty); set => SetValue(LineThicknessProperty, value); }
+
+    /// <summary>Defines the <see cref="LabelAlignment"/> property.</summary>
+    public static readonly StyledProperty<HorizontalAlignment> LabelAlignmentProperty = AvaloniaProperty.Register<Divider, HorizontalAlignment>(nameof(LabelAlignment), HorizontalAlignment.Center);
+    /// <summary>Positions the label at the left, center, or right of the line.</summary>
+    public HorizontalAlignment LabelAlignment { get => GetValue(LabelAlignmentProperty); set => SetValue(LabelAlignmentProperty, value); }
+
     /// <summary>Defines the <see cref="Orientation"/> property.</summary>
     public static readonly StyledProperty<Orientation> OrientationProperty =
         AvaloniaProperty.Register<Divider, Orientation>(nameof(Orientation));
@@ -33,10 +43,26 @@ public class Divider : TemplatedControl
     /// <summary>Creates a horizontal divider.</summary>
     public Divider() => UpdatePseudoClasses();
 
+    private Grid? _labelGrid;
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        base.OnApplyTemplate(e);
+        _labelGrid = e.NameScope.Find<Grid>("PART_LabelGrid");
+        UpdateLabelAlignment();
+    }
+    private void UpdateLabelAlignment()
+    {
+        if (_labelGrid is null) return;
+        _labelGrid.ColumnDefinitions[0].Width = LabelAlignment == HorizontalAlignment.Left ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+        _labelGrid.ColumnDefinitions[2].Width = LabelAlignment == HorizontalAlignment.Right ? new GridLength(0) : new GridLength(1, GridUnitType.Star);
+    }
+
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == LabelAlignmentProperty) UpdateLabelAlignment();
         if (change.Property == OrientationProperty || change.Property == LabelProperty) UpdatePseudoClasses();
     }
 
@@ -47,5 +73,3 @@ public class Divider : TemplatedControl
         PseudoClasses.Set(":has-label", Orientation == Orientation.Horizontal && !string.IsNullOrWhiteSpace(Label));
     }
 }
-
-

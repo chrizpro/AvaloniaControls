@@ -2,6 +2,10 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Metadata;
 using Avalonia.Controls.Templates;
+using Avalonia.Controls.Primitives;
+using Avalonia.Input;
+using Avalonia.Media;
+using AvaloniaControls.Kit.Primitives;
 
 using AvaloniaControls.Kit.Adaptive;
 
@@ -16,7 +20,9 @@ namespace AvaloniaControls.Kit.Controls;
 /// <c>CommandParameter</c>, <c>Click</c>, <c>ClickMode</c>, <c>IsDefault</c> and <c>IsCancel</c> all
 /// behave exactly as consumers already expect.
 /// </remarks>
+[TemplatePart("PART_Ripple", typeof(RipplePresenter))]
 [PseudoClasses(":filled", ":tonal", ":outlined", ":text", ":danger", ":danger-outlined",
+    ":elev-0", ":elev-1", ":elev-2", ":elev-3", ":elev-4", ":no-animation", ":custom-loading",
     ":small", ":medium", ":large", ":loading", ":icon-only", ":has-icon", ":icon-right", ":pill", ":square",
     ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer")]
 public class Button : Avalonia.Controls.Button
@@ -52,6 +58,35 @@ public class Button : Avalonia.Controls.Button
     /// <summary>Defines the <see cref="IsFullWidth"/> property.</summary>
     public static readonly StyledProperty<bool> IsFullWidthProperty =
         AvaloniaProperty.Register<Button, bool>(nameof(IsFullWidth));
+
+    /// <summary>Defines the <see cref="Elevation"/> property.</summary>
+    public static readonly StyledProperty<int> ElevationProperty = AvaloniaProperty.Register<Button, int>(nameof(Elevation), 0, coerce: (_, value) => Math.Clamp(value, 0, 4));
+    /// <summary>Defines the <see cref="IsRippleEnabled"/> property.</summary>
+    public static readonly StyledProperty<bool> IsRippleEnabledProperty = AvaloniaProperty.Register<Button, bool>(nameof(IsRippleEnabled));
+    /// <summary>Defines the <see cref="IsAnimationEnabled"/> property.</summary>
+    public static readonly StyledProperty<bool> IsAnimationEnabledProperty = AvaloniaProperty.Register<Button, bool>(nameof(IsAnimationEnabled), true);
+    /// <summary>Defines the <see cref="RippleBrush"/> property.</summary>
+    public static readonly StyledProperty<IBrush?> RippleBrushProperty = AvaloniaProperty.Register<Button, IBrush?>(nameof(RippleBrush));
+    /// <summary>Defines the <see cref="LoadingContent"/> property.</summary>
+    public static readonly StyledProperty<object?> LoadingContentProperty = AvaloniaProperty.Register<Button, object?>(nameof(LoadingContent));
+    /// <summary>Defines the <see cref="LoadingContentTemplate"/> property.</summary>
+    public static readonly StyledProperty<IDataTemplate?> LoadingContentTemplateProperty = AvaloniaProperty.Register<Button, IDataTemplate?>(nameof(LoadingContentTemplate));
+
+    /// <summary>Shadow depth from zero (flat) to four. Defaults to zero.</summary>
+    public int Elevation { get => GetValue(ElevationProperty); set => SetValue(ElevationProperty, value); }
+    /// <summary>Plays an activation ripple for pointer, keyboard, and Invoke activation. Defaults to false.</summary>
+    public bool IsRippleEnabled { get => GetValue(IsRippleEnabledProperty); set => SetValue(IsRippleEnabledProperty, value); }
+    /// <summary>Enables surface transitions and activation ripples. Disable for reduced motion; focus feedback remains visible.</summary>
+    public bool IsAnimationEnabled { get => GetValue(IsAnimationEnabledProperty); set => SetValue(IsAnimationEnabledProperty, value); }
+    /// <summary>Overrides the ripple color. The default template uses the foreground when null.</summary>
+    public IBrush? RippleBrush { get => GetValue(RippleBrushProperty); set => SetValue(RippleBrushProperty, value); }
+    /// <summary>Optional replacement for the loading spinner, without changing activation protection.</summary>
+    public object? LoadingContent { get => GetValue(LoadingContentProperty); set => SetValue(LoadingContentProperty, value); }
+    /// <summary>Template for the optional loading content.</summary>
+    public IDataTemplate? LoadingContentTemplate { get => GetValue(LoadingContentTemplateProperty); set => SetValue(LoadingContentTemplateProperty, value); }
+
+    private RipplePresenter? _ripple;
+    private Point? _pointerOrigin;
 
     /// <summary>How much visual weight the button carries. Defaults to <see cref="ButtonVariant.Filled"/>.</summary>
     public ButtonVariant Variant
@@ -151,6 +186,8 @@ public class Button : Avalonia.Controls.Button
     /// <inheritdoc />
     protected override void OnDetachedFromVisualTree(VisualTreeAttachmentEventArgs e)
     {
+        _pointerOrigin = null;
+        _ripple?.Stop();
         base.OnDetachedFromVisualTree(e);
         _adaptive.Detach();
     }
@@ -165,8 +202,30 @@ public class Button : Avalonia.Controls.Button
             return;
         }
 
+        if (CanInvoke && IsAnimationEnabled && IsRippleEnabled) _ripple?.Play(_pointerOrigin);
         base.OnClick();
     }
+
+    /// <inheritdoc />
+    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
+    {
+        _ripple?.Stop();
+        base.OnApplyTemplate(e);
+        _ripple = e.NameScope.Find<RipplePresenter>("PART_Ripple");
+    }
+
+    /// <inheritdoc />
+    protected override void OnPointerPressed(PointerPressedEventArgs e)
+    {
+        _pointerOrigin = _ripple is null ? null : e.GetPosition(_ripple);
+        base.OnPointerPressed(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnPointerReleased(PointerReleasedEventArgs e) { base.OnPointerReleased(e); _pointerOrigin = null; }
+
+    /// <inheritdoc />
+    protected override void OnPointerCaptureLost(PointerCaptureLostEventArgs e) { _pointerOrigin = null; base.OnPointerCaptureLost(e); }
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
@@ -184,10 +243,16 @@ public class Button : Avalonia.Controls.Button
             change.Property == IsLoadingProperty ||
             change.Property == IconProperty ||
             change.Property == IconPlacementProperty ||
-            change.Property == ContentProperty)
+            change.Property == ContentProperty || change.Property == ElevationProperty ||
+            change.Property == IsAnimationEnabledProperty || change.Property == LoadingContentProperty)
         {
             UpdatePseudoClasses();
         }
+
+        if ((change.Property == IsAnimationEnabledProperty && !IsAnimationEnabled) ||
+            (change.Property == IsRippleEnabledProperty && !IsRippleEnabled) ||
+            (change.Property == IsLoadingProperty && IsLoading) ||
+            (change.Property == IsEnabledProperty && !IsEnabled)) _ripple?.Stop();
 
         if (change.Property == IsFullWidthProperty)
         {
@@ -199,6 +264,9 @@ public class Button : Avalonia.Controls.Button
 
     private void UpdatePseudoClasses()
     {
+        for (var i = 0; i <= 4; i++) PseudoClasses.Set($":elev-{i}", Elevation == i);
+        PseudoClasses.Set(":no-animation", !IsAnimationEnabled);
+        PseudoClasses.Set(":custom-loading", LoadingContent is not null);
 
         PseudoClasses.Set(":width-compact", _adaptive.FormFactor == FormFactor.Compact);
         PseudoClasses.Set(":width-medium", _adaptive.FormFactor == FormFactor.Medium);

@@ -8,11 +8,11 @@ using Avalonia.Media;
 
 namespace AvaloniaControls.Kit.Controls;
 
-/// <summary>A rotary knob: a bounded value set by dragging around an arc.</summary>
+/// <summary>An instrument dial: a bounded value read against a scale and needle.</summary>
 /// <remarks>
 /// Derives from <see cref="RangeBase"/>, so <c>Minimum</c>, <c>Maximum</c>, <c>Value</c>,
 /// <c>SmallChange</c> and <c>LargeChange</c> are the framework's. The value follows the angle of the
-/// pointer from the centre rather than its distance travelled, so the thumb stays under the finger.
+/// pointer from the centre rather than its distance travelled.
 /// </remarks>
 [TemplatePart("PART_Gauge", typeof(DialGauge))]
 [PseudoClasses(":small", ":medium", ":large", ":has-label", ":dragging")]
@@ -369,7 +369,7 @@ public class Dial : RangeBase
     }
 }
 
-/// <summary>The drawn face of a <see cref="Dial"/>: a track arc, the filled part of it, tick marks and a thumb.</summary>
+/// <summary>Shared drawing properties for rotary range faces. The original ring face remains available to custom themes.</summary>
 public class DialGauge : Control
 {
     /// <summary>Defines the <see cref="Fraction"/> property.</summary>
@@ -523,13 +523,13 @@ public class DialGauge : Control
         context.DrawEllipse(ThumbBrush, new Pen(ValueBrush, 2), position, thumb, thumb);
     }
 
-    private static Point At(Point center, double radius, double degrees)
+    private protected static Point At(Point center, double radius, double degrees)
     {
         var radians = degrees * Math.PI / 180;
         return new Point(center.X + radius * Math.Sin(radians), center.Y - radius * Math.Cos(radians));
     }
 
-    private static StreamGeometry Arc(Point center, double radius, double start, double sweep)
+    private protected static StreamGeometry Arc(Point center, double radius, double start, double sweep)
     {
         var geometry = new StreamGeometry();
         using var path = geometry.Open();
@@ -537,5 +537,86 @@ public class DialGauge : Control
         path.ArcTo(At(center, radius, start + sweep), new Size(radius, radius), 0, sweep > 180, SweepDirection.Clockwise);
         path.EndFigure(false);
         return geometry;
+    }
+}
+
+/// <summary>A physical rotary control with a raised disc and a short indicator on its face.</summary>
+public class Knob : Dial
+{
+    /// <summary>Requests a value through the inherited range, snapping, and policy.</summary>
+    public bool SetKnobValue(double value) => SetDialValue(value);
+
+    /// <inheritdoc />
+    protected override Type StyleKeyOverride => typeof(Knob);
+}
+
+/// <summary>The needle and scale drawn for a <see cref="Dial"/>.</summary>
+public class DialFace : DialGauge
+{
+    /// <inheritdoc />
+    public override void Render(DrawingContext context)
+    {
+        var size = Bounds.Size;
+        context.DrawEllipse(Brushes.Transparent, null, new Rect(size));
+        var center = new Point(size.Width / 2, size.Height / 2);
+        var radius = Math.Min(size.Width, size.Height) / 2 - 5;
+        if (radius <= 0) return;
+
+        var sweep = Math.Min(SweepAngle, 359.9);
+        var scaleRadius = radius - Thickness / 2;
+        context.DrawGeometry(null, new Pen(TrackBrush, Math.Max(2, Thickness / 2), lineCap: PenLineCap.Round),
+            Arc(center, scaleRadius, StartAngle, sweep));
+        if (Fraction > 0)
+            context.DrawGeometry(null, new Pen(ValueBrush, Math.Max(2, Thickness / 2), lineCap: PenLineCap.Round),
+                Arc(center, scaleRadius, StartAngle, sweep * Fraction));
+
+        var ticks = TickCount > 1 ? TickCount : 11;
+        ticks = Math.Min(ticks, 121);
+        for (var i = 0; i < ticks; i++)
+        {
+            var major = i == 0 || i == ticks - 1 || i % Math.Max(1, (ticks - 1) / 5) == 0;
+            var outer = radius - Thickness - 6;
+            var inner = outer - (major ? 9 : 5);
+            var angle = StartAngle + sweep * i / (ticks - 1);
+            context.DrawLine(new Pen(i <= Fraction * (ticks - 1) ? ValueBrush : TrackBrush,
+                major ? 2 : 1.25, lineCap: PenLineCap.Round), At(center, inner, angle), At(center, outer, angle));
+        }
+
+        var needleAngle = StartAngle + sweep * Fraction;
+        var tip = At(center, radius * 0.65, needleAngle);
+        var tail = At(center, -radius * 0.12, needleAngle);
+        context.DrawLine(new Pen(ValueBrush, Math.Max(2.5, Thickness * 0.48), lineCap: PenLineCap.Round), tail, tip);
+        context.DrawEllipse(ThumbBrush, new Pen(ValueBrush, 2), center, Math.Max(3.5, Thickness * 0.55), Math.Max(3.5, Thickness * 0.55));
+        if (FocusBrush is { } focus)
+            context.DrawEllipse(null, new Pen(focus, 2), center, radius + 2, radius + 2);
+    }
+}
+
+/// <summary>The raised face and short indicator drawn for a <see cref="Knob"/>.</summary>
+public class KnobFace : DialGauge
+{
+    /// <inheritdoc />
+    public override void Render(DrawingContext context)
+    {
+        var size = Bounds.Size;
+        context.DrawEllipse(Brushes.Transparent, null, new Rect(size));
+        var center = new Point(size.Width / 2, size.Height / 2);
+        var radius = Math.Min(size.Width, size.Height) / 2 - 5;
+        if (radius <= 0) return;
+
+        var sweep = Math.Min(SweepAngle, 359.9);
+        context.DrawGeometry(null, new Pen(TrackBrush, Math.Max(2, Thickness / 2), lineCap: PenLineCap.Round),
+            Arc(center, radius - Thickness / 2, StartAngle, sweep));
+        if (Fraction > 0)
+            context.DrawGeometry(null, new Pen(ValueBrush, Math.Max(2, Thickness / 2), lineCap: PenLineCap.Round),
+                Arc(center, radius - Thickness / 2, StartAngle, sweep * Fraction));
+
+        var discRadius = radius * 0.7;
+        context.DrawEllipse(ThumbBrush, new Pen(TrackBrush, 1.5), center, discRadius, discRadius);
+        var angle = StartAngle + sweep * Fraction;
+        context.DrawLine(new Pen(ValueBrush, Math.Max(2.5, Thickness * 0.55), lineCap: PenLineCap.Round),
+            At(center, discRadius * 0.38, angle), At(center, discRadius * 0.77, angle));
+        if (FocusBrush is { } focus)
+            context.DrawEllipse(null, new Pen(focus, 2), center, radius + 2, radius + 2);
     }
 }
