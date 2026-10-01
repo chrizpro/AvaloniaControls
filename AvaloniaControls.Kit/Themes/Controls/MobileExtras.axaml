@@ -187,6 +187,7 @@
         <Style Selector="^:focus-visible">
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
         </Style>
+        <Style Selector="^.invalid"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
     </ControlTheme>
 
     <!-- PinField -->
@@ -251,6 +252,7 @@
         <Style Selector="^:error /template/ ItemsControl Border.cell">
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
         </Style>
+        <Style Selector="^.invalid /template/ ItemsControl Border.cell"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
     </ControlTheme>
 
     <!-- DateField / TimeField -->

@@ -1,0 +1,72 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls"
+                    xmlns:v="clr-namespace:AvaloniaControls.Kit.Validation">
+
+    <ControlTheme x:Key="{x:Type kit:Form}" TargetType="kit:Form">
+        <Setter Property="Template">
+            <ControlTemplate>
+                <ContentPresenter Name="PART_ContentPresenter"
+                                  Content="{TemplateBinding Content}"
+                                  ContentTemplate="{TemplateBinding ContentTemplate}" />
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="KitValidationLink" TargetType="Button">
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root" Background="Transparent" CornerRadius="{DynamicResource KitRadiusSm}" Padding="2,1">
+                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" Foreground="{TemplateBinding Foreground}" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Root"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:ValidationSummary}" TargetType="kit:ValidationSummary">
+        <Setter Property="IsVisible" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{DynamicResource KitBrushDangerSubtle}"
+                        BorderBrush="{DynamicResource KitBrushDanger}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource KitRadiusMd}"
+                        Padding="14,12">
+                    <StackPanel Spacing="6">
+                        <TextBlock Text="{TemplateBinding Title}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushDangerText}" />
+                        <ItemsControl ItemsSource="{TemplateBinding Errors}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="v:ValidationError">
+                                    <Button Theme="{StaticResource KitValidationLink}">
+                                        <TextBlock TextWrapping="Wrap">
+                                            <Run Text="{Binding Field}" FontWeight="SemiBold" />
+                                            <Run Text=" — " />
+                                            <Run Text="{Binding Message}" />
+                                        </TextBlock>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:shown"><Setter Property="IsVisible" Value="True" /></Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:ValidationMessage}" TargetType="kit:ValidationMessage">
+        <Setter Property="IsVisible" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <TextBlock Text="{TemplateBinding Text}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushDangerText}" TextWrapping="Wrap" />
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:shown"><Setter Property="IsVisible" Value="True" /></Style>
+    </ControlTheme>
+
+</ResourceDictionary>

@@ -1,0 +1,23 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             x:Class="AvaloniaControls.Kit.Tests.RecipeSamples.ValidationSampleView">
+    <!-- Exactly what the validation page shows, compiled: if this stops building, so does the example. -->
+    <kit:Form Name="SignUp">
+        <StackPanel Spacing="12">
+            <kit:TextField Name="Email" Label="Email">
+                <kit:Validation.Rules>
+                    <kit:RequiredRule />
+                    <kit:EmailRule Message="That is not an email address." />
+                </kit:Validation.Rules>
+            </kit:TextField>
+            <kit:PasswordField Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+            <kit:PasswordField Name="Confirm" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+            <kit:TextField Name="Postcode" Label="Postcode" kit:Validation.Rule="pattern:\d{5}" kit:Validation.Mode="Aggressive" />
+            <kit:CheckBox Name="Terms" Content="I agree to the terms" kit:Validation.Rule="required" kit:Validation.Name="The terms" />
+            <kit:ValidationMessage For="{Binding #Terms}" />
+            <kit:ValidationSummary />
+            <kit:Button Name="Submit" Content="Create account" Command="{Binding #SignUp.SubmitCommand}" />
+        </StackPanel>
+    </kit:Form>
+</UserControl>

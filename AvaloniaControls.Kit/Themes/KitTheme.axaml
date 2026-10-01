@@ -39,6 +39,7 @@
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Wayfinding.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Collections.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/FileUpload.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Validation.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

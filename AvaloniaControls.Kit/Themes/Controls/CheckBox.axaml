@@ -113,6 +113,7 @@
         <Style Selector="^:touch">
             <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
         </Style>
+        <Style Selector="^.invalid:not(:checked) /template/ Border#PART_Indicator"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
     </ControlTheme>
 </ResourceDictionary>
 

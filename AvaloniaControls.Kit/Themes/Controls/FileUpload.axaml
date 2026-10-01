@@ -86,6 +86,7 @@
         <Style Selector="^:compact /template/ StackPanel#PART_Prompt"><Setter Property="Margin" Value="0" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
         <Style Selector="^:compact /template/ kit|Button#PART_Browse"><Setter Property="Margin" Value="0" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
         <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.55" /></Style>
+        <Style Selector="^.invalid /template/ Rectangle#PART_Dash"><Setter Property="Stroke" Value="{DynamicResource KitBrushDanger}" /></Style>
     </ControlTheme>
 
 </ResourceDictionary>
