@@ -1,6 +1,6 @@
 # Rules
 
-A rule judges one value and either passes it or returns a message. This page is the catalogue of
+A rule judges one value and either passes it or returns a message. This page is the catalog of
 what ships; [Writing your own rules](/validation/custom-rules) covers what does not.
 
 <Figure src="/snapshots/fig-validation-rules-light.png" dark="/snapshots/fig-validation-rules-dark.png" alt="Eight fields, each failing a different built-in rule and showing its default message" caption="Each built-in rule failing, with the wording it uses when you give it none. The label above each field is the rule's short form." />
@@ -17,6 +17,8 @@ what ships; [Writing your own rules](/validation/custom-rules) covers what does 
 | `UrlRule` | `url` | Text is an absolute `http` or `https` address. | *Enter a full web address, starting with https://.* |
 | `RangeRule` | `range:16,130` | A number lies within the bounds, inclusive. | *{0} must be between 16 and 130.* |
 | `MatchesRule` | `matches:Password` | The value equals the value of the control with that `Name`. | *{0} does not match Password.* |
+| `RequiredIfRule` | `requiredif:Type,Business` | The field is filled in, or another field does not call for it. | *{0} is required.* |
+| `CompareRule` | `after:Start`, `gte:Min` | The value stands in the stated relation to another field. | *{0} must be after Start.* |
 | `CustomRule` | — | A function you supply returns true. | *{0} is not valid.* |
 | `CustomAsyncRule` | — | An asynchronous function you supply completes with true. | *{0} is not available.* |
 
@@ -27,7 +29,7 @@ and `max:3` on a `FileUpload` means "at most three files".
 
 ## Empty values pass
 
-Every rule except `RequiredRule` **passes an empty value**. A postcode field with only a pattern on
+Every rule except `RequiredRule` **passes an empty value**. A ZIP code field with only a pattern on
 it may be left blank; add `required` when it may not.
 
 That keeps "must be filled in" one decision in one place instead of a side effect of every other
@@ -73,7 +75,7 @@ server whether a username is free when it is also three characters too short.
 <kit:NumericField kit:Validation.Rule="range:16,130" />
 <kit:NumericField kit:Validation.Rule="range:16," />       <!-- at least 16, no upper bound -->
 <kit:TextField kit:Validation.Rule="pattern:\d{5}" />
-<kit:PasswordField kit:Validation.Rule="matches:Password" />
+<kit:TextField IsPassword="True" kit:Validation.Rule="matches:Password" />
 ```
 
 Some rules have a second name, for people arriving from elsewhere:
@@ -85,6 +87,11 @@ Some rules have a second name, for people arriving from elsewhere:
 | `pattern` | `regex` |
 | `matches` | `confirmed` |
 | `range` | `between` |
+| `requiredif` | `required_if` |
+| `gt` | `after` |
+| `gte` | |
+| `lt` | `before` |
+| `lte` | |
 
 An unknown name throws a `FormatException` naming the rule and the whole string — at load time, not
 the first time someone presses Submit.
@@ -121,11 +128,13 @@ rule.
 | At least 8 characters | `min:8` |
 | No more than 280 characters | `max:280` |
 | Between 3 and 20 characters | `min:3\|max:20` |
-| A five-digit postcode | `pattern:\d{5}` |
+| A five-digit ZIP code | `pattern:\d{5}` |
 | An email address | `email` |
 | A website | `url` |
 | 16 to 130 | `range:16,130` |
 | Same as the Password field | `matches:Password` |
+| Required only for business accounts | `requiredif:AccountType,Business` |
+| End after the start | `after:Start` |
 | Choose at least one | `min:1` (on a list) or `required` |
 | Must be ticked | `required` (on a check box or switch) |
 

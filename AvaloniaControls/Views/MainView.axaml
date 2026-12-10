@@ -43,8 +43,22 @@
         </Border>
 
         <ScrollViewer Grid.Row="1">
-            <ContentControl Content="{Binding CurrentPage}"
-                            Margin="{Binding IsFocused, Converter={x:Static docs:DocsConverters.ContentMargin}}" />
+            <StackPanel>
+                <ContentControl Content="{Binding CurrentPage}"
+                                Margin="{Binding IsFocused, Converter={x:Static docs:DocsConverters.ContentMargin}}" />
+
+                <!-- Examples whose markup does not follow their controls still get the same code box,
+                     in the same place, with the same copy button as the ones that do. -->
+                <Border IsVisible="{Binding StaticCode, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                        Margin="14,0,14,14"
+                        Background="{DynamicResource KitBrushSurfaceRaised}"
+                        BorderBrush="{DynamicResource KitBrushOutline}"
+                        BorderThickness="1"
+                        CornerRadius="{DynamicResource KitRadiusLg}"
+                        ClipToBounds="True">
+                    <docs:CodePanel Code="{Binding StaticCode}" Title="{Binding StaticCodeTitle}" />
+                </Border>
+            </StackPanel>
         </ScrollViewer>
     </Grid>
 </UserControl>

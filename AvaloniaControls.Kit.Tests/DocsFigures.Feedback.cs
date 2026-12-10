@@ -11,6 +11,22 @@ namespace AvaloniaControls.Kit.Tests;
 
 public partial class DocsFigures
 {
+    private static DataGrid GridWithProgress()
+    {
+        var rows = new[]
+        {
+            new TaskRow("Design review", 100, 4), new TaskRow("Build the importer", 64, 3),
+            new TaskRow("Write the docs", 35, 2), new TaskRow("Ship the beta", 8, 1),
+        };
+        var grid = new DataGrid { ItemsSource = rows, Width = 640, HorizontalAlignment = HorizontalAlignment.Left };
+        grid.Columns.Add(new DataGridColumn { Header = "Task", ValueSelector = row => ((TaskRow)row).Name, Flex = 2 });
+        grid.Columns.Add(new DataGridProgressColumn { Header = "Done", ValueSelector = row => ((TaskRow)row).Percent, Flex = 2 });
+        grid.Columns.Add(new DataGridProgressColumn { Header = "Level", ValueSelector = row => ((TaskRow)row).Level * 25, Variant = ProgressVariant.Segmented, ShowValue = false, SegmentCount = 4, Width = 120 });
+        return grid;
+    }
+
+    private sealed record TaskRow(string Name, double Percent, int Level);
+
     /// <summary>A raised surface to group rows on, as a real screen would.</summary>
     private static Border Surface(Control content, double width = double.NaN)
     {
@@ -90,17 +106,41 @@ public partial class DocsFigures
             Example("Vertical", Row(16, Text("Edit"), new Divider { Orientation = Orientation.Vertical, Height = 20 }, Text("Share"), new Divider { Orientation = Orientation.Vertical, Height = 20 }, Text("Delete"))),
             Example("A date in a thread", Column(14, Text("See you at nine.", muted: true), new Divider { Label = "Tuesday" }, Text("Running ten minutes late.", muted: true)))));
 
-        Figure("linear-progress", theme, 720, () => Columns(2,
-            Example("Determinate", Column(18, new LinearProgress { Value = 25 }, new LinearProgress { Value = 65 }, new LinearProgress { Value = 100 })),
+        Figure("progress", theme, 720, () => Columns(2,
+            Example("Determinate", Column(18, new Progress { Value = 25 }, new Progress { Value = 65 }, new Progress { Value = 100 })),
             Example("With a label and value", Column(18,
-                new LinearProgress { Label = "Uploading photos", ShowValue = true, Value = 42 },
-                new LinearProgress { Label = "Storage", ShowValue = true, Value = 91, MinHeight = 8 })),
-            Example("In a status colour", Tokened(new LinearProgress { Value = 100 }, TemplatedControl.ForegroundProperty, "KitBrushSuccess")),
-            Example("Thicker", new LinearProgress { Value = 60, MinHeight = 10 })));
+                new Progress { Label = "Uploading photos", ShowValue = true, Value = 42 },
+                new Progress { Label = "Storage", ShowValue = true, Value = 91, MinHeight = 8 })),
+            Example("In a status color", Tokened(new Progress { Value = 100 }, TemplatedControl.ForegroundProperty, "KitBrushSuccess")),
+            Example("Thicker", new Progress { Value = 60, MinHeight = 10 })));
+
+        Figure("progress-variants", theme, 720, () => Column(24,
+            Example("Circular", Row(28,
+                new Progress { Variant = ProgressVariant.Circular, Value = 25, Diameter = 28 },
+                new Progress { Variant = ProgressVariant.Circular, Value = 65, Diameter = 48, ShowValue = true },
+                new Progress { Variant = ProgressVariant.Circular, Value = 90, Diameter = 72, ShowValue = true, StrokeThickness = 8 },
+                new Progress { Variant = ProgressVariant.Circular, Value = 65, Diameter = 56, ShowTrack = false })),
+            Example("Gauge", Row(28,
+                new Progress { Variant = ProgressVariant.Gauge, Value = 30, Diameter = 96, ShowValue = true },
+                new Progress { Variant = ProgressVariant.Gauge, Value = 72, Diameter = 96, ShowValue = true },
+                new Progress { Variant = ProgressVariant.Gauge, Value = 96, Diameter = 96, ShowValue = true })),
+            Example("Segmented", Column(16,
+                new Progress { Variant = ProgressVariant.Segmented, Value = 60, MinHeight = 8, Width = 320, HorizontalAlignment = HorizontalAlignment.Left },
+                new Progress { Variant = ProgressVariant.Segmented, Value = 75, SegmentCount = 8, MinHeight = 8, Width = 320, HorizontalAlignment = HorizontalAlignment.Left, Label = "Step 6 of 8", ShowValue = true })),
+            Example("Busy", Row(28,
+                new Progress { Variant = ProgressVariant.Circular, IsIndeterminate = true, Diameter = 28 },
+                new Progress { IsIndeterminate = true, Width = 200 }))));
+
+        Figure("progress-in-controls", theme, 720, () => Column(24,
+            Example("In a button", Row(16,
+                new AvaloniaControls.Kit.Controls.Button { Content = "Saving", IsLoading = true },
+                new AvaloniaControls.Kit.Controls.Button { Content = "Uploading", IsLoading = true, LoadingProgress = 40 },
+                new AvaloniaControls.Kit.Controls.Button { Content = "Sending", IsLoading = true, LoadingProgress = 85, Variant = ButtonVariant.Outlined })),
+            Example("In a grid", GridWithProgress())));
 
         Figure("snackbar", theme, 720, () => Column(16,
-            Example("Message", new Snackbar { IsOpen = true, Content = "Changes saved", HorizontalAlignment = HorizontalAlignment.Left }),
-            Example("With a recovery action", new Snackbar { IsOpen = true, Content = "Message archived", ActionText = "Undo", HorizontalAlignment = HorizontalAlignment.Left })));
+            Example("Message", new Alert { Presentation = AlertPresentation.Snackbar, Content = "Changes saved", HorizontalAlignment = HorizontalAlignment.Left }),
+            Example("With a recovery action", new Alert { Presentation = AlertPresentation.Snackbar, Content = "Message archived", ActionText = "Undo", HorizontalAlignment = HorizontalAlignment.Left })));
 
         Figure("tooltip", theme, 720, () => Row(
             Example("A label for an icon", new Tooltip { Content = "Copy link" }),
@@ -111,12 +151,10 @@ public partial class DocsFigures
             new ListItem { Content = "Plain row" },
             new ListItem { Content = "Notifications", SupportingText = "Mentions, replies and reminders", LeadingContent = Text("✉", 18), TrailingContent = Text("›", 18) },
             new ListItem { Content = "Storage", SupportingText = "12.4 GB of 15 GB used", LeadingContent = Text("▤", 18), TrailingContent = Text("83%", muted: true) },
-            new ListItem { Content = "Selected row", SupportingText = "IsSelected is two-way", LeadingContent = Text("✓", 18), IsSelected = true }), 500));
+            new ListItem { Content = "Selected row", SupportingText = "IsSelected is two-way", LeadingContent = Text("✓", 18), IsSelected = true },
+            new ListItem { Content = "Appearance", SupportingText = "Light, dark or follow the system", Value = "System" },
+            new ListItem { Content = "Language", SupportingText = "Used across the app", Value = "English (UK)" }), 500));
 
-        Figure("settings-row", theme, 560, () => Surface(Column(0,
-            new SettingsRow { Content = "Appearance", SupportingText = "Light, dark or follow the system", Value = "System" },
-            new SettingsRow { Content = "Language", SupportingText = "Used across the app", Value = "English (UK)" },
-            new SettingsRow { Content = "Start of week", SupportingText = "For calendars and reports", Value = "Monday" }), 500));
 
         Figure("dialog", theme, 820, () => Row(
             Example("Dialog", new Panel

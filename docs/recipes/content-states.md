@@ -107,7 +107,7 @@ allow overlapping loads, also guard against an older response replacing a newer 
 
 Test a slow first result, a null result, a failed first load, and a failed refresh after success.
 The final case should retain the old report while showing the error. Do not use an indeterminate
-spinner for a known percentage; choose [Linear progress](/components/linear-progress) or a
-determinate [Progress ring](/components/progress-ring) instead.
+spinner for a known percentage; choose a bar from [Progress](/components/progress) or a
+determinate ring (`Variant="Circular"`) instead.
 
-Related: [Card](/components/card), [Empty state](/components/empty-state), [Alert](/components/alert).
+Related: [Card](/components/card), [Empty State](/components/empty-state), [Alert](/components/alert).

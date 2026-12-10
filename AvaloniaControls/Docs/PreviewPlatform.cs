@@ -21,7 +21,7 @@ namespace AvaloniaControls.Docs;
 public static class PreviewPlatform
 {
     /// <summary>
-    /// Forces the adaptive axis for <paramref name="root"/> and everything under it. Unrecognised
+    /// Forces the adaptive axis for <paramref name="root"/> and everything under it. Unrecognized
     /// values — including <c>desktop</c> and no value at all — leave both to be measured, which is
     /// what a real application does.
     /// </summary>

@@ -17,6 +17,7 @@ XAML.
 
 <Api kind="methods" :rows="[
   { name: 'Check(ValidationContext)', type: 'string?', summary: 'Null when the value passes; otherwise the message, with {0} already replaced by the field name.' },
+  { name: 'GetDependencies(Control) (virtual)', type: 'IEnumerable<Control>', summary: 'The other fields the rule reads. When one changes, the field is checked again. Override it in a rule that names another field.' },
   { name: 'IsEmpty(object?) (static)', type: 'bool', summary: 'Whether a value counts as not filled in: null, blank text, false, NaN, or an empty collection.' },
   { name: 'IsValid(ValidationContext) (protected abstract)', type: 'bool', summary: 'The check itself. Implement this. Pass an empty value unless you are RequiredRule.' },
   { name: 'DefaultMessage(ValidationContext) (protected abstract)', type: 'string', summary: 'The wording used when Message is not set. Keep {0} for the field name.' },
@@ -56,7 +57,13 @@ All are `sealed`, derive from `ValidationRule`, and pass an empty value except `
   { name: 'RangeRule.Maximum', type: 'double', default: '+Infinity', summary: 'The largest value allowed, inclusive.' },
   { name: 'MatchesRule.Other', type: 'string?', default: 'null', summary: 'The Name of the control to compare against, looked up in the XAML name scope and its parents. Passes when the other control is not found. Short form matches:NAME.' },
   { name: 'MatchesRule.FindOther(Control)', type: 'Control?', summary: 'Resolves Other from the given control. What the rule and the field use to watch the other side.' },
+  { name: 'RequiredIfRule.Other', type: 'string?', default: 'null', summary: 'The name of the field this one depends on. Short form requiredif:NAME,VALUE.' },
+  { name: 'RequiredIfRule.OtherValue', type: 'object?', default: 'null', summary: 'The value of Other that makes this field required, compared as text without regard to case. Unset: any value in Other does.' },
+  { name: 'RequiredIfRule.Condition', type: 'Func<ValidationContext, bool>?', default: 'null', summary: 'Decides whether the field is required, instead of Other and OtherValue.' },
+  { name: 'CompareRule.Other', type: 'string?', default: 'null', summary: 'The name of the field to compare against. Short forms after:, before:, gt:, gte:, lt:, lte:.' },
+  { name: 'CompareRule.Operator', type: 'ComparisonOperator', default: 'Greater', summary: 'The relation this field must have to the other. Passes when either is empty or the two cannot be ordered.' },
   { name: 'CustomRule.Predicate', type: 'Func<object?, bool>?', default: 'null', summary: 'Returns true when the value passes. A null predicate passes. The constructor CustomRule(predicate, message) sets this and Message.' },
+  { name: 'CustomRule.ContextPredicate', type: 'Func<ValidationContext, bool>?', default: 'null', summary: 'Returns true when the value passes, given the whole context, so it can read other fields. Used instead of Predicate when set. CustomRule.WithContext(predicate, message) creates one.' },
   { name: 'CustomAsyncRule.Predicate', type: 'Func<object?, CancellationToken, Task<bool>>?', default: 'null', summary: 'As CustomRule, asynchronously. The constructor sets this and Message. Derives from AsyncValidationRule.' },
 ]" />
 
@@ -83,6 +90,8 @@ The rules on one field. Because it is an `AvaloniaList`, it works as XAML conten
 | `PatternRule` | `pattern`, `regex` |
 | `MatchesRule` | `matches`, `confirmed` |
 | `RangeRule` | `range`, `between` |
+| `RequiredIfRule` | `requiredif`, `required_if` (argument: `Other,Value`) |
+| `CompareRule` | `gt`/`after`, `gte`, `lt`/`before`, `lte` (argument: `Other`) |
 
 Names are case-insensitive. `CustomRule` and `CustomAsyncRule` have no short form: they need a function.
 
@@ -93,5 +102,5 @@ one.
 
 ## See also
 
-- [Rules](/validation/rules) — the catalogue, with each rule failing.
+- [Rules](/validation/rules) — the catalog, with each rule failing.
 - [Testing validation](/validation/testing) — checking rules without a window.

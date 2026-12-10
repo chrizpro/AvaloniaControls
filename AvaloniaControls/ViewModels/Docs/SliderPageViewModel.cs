@@ -26,6 +26,9 @@ public enum SliderExample
 
     /// <summary>Error and disabled.</summary>
     States,
+
+    /// <summary>Two thumbs: a range.</summary>
+    Range,
 }
 
 /// <summary>Drives every Slider example.</summary>
@@ -127,6 +130,13 @@ public partial class SliderPageViewModel : ViewModelBase
                 ErrorText = "Below the minimum for this plan.";
                 Label = "Budget";
                 break;
+
+            case SliderExample.Range:
+                IsRange = true;
+                Label = "Price";
+                ValueSuffix = " USD";
+                HelperText = "Drag either thumb. F6 switches thumbs from the keyboard.";
+                break;
         }
     }
 
@@ -143,6 +153,25 @@ public partial class SliderPageViewModel : ViewModelBase
     public bool IsVertical => Orientation == Orientation.Vertical;
 
     // One flag per editor group, so the view can show a focused set of rows without a converter.
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private bool _isRange;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private double _upperValue = 80;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private double _minimumDistance;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private bool _allowThumbSwap;
+
+    /// <summary>Whether the range editors are shown.</summary>
+    public bool ShowRangeRows => Example is SliderExample.All or SliderExample.Range;
+
     public bool ShowAnatomyRows => Example is SliderExample.All or SliderExample.Anatomy;
 
     public bool ShowSizingRows => Example is SliderExample.All or SliderExample.Sizing;
@@ -160,7 +189,11 @@ public partial class SliderPageViewModel : ViewModelBase
         .Attr("Label", Label)
         .Attr("Minimum", Minimum.ToString("0.##"), "0")
         .Attr("Maximum", Maximum.ToString("0.##"), "100")
+        .Flag("IsRange", IsRange)
         .Attr("Value", Value.ToString("0.##"))
+        .Attr("UpperValue", IsRange ? UpperValue.ToString("0.##") : null)
+        .Attr("MinimumDistance", IsRange && MinimumDistance > 0 ? MinimumDistance.ToString("0.##") : null)
+        .Flag("AllowThumbSwap", IsRange && AllowThumbSwap)
         .Attr("Size", Size, ControlSize.Medium)
         .Attr("Orientation", Orientation, Orientation.Horizontal)
         .Flag("ShowValue", ShowValue)

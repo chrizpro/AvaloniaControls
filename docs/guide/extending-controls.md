@@ -4,16 +4,16 @@ Start with the narrowest extension point that expresses the change. A local visu
 not require a subclass; a different selection rule should not require a replacement template.
 
 The library supports two complementary routes: compose a control from public pieces, or derive from
-it and override a focused behavioural hook. Composition is usually easier to reuse. Inheritance is
+it and override a focused behavioral hook. Composition is usually easier to reuse. Inheritance is
 valuable when a control is genuinely a specialized kind of another control.
 
 ## The extension ladder
 
 <dl class="kit-decision">
-  <div><dt>Tokens and properties</dt><dd>Change values while keeping the default structure and behaviour.</dd></div>
+  <div><dt>Tokens and properties</dt><dd>Change values while keeping the default structure and behavior.</dd></div>
   <div><dt>Content templates</dt><dd>Replace one region or the presentation of an item.</dd></div>
   <div><dt>Policy objects</dt><dd>Replace a cohesive algorithm such as filtering, validation, or data loading.</dd></div>
-  <div><dt>Control themes</dt><dd>Replace the visual structure while keeping the behaviour.</dd></div>
+  <div><dt>Control themes</dt><dd>Replace the visual structure while keeping the behavior.</dd></div>
   <div><dt>Subclass hooks</dt><dd>Specialize a semantic decision or lifecycle.</dd></div>
 </dl>
 
@@ -40,7 +40,7 @@ to one use. The [theming guide](/guide/theming) lists the shared visual vocabula
 
 ## Replace one region with a template
 
-Suppose the dropdown behaviour is right, but a person must be shown with an avatar, name, and team.
+Suppose the dropdown behavior is right, but a person must be shown with an avatar, name, and team.
 Keep its selection, keyboard navigation, popup, and compact sheet presentation; replace only the item
 presentation.
 
@@ -64,7 +64,7 @@ presentation.
 The control still owns how an item is reached and selected. The application owns what that item
 looks like.
 
-## Compose a behavioural rule
+## Compose a behavioral rule
 
 Consider a customer picker that may show archived customers for context but must not commit them.
 A delegate is sufficient when the rule is small:
@@ -74,7 +74,7 @@ customerPicker.CanSelectItem = item =>
     item is Customer { IsArchived: false };
 ```
 
-When the behaviour has multiple related decisions, use a policy:
+When the behavior has multiple related decisions, use a policy:
 
 ```csharp
 public interface ISelectionPolicy
@@ -106,7 +106,7 @@ the policies and hooks that control currently implements; their presence here is
 every control already has each member.
 :::
 
-## Specialize behaviour with a base class
+## Specialize behavior with a base class
 
 Inheritance is appropriate when the application is creating a reusable kind of the original control.
 The same customer rule can become a control:
@@ -157,7 +157,7 @@ event and which state has already changed.
 
 ## Replace the complete appearance
 
-If the behaviour is correct but the anatomy is not, provide another `ControlTheme`:
+If the behavior is correct but the anatomy is not, provide another `ControlTheme`:
 
 ```xml
 <ControlTheme x:Key="CompactDialogTheme"
@@ -188,13 +188,13 @@ part is an implementation detail and may move between releases.
 <dl class="kit-decision">
   <div><dt>Choose composition</dt><dd>The rule varies per instance, should be injected, or should be tested without a control.</dd></div>
   <div><dt>Choose inheritance</dt><dd>You are publishing a reusable specialized control with a stable semantic difference.</dd></div>
-  <div><dt>Choose a theme</dt><dd>The behaviour is already correct and only the visual anatomy differs.</dd></div>
+  <div><dt>Choose a theme</dt><dd>The behavior is already correct and only the visual anatomy differs.</dd></div>
   <div><dt>Request a hook</dt><dd>The only available override is raw input or private template structure. That indicates a missing semantic extension point.</dd></div>
 </dl>
 
 Both routes should converge on the same protected decision method. A composable policy is consulted
 by the base implementation; a derived control may override that implementation. This prevents two
-customization systems from acquiring different behaviour.
+customization systems from acquiring different behavior.
 
 ```csharp
 protected virtual bool CanCommitSuggestion(object suggestion)

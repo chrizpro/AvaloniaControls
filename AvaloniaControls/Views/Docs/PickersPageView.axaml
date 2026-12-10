@@ -73,7 +73,7 @@
         <StackPanel Spacing="16">
           <kit:ColorField Label="Accent" HelperText="Used for buttons and links." Color="{Binding Accent}" IsAlphaEnabled="{Binding IsAlphaEnabled}"/>
           <kit:ColorField Label="Highlight" Color="{Binding Background}"/>
-          <kit:ColorField Label="Border" ErrorText="Too close to the page colour."/>
+          <kit:ColorField Label="Border" ErrorText="Too close to the page color."/>
         </StackPanel>
       </Border>
 

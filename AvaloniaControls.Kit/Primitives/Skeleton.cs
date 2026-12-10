@@ -22,7 +22,7 @@ public enum SkeletonVariant
 /// <see cref="Controls.Card.IsLoading"/> is set.
 /// </summary>
 [PseudoClasses(":rectangular", ":circular", ":animated")]
-public class Skeleton : TemplatedControl
+public partial class Skeleton : ContentControl
 {
     /// <summary>Creates a rounded skeleton.</summary>
     public Skeleton() => UpdateState();
@@ -30,13 +30,14 @@ public class Skeleton : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property == VariantProperty || change.Property == IsAnimatedProperty) UpdateState();
+        if (change.Property == KitPreferences.ReduceMotionProperty || change.Property == AnimationProperty || change.Property == VariantProperty || change.Property == IsAnimatedProperty) UpdateState();
     }
     private void UpdateState()
     {
         PseudoClasses.Set(":rectangular", Variant == SkeletonVariant.Rectangular);
         PseudoClasses.Set(":circular", Variant == SkeletonVariant.Circular);
-        PseudoClasses.Set(":animated", IsAnimated);
+        PseudoClasses.Set(":animated", Animation == SkeletonAnimation.Wave && IsAnimated && !KitPreferences.GetReduceMotion(this));
+        PseudoClasses.Set(":pulse", Animation == SkeletonAnimation.Pulse && IsAnimated && !KitPreferences.GetReduceMotion(this));
     }
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
     public static readonly StyledProperty<SkeletonVariant> VariantProperty = AvaloniaProperty.Register<Skeleton, SkeletonVariant>(nameof(Variant), SkeletonVariant.Rounded);
@@ -48,7 +49,7 @@ public class Skeleton : TemplatedControl
         AvaloniaProperty.Register<Skeleton, bool>(nameof(IsAnimated), true);
 
     /// <summary>
-    /// Whether the shimmer sweep runs. Set to <see langword="false"/> for a static grey block -
+    /// Whether the shimmer sweep runs. Set to <see langword="false"/> for a static gray block -
     /// worth doing when many skeletons are on screen at once, or to respect a reduced-motion setting.
     /// </summary>
     public bool IsAnimated
@@ -63,3 +64,4 @@ public class Skeleton : TemplatedControl
         FocusableProperty.OverrideDefaultValue<Skeleton>(false);
     }
 }
+

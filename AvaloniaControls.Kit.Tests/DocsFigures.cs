@@ -85,7 +85,7 @@ public partial class DocsFigures
 
     private static Border Pad(Control content) => new() { Padding = new Thickness(24), Child = content };
 
-    /// <summary>One labelled example: a short caption over the control it describes.</summary>
+    /// <summary>One labeled example: a short caption over the control it describes.</summary>
     private static Control Example(string caption, Control control)
     {
         var label = new TextBlock

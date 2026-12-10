@@ -14,24 +14,24 @@ using Avalonia.Controls;
 using AvaloniaControls.Kit.Validation;
 using Xunit;
 
-public class PostcodeRuleTests
+public class ZipCodeRuleTests
 {
     private static string? Check(ValidationRule rule, object? value) =>
-        rule.Check(new ValidationContext(value, new TextBox(), "Postcode"));
+        rule.Check(new ValidationContext(value, new TextBox(), "ZIP code"));
 
     [Fact]
-    public void An_empty_postcode_passes_and_is_left_to_required() =>
-        Assert.Null(Check(new PostcodeRule(), ""));
+    public void An_empty_zipCode_passes_and_is_left_to_required() =>
+        Assert.Null(Check(new ZipCodeRule(), ""));
 
     [Theory]
     [InlineData("SW1A 1AA", true)]
-    [InlineData("not a postcode", false)]
-    public void A_postcode_is_checked_for_shape(string value, bool valid) =>
-        Assert.Equal(valid, Check(new PostcodeRule(), value) is null);
+    [InlineData("not a ZIP code", false)]
+    public void A_zipCode_is_checked_for_shape(string value, bool valid) =>
+        Assert.Equal(valid, Check(new ZipCodeRule(), value) is null);
 
     [Fact]
     public void The_message_names_the_field() =>
-        Assert.Equal("Postcode is not a valid GB postcode.", Check(new PostcodeRule(), "x"));
+        Assert.Equal("ZIP code is not a valid US ZIP code.", Check(new ZipCodeRule(), "x"));
 }
 ```
 
@@ -117,10 +117,10 @@ drive it by its `Name`s.
 
 ## Things worth testing
 
-| Behaviour | Why |
+| Behavior | Why |
 | --- | --- |
 | An empty value passes every rule except `required` | The convention your own rules should keep. |
-| The first failing rule's message is the one shown | Rule order is part of the form's behaviour. |
+| The first failing rule's message is the one shown | Rule order is part of the form's behavior. |
 | A confirmation re-checks when the field it matches changes | The case most hand-written versions miss. |
 | A bound `ErrorText` that is empty does not hide the rules | The mistake that is invisible until a server error is cleared. |
 | An asynchronous rule is asked once and its answer is not applied to a newer value | Stale results overwriting current ones. |

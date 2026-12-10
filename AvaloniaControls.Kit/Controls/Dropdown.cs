@@ -29,10 +29,10 @@ public sealed class DropdownSelectionEventArgs(object? previousItem, object? ite
 /// template changes. Type-ahead search and multi-select are not in this version.
 /// </remarks>
 [TemplatePart("PART_ClearButton", typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":field-outlined", ":field-filled", ":small", ":medium", ":large",
+[PseudoClasses(":field-outlined", ":field-filled", ":field-flushed", ":small", ":medium", ":large",
     ":loading", ":error", ":has-label", ":has-helper", ":has-icon", ":clearable", ":has-value",
     ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer", ":sheet")]
-public class Dropdown : ComboBox
+public partial class Dropdown : ComboBox
 {
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
     public static readonly StyledProperty<FieldVariant> VariantProperty =
@@ -217,6 +217,7 @@ public class Dropdown : ComboBox
     public Dropdown()
     {
         _adaptive = new AdaptiveWatcher(this, UpdatePseudoClasses);
+        ReadOnlyInput.Install(this, () => IsReadOnly);
         SelectionChanged += HandleSelectionChanged;
         UpdatePseudoClasses();
     }
@@ -239,7 +240,7 @@ public class Dropdown : ComboBox
     /// <summary>Opens the popup or compact sheet. Returns false while loading or when no presenter can open.</summary>
     public bool Open()
     {
-        if (IsLoading) return false;
+        if (IsReadOnly || !IsEffectivelyEnabled || IsLoading) return false;
         SetCurrentValue(IsDropDownOpenProperty, true);
         return IsDropDownOpen || _sheet is not null;
     }
@@ -264,6 +265,7 @@ public class Dropdown : ComboBox
     /// <summary>Clears the current selection without replacing its bindings.</summary>
     public void ClearSelection()
     {
+        if (IsReadOnly || !IsEffectivelyEnabled) return;
         SetCurrentValue(SelectedItemProperty, null);
         SetCurrentValue(SelectedIndexProperty, -1);
     }
@@ -330,6 +332,11 @@ public class Dropdown : ComboBox
         // closes it again in the same frame rather than trying to stop it. Intercepting here rather
         // than in a pointer handler means every way of opening the list is covered: a tap, F4,
         // Alt+Down and the space bar all set this one property.
+        if ((change.Property == IsReadOnlyProperty || change.Property == IsLoadingProperty || change.Property == IsDropDownOpenProperty) && (IsReadOnly || IsLoading))
+        {
+            Close();
+        }
+
         if (change.Property == IsDropDownOpenProperty && IsDropDownOpen && UsesSheet)
         {
             SetCurrentValue(IsDropDownOpenProperty, false);
@@ -348,6 +355,7 @@ public class Dropdown : ComboBox
             change.Property == IconProperty ||
             change.Property == IsClearableProperty ||
             change.Property == IsLoadingProperty ||
+            change.Property == IsReadOnlyProperty ||
             change.Property == PresentationProperty ||
             change.Property == SelectedItemProperty)
         {
@@ -412,6 +420,7 @@ public class Dropdown : ComboBox
         PseudoClasses.Set(":sheet", UsesSheet);
         PseudoClasses.Set(":field-outlined", Variant == FieldVariant.Outlined);
         PseudoClasses.Set(":field-filled", Variant == FieldVariant.Filled);
+        PseudoClasses.Set(":field-flushed", Variant == FieldVariant.Flushed);
 
         PseudoClasses.Set(":small", Size == ControlSize.Small);
         PseudoClasses.Set(":medium", Size == ControlSize.Medium);
@@ -424,6 +433,6 @@ public class Dropdown : ComboBox
         PseudoClasses.Set(":has-icon", Icon is not null);
         PseudoClasses.Set(":loading", IsLoading);
         PseudoClasses.Set(":has-value", SelectedItem is not null);
-        PseudoClasses.Set(":clearable", IsClearable && SelectedItem is not null && !IsLoading);
+        PseudoClasses.Set(":clearable", IsClearable && SelectedItem is not null && !IsLoading && !IsReadOnly);
     }
 }

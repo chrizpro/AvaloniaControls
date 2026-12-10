@@ -16,6 +16,12 @@ What a rule is given to judge.
   { name: 'FieldName', type: 'string', summary: 'The name messages use for the field.' },
 ]" />
 
+<Api kind="methods" :rows="[
+  { name: 'GetValue(string name)', type: 'object?', summary: 'The value of another field, found by Name, Validation.Name or label. Null when there is none.' },
+  { name: 'IsFilled(string name)', type: 'bool', summary: 'Whether another field has been filled in.' },
+  { name: 'FindField(string name)', type: 'Control?', summary: 'The other control.' },
+]" />
+
 Construct one yourself to test a rule: [Testing validation](/validation/testing).
 
 ## ValidationError
@@ -34,7 +40,7 @@ One problem, as `Form.Errors` lists it.
 
 **Declaration:** `public enum ValidationMode`
 
-When a field checks itself. [Interaction modes](/validation/modes) explains the behaviour of each.
+When a field checks itself. [Interaction modes](/validation/modes) explains the behavior of each.
 
 | Value | Meaning |
 | --- | --- |
@@ -42,6 +48,21 @@ When a field checks itself. [Interaction modes](/validation/modes) explains the 
 | `Aggressive` | On every change, from the first. |
 | `Lazy` | Only when a value is committed. |
 | `Passive` | Only when asked: on submit, or by `Validate`. |
+
+## ComparisonOperator
+
+**Declaration:** `public enum ComparisonOperator`
+
+How a `CompareRule` relates a field to another. It describes *this* field.
+
+| Value | This field must be |
+| --- | --- |
+| `Equal` | equal to the other |
+| `NotEqual` | different from the other |
+| `Greater` | greater than, or after, the other |
+| `GreaterOrEqual` | at least, or not before, the other |
+| `Less` | less than, or before, the other |
+| `LessOrEqual` | at most, or not after, the other |
 
 ## ValidationRuleCollection
 

@@ -25,7 +25,7 @@
                         <ScrollViewer Name="PART_HorizontalScroll"
                                       HorizontalScrollBarVisibility="Auto"
                                       VerticalScrollBarVisibility="Disabled">
-                            <Grid RowDefinitions="Auto,*">
+                            <Grid RowDefinitions="Auto,*,Auto">
                                 <Border Name="PART_HeaderRow"
                                         Background="{DynamicResource KitBrushSurfaceSunken}"
                                         BorderBrush="{DynamicResource KitBrushOutline}"
@@ -33,6 +33,7 @@
                                     <kit:DataGridHeadersPresenter Name="PART_Headers" />
                                 </Border>
                                 <kit:DataGridRowsPresenter Name="PART_Rows" Grid.Row="1" />
+                                <kit:DataGridSummaryPresenter Name="PART_Summaries" Grid.Row="2" />
                             </Grid>
                         </ScrollViewer>
 
@@ -48,7 +49,7 @@
                         <Border Name="PART_Busy"
                                 Background="{DynamicResource KitBrushScrim}"
                                 IsVisible="False">
-                            <prim:ProgressRing Diameter="28" StrokeThickness="3" />
+                            <kit:Progress Variant="Circular" IsIndeterminate="True" Diameter="28" StrokeThickness="3" />
                         </Border>
 
                         <Border Name="PART_Footer"
@@ -112,12 +113,15 @@
                         BorderBrush="{DynamicResource KitBrushOutline}"
                         BorderThickness="0"
                         MinHeight="{TemplateBinding MinHeight}">
-                    <Panel>
+                    <Grid RowDefinitions="Auto,Auto,Auto,Auto">
+                        <kit:DataGridGroupBoundaryPresenter Name="PART_GroupHeaders" />
                         <!-- Hover and selection are an overlay rather than the background, so they
                              tint a striped row instead of replacing its stripe. -->
-                        <Border Name="PART_State" Background="Transparent" BorderThickness="2" BorderBrush="Transparent" />
-                        <kit:DataGridCellsPresenter Name="PART_Cells" />
-                    </Panel>
+                        <Border Name="PART_State" Grid.Row="1" Background="Transparent" BorderThickness="2" BorderBrush="Transparent" />
+                        <kit:DataGridCellsPresenter Name="PART_Cells" Grid.Row="1" />
+                        <kit:DataGridRowDetailsPresenter Name="PART_Details" Grid.Row="2" Padding="16" />
+                        <kit:DataGridGroupBoundaryPresenter Name="PART_GroupFooters" Grid.Row="3" IsFooter="True" />
+                    </Grid>
                 </Border>
             </ControlTemplate>
         </Setter>
@@ -170,6 +174,8 @@
         <Style Selector="^:divided /template/ Border#PART_Root">
             <Setter Property="BorderThickness" Value="0,0,1,0" />
         </Style>
+        <Style Selector="^:cell-selected"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /></Style>
+        <Style Selector="^:active-cell /template/ Border#PART_Root"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="1" /></Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type kit:DataGridColumnHeader}" TargetType="kit:DataGridColumnHeader">
@@ -257,3 +263,4 @@
     </ControlTheme>
 
 </ResourceDictionary>
+

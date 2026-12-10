@@ -24,7 +24,7 @@
     </Style>
   </ControlTheme>
 
-  <ControlTheme x:Key="{x:Type kit:ExpansionPanel}" TargetType="kit:ExpansionPanel">
+  <ControlTheme x:Key="{x:Type kit:AccordionItem}" TargetType="kit:AccordionItem">
     <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
     <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -60,10 +60,22 @@
       <Setter Property="IsVisible" Value="True" />
     </Style>
     <Style Selector="^:expanded /template/ ContentPresenter#PART_Chevron">
-      <Setter Property="Content" Value="{Binding $parent[kit:ExpansionPanel].CollapseIcon}" />
+      <Setter Property="Content" Value="{Binding $parent[kit:AccordionItem].CollapseIcon}" />
     </Style>
     <Style Selector="^:no-indicator /template/ ContentPresenter#PART_Chevron"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="^:no-divider /template/ Border#PART_Body"><Setter Property="BorderThickness" Value="0" /></Style>
+
+    <!-- Plain: a rule under each panel and nothing else. Filled: a tinted card with no border. -->
+    <Style Selector="^:plain">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="^:plain /template/ Border#PART_Body, ^:filled /template/ Border#PART_Body"><Setter Property="BorderThickness" Value="0" /></Style>
+    <Style Selector="^:filled">
+      <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
+      <Setter Property="BorderThickness" Value="0" />
+    </Style>
   </ControlTheme>
 
   <ControlTheme x:Key="{x:Type kit:Accordion}" TargetType="kit:Accordion">

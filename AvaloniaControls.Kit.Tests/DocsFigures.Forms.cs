@@ -78,10 +78,10 @@ public partial class DocsFigures
             Example("Disabled", new TextArea { Label = "Archived note", Text = "This note belongs to a closed project.", IsEnabled = false })));
 
         Figure("password-field", theme, 760, () => Columns(2,
-            Example("Hidden", new PasswordField { Label = "Password", Text = "correct horse battery" }),
-            Example("Revealed", new PasswordField { Label = "Password", Text = "correct horse battery", IsPasswordRevealed = true }),
-            Example("Error", new PasswordField { Label = "Confirm password", Text = "correct horse", ErrorText = "The passwords do not match." }),
-            Example("Filled", new PasswordField { Label = "Password", Watermark = "At least 12 characters", Variant = FieldVariant.Filled })));
+            Example("Hidden", new TextField { IsPassword = true, Label = "Password", Text = "correct horse battery" }),
+            Example("Revealed", new TextField { IsPassword = true, Label = "Password", Text = "correct horse battery", IsPasswordRevealed = true }),
+            Example("Error", new TextField { IsPassword = true, Label = "Confirm password", Text = "correct horse", ErrorText = "The passwords do not match." }),
+            Example("Filled", new TextField { IsPassword = true, Label = "Password", Watermark = "At least 12 characters", Variant = FieldVariant.Filled })));
 
         Figure("search-bar", theme, 760, () => Columns(2,
             Example("Empty", new SearchBar { Watermark = "Search projects" }),
@@ -110,32 +110,40 @@ public partial class DocsFigures
             Example("Medium", new Switch { IsChecked = true }),
             Example("Large", new Switch { IsChecked = true, Size = ControlSize.Large })));
 
-        Figure("switch-labelled", theme, 420, () => Column(16,
+        Figure("switch-labeled", theme, 420, () => Column(16,
             new Switch { Content = "Notifications", IsChecked = true, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch },
             new Switch { Content = "Sync over mobile data", HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch },
             new Switch { Content = "Dark mode", IsChecked = true, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Stretch }));
     }
 
     [AvaloniaTheory, InlineData("Light"), InlineData("Dark")]
-    public void Segmented_button(string theme)
+    public void Segmented_control_variants(string theme)
     {
-        Figure("segmented-button", theme, 720, () => Row(
-            Example("One of a set", Row(4,
-                new SegmentedButton { Content = "Grid", IsChecked = true },
-                new SegmentedButton { Content = "List" },
-                new SegmentedButton { Content = "Board" })),
-            Example("Several at once", Row(4,
-                new SegmentedButton { Content = "B", IsChecked = true, FontWeight = FontWeight.Bold },
-                new SegmentedButton { Content = "I", IsChecked = true, FontStyle = FontStyle.Italic },
-                new SegmentedButton { Content = "U" })),
-            Example("Disabled", Row(4,
-                new SegmentedButton { Content = "On", IsChecked = true, IsEnabled = false },
-                new SegmentedButton { Content = "Off", IsEnabled = false }))));
+        Figure("segmented-control-outlined", theme, 720, () => Row(
+            Example("One of a set", new SegmentedControl
+            {
+                Variant = SegmentedControlVariant.Outlined, ItemsSource = new[] { "Grid", "List", "Board" }, SelectedIndex = 0,
+                Width = 300,
+            }),
+            Example("Several at once", new SegmentedControl
+            {
+                Variant = SegmentedControlVariant.Outlined, SelectionMode = SelectionMode.Multiple | SelectionMode.Toggle, Width = 180,
+                Items =
+                {
+                    new SegmentedControlItem { Content = "B", FontWeight = FontWeight.Bold, IsSelected = true },
+                    new SegmentedControlItem { Content = "I", FontStyle = FontStyle.Italic, IsSelected = true },
+                    new SegmentedControlItem { Content = "U" },
+                },
+            }),
+            Example("Disabled", new SegmentedControl
+            {
+                Variant = SegmentedControlVariant.Outlined, ItemsSource = new[] { "On", "Off" }, SelectedIndex = 0, IsEnabled = false, Width = 140,
+            })));
 
-        Figure("segmented-button-sizes", theme, 720, () => Row(
-            Example("Small", Row(4, new SegmentedButton { Content = "Day", IsChecked = true, Size = ControlSize.Small }, new SegmentedButton { Content = "Week", Size = ControlSize.Small })),
-            Example("Medium", Row(4, new SegmentedButton { Content = "Day", IsChecked = true }, new SegmentedButton { Content = "Week" })),
-            Example("Large", Row(4, new SegmentedButton { Content = "Day", IsChecked = true, Size = ControlSize.Large }, new SegmentedButton { Content = "Week", Size = ControlSize.Large }))));
+        Figure("segmented-control-sizes", theme, 720, () => Column(
+            Example("Small", new SegmentedControl { Size = ControlSize.Small, ItemsSource = new[] { "Day", "Week", "Month" }, SelectedIndex = 0, Width = 260, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left }),
+            Example("Medium", new SegmentedControl { ItemsSource = new[] { "Day", "Week", "Month" }, SelectedIndex = 0, Width = 260, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left }),
+            Example("Large", new SegmentedControl { Size = ControlSize.Large, ItemsSource = new[] { "Day", "Week", "Month" }, SelectedIndex = 0, Width = 260, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left })));
     }
 
     [AvaloniaTheory, InlineData("Light"), InlineData("Dark")]
@@ -157,23 +165,29 @@ public partial class DocsFigures
             Example("A time range", new SegmentedControl { ItemsSource = new[] { "Day", "Week", "Month", "Year" }, SelectedIndex = 1, Width = 420, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left }),
             Example("Disabled", new SegmentedControl { ItemsSource = new[] { "°C", "°F" }, SelectedIndex = 0, IsEnabled = false, Width = 160, HorizontalAlignment = Avalonia.Layout.HorizontalAlignment.Left })));
 
-        Figure("stepper", theme, 720, () => Row(
-            Example("Guests, 1 to 8", new Stepper { Minimum = 1, Maximum = 8, Value = 2 }),
-            Example("At the minimum", new Stepper { Minimum = 1, Maximum = 8, Value = 1 }),
-            Example("Steps of 0.5", new Stepper { Maximum = 5, SmallChange = 0.5, Value = 2.5, FormatString = "0.0" }),
-            Example("Disabled", new Stepper { Maximum = 10, Value = 4, IsEnabled = false })));
+        Figure("numeric-field-stepper", theme, 720, () => Row(
+            Example("Guests, 1 to 8", new NumericField { ShowStepButtons = true, IsTextEditable = false, Minimum = 1, Maximum = 8, Value = 2, FormatString = "0", Width = 150 }),
+            Example("At the minimum", new NumericField { ShowStepButtons = true, IsTextEditable = false, Minimum = 1, Maximum = 8, Value = 1, FormatString = "0", Width = 150 }),
+            Example("Half steps, typed", new NumericField { ShowStepButtons = true, Maximum = 5, Step = 0.5, Value = 2.5, FormatString = "0.0", Width = 150 }),
+            Example("Disabled", new NumericField { ShowStepButtons = true, IsTextEditable = false, Maximum = 10, Value = 4, FormatString = "0", IsEnabled = false, Width = 150 })));
 
-        Figure("pin-field", theme, 720, () => Columns(2,
-            Example("Part-way through a six-digit code", new PinField { Length = 6, Text = "482" }),
-            Example("Masked PIN", new PinField { Length = 4, Text = "1234", IsMasked = true }),
-            Example("Complete", new PinField { Length = 6, Text = "482193" }),
-            Example("Rejected", new PinField { Length = 6, Text = "482190", HasError = true })));
+        Figure("otp-field", theme, 720, () => Columns(2,
+            Example("Part-way through a six-digit code", new OtpField { Length = 6, Text = "482" }),
+            Example("Masked PIN", new OtpField { Length = 4, Text = "1234", IsMasked = true }),
+            Example("Complete", new OtpField { Length = 6, Text = "482193" }),
+            Example("Rejected", new OtpField { Length = 6, Text = "482190", HasError = true })));
 
-        Figure("date-field", theme, 720, () => Columns(2,
-            Example("DateField", new DateField { Label = "Due date", HelperText = "Opens day, month and year wheels.", SelectedDate = new DateTimeOffset(2026, 3, 14, 0, 0, 0, TimeSpan.Zero) }),
-            Example("TimeField, 12-hour", new TimeField { Label = "Reminder", SelectedTime = new TimeSpan(9, 30, 0), MinuteIncrement = 5 }),
-            Example("Empty, with an error", new DateField { Label = "Start date", ErrorText = "Choose a start date." }),
-            Example("TimeField, 24-hour", new TimeField { Label = "Departure", SelectedTime = new TimeSpan(17, 45, 0), Is24Hour = true })));
+        Figure("date-time-field", theme, 720, () => Columns(2,
+            Example("Date only", new DateTimeField { Label = "Due date", HelperText = "Opens day, month and year wheels.", SelectedDate = new DateTimeOffset(2026, 3, 14, 0, 0, 0, TimeSpan.Zero) }),
+            Example("Empty, with an error", new DateTimeField { Label = "Start date", ErrorText = "Choose a start date." }),
+            Example("With the time", new DateTimeField { Label = "Appointment", IncludeTime = true, MinuteIncrement = 15, SelectedDate = new DateTimeOffset(2026, 3, 14, 9, 30, 0, TimeSpan.Zero) }),
+            Example("With the time, 24-hour", new DateTimeField { Label = "Departure", IncludeTime = true, Is24Hour = true, SelectedDate = new DateTimeOffset(2026, 3, 14, 17, 45, 0, TimeSpan.Zero) })));
+
+        Figure("time-field", theme, 720, () => Columns(2,
+            Example("12-hour", new TimeField { Label = "Reminder", SelectedTime = new TimeSpan(9, 30, 0), MinuteIncrement = 5 }),
+            Example("24-hour", new TimeField { Label = "Departure", SelectedTime = new TimeSpan(17, 45, 0), Is24Hour = true }),
+            Example("Empty, with an error", new TimeField { Label = "Pickup", ErrorText = "Choose a pickup time." }),
+            Example("With helper text", new TimeField { Label = "Reminder", SelectedTime = new TimeSpan(8, 0, 0), HelperText = "We remind you before it starts." })));
 
         Figure("dial", theme, 760, () => Column(
             Example("Sizes", Row(
@@ -203,7 +217,7 @@ public partial class DocsFigures
         Figure("color-field", theme, 720, () => Columns(2,
             Example("With helper text", new ColorField { Label = "Accent", HelperText = "Used for buttons and links.", Color = Color.FromRgb(0x1E, 0x88, 0xE5) }),
             Example("With opacity", new ColorField { Label = "Overlay", Color = Color.FromArgb(0x80, 0x16, 0x16, 0x1D), IsAlphaEnabled = true }),
-            Example("Error", new ColorField { Label = "Border", ErrorText = "Too close to the page colour.", Color = Color.FromRgb(0xFA, 0xFA, 0xFC) }),
-            Example("Disabled", new ColorField { Label = "Theme colour", Color = Color.FromRgb(0x5B, 0x4B, 0xD6), IsEnabled = false })));
+            Example("Error", new ColorField { Label = "Border", ErrorText = "Too close to the page color.", Color = Color.FromRgb(0xFA, 0xFA, 0xFC) }),
+            Example("Disabled", new ColorField { Label = "Theme color", Color = Color.FromRgb(0x5B, 0x4B, 0xD6), IsEnabled = false })));
     }
 }

@@ -1,0 +1,42 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.ComparePageView" x:DataType="vm:ComparePageViewModel">
+  <Design.DataContext><vm:ComparePageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <kit:Compare Width="440" Height="260" Position="{Binding Position, Mode=TwoWay}" Orientation="{Binding Orientation}" ShowHandle="{Binding ShowHandle}"
+                   FirstLabel="{Binding FirstLabel}" SecondLabel="{Binding SecondLabel}" IsReadOnly="{Binding IsReadOnly}" IsEnabled="{Binding IsEnabled}">
+        <kit:Compare.First>
+          <Panel>
+            <Panel.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#8A8F98" Offset="0" /><GradientStop Color="#B9BDC4" Offset="1" />
+              </LinearGradientBrush>
+            </Panel.Background>
+            <Ellipse Width="54" Height="54" Fill="#C9CBD0" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,30,50,0" />
+            <Ellipse Width="520" Height="260" Fill="#7C8178" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-140,0,0,-150" />
+            <Ellipse Width="460" Height="220" Fill="#696E66" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-160,-130" />
+          </Panel>
+        </kit:Compare.First>
+        <kit:Compare.Second>
+          <Panel>
+            <Panel.Background>
+              <LinearGradientBrush StartPoint="0%,0%" EndPoint="0%,100%">
+                <GradientStop Color="#2B6FD6" Offset="0" /><GradientStop Color="#FFC27A" Offset="1" />
+              </LinearGradientBrush>
+            </Panel.Background>
+            <Ellipse Width="54" Height="54" Fill="#FFD84D" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,30,50,0" />
+            <Ellipse Width="520" Height="260" Fill="#2F9E5B" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="-140,0,0,-150" />
+            <Ellipse Width="460" Height="220" Fill="#23814A" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,-160,-130" />
+          </Panel>
+        </kit:Compare.Second>
+      </kit:Compare>
+    </docs:Playground.Preview>
+    <docs:Playground.Options><StackPanel Spacing="16">
+      <docs:PropRow Label="Position" Hint="0 to 1. Drag the divider, or press anywhere on the picture."><Slider Minimum="0" Maximum="1" Value="{Binding Position}" /></docs:PropRow>
+      <docs:PropRow Label="Orientation"><ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding Orientation}" /></docs:PropRow>
+      <docs:PropRow Label="ShowHandle"><CheckBox IsChecked="{Binding ShowHandle}" Content="Show the round grip" /></docs:PropRow>
+      <docs:PropRow Label="FirstLabel, SecondLabel"><CheckBox IsChecked="{Binding ShowLabels}" Content="Caption each side" /></docs:PropRow>
+      <docs:PropRow Label="IsReadOnly"><CheckBox IsChecked="{Binding IsReadOnly}" Content="Display only" /></docs:PropRow>
+      <docs:PropRow Label="IsEnabled"><CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" /></docs:PropRow>
+    </StackPanel></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>

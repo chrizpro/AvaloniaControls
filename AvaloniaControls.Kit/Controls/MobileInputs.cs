@@ -20,6 +20,10 @@ public enum ChipVariant
     Outlined,
     /// <summary>A solid neutral surface.</summary>
     Filled,
+    /// <summary>A soft primary tint, with the text in the primary color.</summary>
+    Tonal,
+    /// <summary>A solid primary fill. The strongest chip.</summary>
+    Solid,
 }
 
 /// <summary>
@@ -27,7 +31,7 @@ public enum ChipVariant
 /// turn <see cref="IsSelectable"/> off and <see cref="IsRemovable"/> on for an input chip.
 /// </summary>
 [TemplatePart("PART_RemoveButton", typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":has-icon", ":removable", ":filled", ":small", ":large", ":clickable", ":touch")]
+[PseudoClasses(":has-icon", ":removable", ":filled", ":tonal", ":solid", ":small", ":large", ":clickable", ":touch")]
 public class Chip : ToggleButton
 {
     /// <summary>Defines the <see cref="Icon"/> property.</summary>
@@ -211,6 +215,8 @@ public class Chip : ToggleButton
         PseudoClasses.Set(":has-icon", Icon is not null);
         PseudoClasses.Set(":removable", IsRemovable);
         PseudoClasses.Set(":filled", Variant == ChipVariant.Filled);
+        PseudoClasses.Set(":tonal", Variant == ChipVariant.Tonal);
+        PseudoClasses.Set(":solid", Variant == ChipVariant.Solid);
         PseudoClasses.Set(":small", Size == ControlSize.Small);
         PseudoClasses.Set(":large", Size == ControlSize.Large);
         PseudoClasses.Set(":clickable", IsClickable);
@@ -220,11 +226,11 @@ public class Chip : ToggleButton
 
 /// <summary>A track of mutually exclusive segments, one of which is selected.</summary>
 /// <remarks>
-/// The container <see cref="SegmentedButton"/> never had. It derives from <see cref="ListBox"/>, so
-/// <c>ItemsSource</c>, <c>SelectedItem</c>, <c>SelectedIndex</c> and arrow-key navigation are the
-/// framework's.
+/// It derives from <see cref="ListBox"/>, so <c>ItemsSource</c>, <c>SelectedItem</c>,
+/// <c>SelectedIndex</c>, <c>SelectionMode</c> and arrow-key navigation are the framework's. One
+/// segment is selected by default; <c>SelectionMode="Multiple"</c> turns it into a row of toggles.
 /// </remarks>
-public class SegmentedControl : ListBox
+public partial class SegmentedControl : ListBox
 {
     /// <summary>Defines the <see cref="CanSelectIndex"/> property.</summary>
     public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty =
@@ -233,13 +239,18 @@ public class SegmentedControl : ListBox
     private int _lastSelectedIndex = -1;
 
     /// <summary>Creates a segmented control.</summary>
-    public SegmentedControl() => SelectionChanged += (_, _) =>
+    public SegmentedControl()
     {
-        if (_lastSelectedIndex == SelectedIndex) return;
-        var previous = _lastSelectedIndex;
-        _lastSelectedIndex = SelectedIndex;
-        OnSelectionCommitted(new IndexSelectionChangedEventArgs(previous, SelectedIndex));
-    };
+        ReadOnlyInput.Install(this, () => IsReadOnly);
+        UpdateAppearance();
+        SelectionChanged += (_, _) =>
+        {
+            if (_lastSelectedIndex == SelectedIndex) return;
+            var previous = _lastSelectedIndex;
+            _lastSelectedIndex = SelectedIndex;
+            OnSelectionCommitted(new IndexSelectionChangedEventArgs(previous, SelectedIndex));
+        };
+    }
 
     /// <summary>Composable policy for imperative segment selection.</summary>
     public Func<int, bool>? CanSelectIndex
@@ -254,7 +265,7 @@ public class SegmentedControl : ListBox
     /// <summary>Selects a segment by index.</summary>
     public bool SelectIndex(int index)
     {
-        if (index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
+        if (IsReadOnly || !IsEffectivelyEnabled || index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
         SetCurrentValue(SelectedIndexProperty, index);
         return SelectedIndex == index;
     }
@@ -281,166 +292,29 @@ public class SegmentedControl : ListBox
 }
 
 /// <summary>One segment of a <see cref="SegmentedControl"/>.</summary>
+[PseudoClasses(":small", ":medium", ":large", ":outlined")]
 public class SegmentedControlItem : ListBoxItem
 {
+    /// <summary>Creates a medium segment in the track look.</summary>
+    public SegmentedControlItem() => ApplyAppearance(ControlSize.Medium, SegmentedControlVariant.Track);
+
+    internal void ApplyAppearance(ControlSize size, SegmentedControlVariant variant)
+    {
+        PseudoClasses.Set(":small", size == ControlSize.Small);
+        PseudoClasses.Set(":medium", size == ControlSize.Medium);
+        PseudoClasses.Set(":large", size == ControlSize.Large);
+        PseudoClasses.Set(":outlined", variant == SegmentedControlVariant.Outlined);
+    }
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(SegmentedControlItem);
 }
 
-/// <summary>Cancelable arguments for a requested stepper value.</summary>
-public sealed class StepperValueChangingEventArgs(double oldValue, double newValue) : CancelEventArgs
-{
-    /// <summary>The value before the request.</summary>
-    public double OldValue { get; } = oldValue;
-    /// <summary>The requested, clamped value.</summary>
-    public double NewValue { get; } = newValue;
-}
-
-/// <summary>A bounded number moved one step at a time with a minus and a plus button.</summary>
-/// <remarks>
-/// For small counts a thumb can reach: quantity, guests, copies. <see cref="NumericField"/> is the
-/// one to use when the value is typed.
-/// </remarks>
-[TemplatePart("PART_Decrease", typeof(Avalonia.Controls.Button))]
-[TemplatePart("PART_Increase", typeof(Avalonia.Controls.Button))]
-public class Stepper : RangeBase
-{
-    /// <summary>Defines the <see cref="FormatString"/> property.</summary>
-    public static readonly StyledProperty<string> FormatStringProperty =
-        AvaloniaProperty.Register<Stepper, string>(nameof(FormatString), "0.##");
-
-    /// <summary>Defines the <see cref="ValueText"/> property.</summary>
-    public static readonly DirectProperty<Stepper, string> ValueTextProperty =
-        AvaloniaProperty.RegisterDirect<Stepper, string>(nameof(ValueText), o => o.ValueText);
-
-    /// <summary>Defines the <see cref="CanChangeValue"/> property.</summary>
-    public static readonly StyledProperty<Func<double, bool>?> CanChangeValueProperty =
-        AvaloniaProperty.Register<Stepper, Func<double, bool>?>(nameof(CanChangeValue));
-
-    private Avalonia.Controls.Button? _decrease;
-    private Avalonia.Controls.Button? _increase;
-    private string _valueText = "0";
-
-    /// <summary>Creates a <see cref="Stepper"/>.</summary>
-    public Stepper() => Sync();
-
-    /// <summary>Numeric format for the value between the buttons.</summary>
-    public string FormatString
-    {
-        get => GetValue(FormatStringProperty);
-        set => SetValue(FormatStringProperty, value);
-    }
-
-    /// <summary>The value as the control shows it.</summary>
-    public string ValueText
-    {
-        get => _valueText;
-        private set => SetAndRaise(ValueTextProperty, ref _valueText, value);
-    }
-
-    /// <summary>Optional composable policy evaluated before an imperative step is committed.</summary>
-    public Func<double, bool>? CanChangeValue
-    {
-        get => GetValue(CanChangeValueProperty);
-        set => SetValue(CanChangeValueProperty, value);
-    }
-
-    /// <summary>Raised before an imperative value change. Set Cancel to reject it.</summary>
-    public event EventHandler<StepperValueChangingEventArgs>? ValueChanging;
-
-    /// <summary>Raised after an imperative value change is committed.</summary>
-    public event EventHandler? ValueCommitted;
-
-    /// <summary>Adds <c>SmallChange</c>, stopping at <c>Maximum</c>.</summary>
-    public bool Increase() => SetValue(Value + SmallChange);
-
-    /// <summary>Subtracts <c>SmallChange</c>, stopping at <c>Minimum</c>.</summary>
-    public bool Decrease() => SetValue(Value - SmallChange);
-
-    /// <summary>Requests a value, clamps it to the range, and runs the policy and lifecycle hooks.</summary>
-    public bool SetValue(double value)
-    {
-        var requested = Math.Clamp(value, Minimum, Maximum);
-        if (requested.Equals(Value)) return false;
-        if (CanChangeValue?.Invoke(requested) == false) return false;
-        var args = new StepperValueChangingEventArgs(Value, requested);
-        OnValueChanging(args);
-        if (args.Cancel) return false;
-        SetCurrentValue(ValueProperty, requested);
-        OnValueCommitted();
-        return true;
-    }
-
-    /// <summary>Raises <see cref="ValueChanging"/>.</summary>
-    protected virtual void OnValueChanging(StepperValueChangingEventArgs e) => ValueChanging?.Invoke(this, e);
-
-    /// <summary>Raises <see cref="ValueCommitted"/>.</summary>
-    protected virtual void OnValueCommitted() => ValueCommitted?.Invoke(this, EventArgs.Empty);
-
-    /// <inheritdoc />
-    protected override Type StyleKeyOverride => typeof(Stepper);
-
-    /// <inheritdoc />
-    protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
-    {
-        if (_decrease is not null) _decrease.Click -= OnDecreaseClick;
-        if (_increase is not null) _increase.Click -= OnIncreaseClick;
-
-        base.OnApplyTemplate(e);
-        _decrease = e.NameScope.Find<Avalonia.Controls.Button>("PART_Decrease");
-        _increase = e.NameScope.Find<Avalonia.Controls.Button>("PART_Increase");
-
-        if (_decrease is not null) _decrease.Click += OnDecreaseClick;
-        if (_increase is not null) _increase.Click += OnIncreaseClick;
-        Sync();
-    }
-
-    /// <inheritdoc />
-    protected override void OnKeyDown(KeyEventArgs e)
-    {
-        base.OnKeyDown(e);
-
-        if (e.Key is Key.Up or Key.Right or Key.Add)
-        {
-            Increase();
-            e.Handled = true;
-        }
-        else if (e.Key is Key.Down or Key.Left or Key.Subtract)
-        {
-            Decrease();
-            e.Handled = true;
-        }
-    }
-
-    /// <inheritdoc />
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
-    {
-        base.OnPropertyChanged(change);
-
-        if (change.Property == ValueProperty || change.Property == MinimumProperty ||
-            change.Property == MaximumProperty || change.Property == FormatStringProperty)
-        {
-            Sync();
-        }
-    }
-
-    private void OnDecreaseClick(object? sender, RoutedEventArgs e) => Decrease();
-
-    private void OnIncreaseClick(object? sender, RoutedEventArgs e) => Increase();
-
-    private void Sync()
-    {
-        ValueText = Value.ToString(FormatString, CultureInfo.CurrentCulture);
-        if (_decrease is not null) _decrease.IsEnabled = Value > Minimum;
-        if (_increase is not null) _increase.IsEnabled = Value < Maximum;
-    }
-}
-
-/// <summary>One box of a <see cref="PinField"/>.</summary>
+/// <summary>One box of a <see cref="OtpField"/>.</summary>
 /// <param name="Text">What the box shows: the character, its mask, or nothing.</param>
 /// <param name="IsActive">Whether the next character typed lands here.</param>
 /// <param name="IsFilled">Whether the box holds a character.</param>
-public sealed record PinCell(string Text, bool IsActive, bool IsFilled);
+public sealed record OtpCell(string Text, bool IsActive, bool IsFilled);
 
 /// <summary>A one-time code or PIN entered into a row of single-character boxes.</summary>
 /// <remarks>
@@ -448,39 +322,40 @@ public sealed record PinCell(string Text, bool IsActive, bool IsFilled);
 /// keyboard and paste are the platform's. The boxes are a drawing of
 /// <c>Text</c>, not separate fields with focus hopping between them.
 /// </remarks>
-[PseudoClasses(":error", ":complete")]
-public class PinField : TextBox
+[PseudoClasses(":error", ":complete", ":field-outlined", ":field-filled", ":field-flushed")]
+public partial class OtpField : TextBox
 {
     /// <summary>Defines the <see cref="Length"/> property.</summary>
     public static readonly StyledProperty<int> LengthProperty =
-        AvaloniaProperty.Register<PinField, int>(nameof(Length), 6, coerce: (_, v) => Math.Clamp(v, 1, 12));
+        AvaloniaProperty.Register<OtpField, int>(nameof(Length), 6, coerce: (_, v) => Math.Clamp(v, 1, 12));
 
     /// <summary>Defines the <see cref="IsMasked"/> property.</summary>
     public static readonly StyledProperty<bool> IsMaskedProperty =
-        AvaloniaProperty.Register<PinField, bool>(nameof(IsMasked));
+        AvaloniaProperty.Register<OtpField, bool>(nameof(IsMasked));
 
     /// <summary>Defines the <see cref="DigitsOnly"/> property.</summary>
     public static readonly StyledProperty<bool> DigitsOnlyProperty =
-        AvaloniaProperty.Register<PinField, bool>(nameof(DigitsOnly), true);
+        AvaloniaProperty.Register<OtpField, bool>(nameof(DigitsOnly), true);
 
     /// <summary>Defines the <see cref="HasError"/> property.</summary>
     public static readonly StyledProperty<bool> HasErrorProperty =
-        AvaloniaProperty.Register<PinField, bool>(nameof(HasError));
+        AvaloniaProperty.Register<OtpField, bool>(nameof(HasError));
 
     /// <summary>Defines the <see cref="Cells"/> property.</summary>
-    public static readonly DirectProperty<PinField, IReadOnlyList<PinCell>> CellsProperty =
-        AvaloniaProperty.RegisterDirect<PinField, IReadOnlyList<PinCell>>(nameof(Cells), o => o.Cells);
+    public static readonly DirectProperty<OtpField, IReadOnlyList<OtpCell>> CellsProperty =
+        AvaloniaProperty.RegisterDirect<OtpField, IReadOnlyList<OtpCell>>(nameof(Cells), o => o.Cells);
 
-    private IReadOnlyList<PinCell> _cells = [];
+    private IReadOnlyList<OtpCell> _cells = [];
     private bool _sanitizing;
     private bool _wasComplete;
 
-    /// <summary>Creates a <see cref="PinField"/>.</summary>
-    public PinField()
+    /// <summary>Creates a <see cref="OtpField"/>.</summary>
+    public OtpField()
     {
         MaxLength = Length;
         TextInputOptions.SetContentType(this, TextInputContentType.Digits);
         UpdateCells();
+        UpdateVariantClasses();
     }
 
     /// <summary>Raised when the last box is filled.</summary>
@@ -517,7 +392,7 @@ public class PinField : TextBox
     }
 
     /// <summary>The boxes, as the template draws them.</summary>
-    public IReadOnlyList<PinCell> Cells
+    public IReadOnlyList<OtpCell> Cells
     {
         get => _cells;
         private set => SetAndRaise(CellsProperty, ref _cells, value);
@@ -546,13 +421,21 @@ public class PinField : TextBox
     }
 
     /// <summary>Raises <see cref="Completed"/>. Override to add reusable completion behavior.</summary>
-    protected virtual void OnCompleted() => Completed?.Invoke(this, EventArgs.Empty);
+    protected virtual void OnCompleted()
+    {
+        Completed?.Invoke(this, EventArgs.Empty);
+        if (IsFocused && !IsReadOnly && IsEffectivelyEnabled)
+        {
+            if (AutoSubmit) TrySubmit();
+            if (BlurOnComplete) TopLevel.GetTopLevel(this)?.FocusManager?.ClearFocus();
+        }
+    }
 
     /// <summary>Raises <see cref="Submitted"/>.</summary>
     protected virtual void OnSubmitted() => Submitted?.Invoke(this, EventArgs.Empty);
 
     /// <inheritdoc />
-    protected override Type StyleKeyOverride => typeof(PinField);
+    protected override Type StyleKeyOverride => typeof(OtpField);
 
     /// <inheritdoc />
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -600,12 +483,9 @@ public class PinField : TextBox
 
             UpdateCells();
 
-            if (IsComplete && !_wasComplete)
-            {
-                OnCompleted();
-            }
-
+            var completed = IsComplete && !_wasComplete;
             _wasComplete = IsComplete;
+            if (completed) OnCompleted();
         }
         else if (change.Property == LengthProperty)
         {
@@ -678,7 +558,7 @@ public class PinField : TextBox
         var active = IsFocused ? Math.Min(text.Length, Length - 1) : -1;
 
         Cells = Enumerable.Range(0, Length)
-            .Select(i => new PinCell(
+            .Select(i => new OtpCell(
                 i < text.Length ? (IsMasked ? "●" : text[i].ToString()) : string.Empty,
                 i == active,
                 i < text.Length))
@@ -688,9 +568,9 @@ public class PinField : TextBox
     }
 }
 
-/// <summary>Shared surface of <see cref="DateField"/> and <see cref="TimeField"/>: the field furniture around a picker.</summary>
+/// <summary>Shared surface of <see cref="DateTimeField"/> and <see cref="TimeField"/>: the field furniture around a picker.</summary>
 [PseudoClasses(":has-label", ":has-helper", ":error")]
-public abstract class PickerField : TemplatedControl
+public abstract partial class PickerField : TemplatedControl
 {
     /// <summary>Defines the <see cref="Label"/> property.</summary>
     public static readonly StyledProperty<string?> LabelProperty =
@@ -711,7 +591,11 @@ public abstract class PickerField : TemplatedControl
     private string? _supportingText;
 
     /// <summary>Creates the field.</summary>
-    protected PickerField() => UpdateFieldState();
+    protected PickerField()
+    {
+        ReadOnlyInput.Install(this, () => IsReadOnly);
+        UpdateFieldState();
+    }
 
     /// <summary>Caption above the picker.</summary>
     public string? Label
@@ -746,6 +630,8 @@ public abstract class PickerField : TemplatedControl
     {
         base.OnPropertyChanged(change);
 
+        if (change.Property == IsReadOnlyProperty) PseudoClasses.Set(":readonly", IsReadOnly);
+
         if (change.Property == LabelProperty || change.Property == HelperTextProperty || change.Property == ErrorTextProperty)
         {
             UpdateFieldState();
@@ -754,32 +640,32 @@ public abstract class PickerField : TemplatedControl
 
     private void UpdateFieldState()
     {
-        var hasError = !string.IsNullOrWhiteSpace(ErrorText);
-        SupportingText = hasError ? ErrorText : HelperText;
+        var hasError = !string.IsNullOrWhiteSpace(ErrorText) || !string.IsNullOrWhiteSpace(_selectionError);
+        SupportingText = !string.IsNullOrWhiteSpace(ErrorText) ? ErrorText : _selectionError ?? HelperText;
         PseudoClasses.Set(":has-label", !string.IsNullOrWhiteSpace(Label));
         PseudoClasses.Set(":has-helper", !string.IsNullOrWhiteSpace(SupportingText));
         PseudoClasses.Set(":error", hasError);
     }
 }
 
-/// <summary>A labelled date picker: day, month and year wheels behind a field.</summary>
+/// <summary>A labeled date picker: day, month and year wheels behind a field.</summary>
 /// <remarks>
 /// The picker inside is the framework's <see cref="DatePicker"/>, whose wheels are already sized for
 /// a finger. This adds the label, helper and error text every other field in the library has.
 /// </remarks>
-public class DateField : PickerField
+public partial class DateTimeField : PickerField
 {
     /// <summary>Defines the <see cref="SelectedDate"/> property.</summary>
     public static readonly StyledProperty<DateTimeOffset?> SelectedDateProperty =
-        AvaloniaProperty.Register<DateField, DateTimeOffset?>(nameof(SelectedDate), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
+        AvaloniaProperty.Register<DateTimeField, DateTimeOffset?>(nameof(SelectedDate), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay);
 
     /// <summary>Defines the <see cref="MinYear"/> property.</summary>
     public static readonly StyledProperty<DateTimeOffset> MinYearProperty =
-        AvaloniaProperty.Register<DateField, DateTimeOffset>(nameof(MinYear), new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero));
+        AvaloniaProperty.Register<DateTimeField, DateTimeOffset>(nameof(MinYear), new DateTimeOffset(1900, 1, 1, 0, 0, 0, TimeSpan.Zero));
 
     /// <summary>Defines the <see cref="MaxYear"/> property.</summary>
     public static readonly StyledProperty<DateTimeOffset> MaxYearProperty =
-        AvaloniaProperty.Register<DateField, DateTimeOffset>(nameof(MaxYear), new DateTimeOffset(2100, 12, 31, 0, 0, 0, TimeSpan.Zero));
+        AvaloniaProperty.Register<DateTimeField, DateTimeOffset>(nameof(MaxYear), new DateTimeOffset(2100, 12, 31, 0, 0, 0, TimeSpan.Zero));
 
     /// <summary>The chosen date, or null. Binds two-way.</summary>
     public DateTimeOffset? SelectedDate
@@ -810,7 +696,9 @@ public class DateField : PickerField
     /// <summary>Sets a date inside the configured year range.</summary>
     public bool SetDate(DateTimeOffset? date)
     {
-        if (date is { } value && (value < MinYear || value > MaxYear)) return false;
+        if (IsReadOnly || !IsEffectivelyEnabled) return false;
+        if (date is { } value && !IsDateSelectable(value)) { SetValidation(ValidateDate(value)); return false; }
+        SetValidation(SelectionValidationReason.None);
         if (Nullable.Equals(date, SelectedDate)) return false;
         SetCurrentValue(SelectedDateProperty, date);
         OnDateCommitted();
@@ -819,6 +707,12 @@ public class DateField : PickerField
 
     /// <summary>Clears the selected date.</summary>
     public bool ClearDate() => SetDate(null);
+
+    private void RequestDate(DateTimeOffset? value)
+    {
+        if (!PreviewValue(value, InputChangeSource.Pointer)) return;
+        if (!RequireConfirmation) Accept();
+    }
 
     /// <summary>Raises <see cref="DateCommitted"/>.</summary>
     protected virtual void OnDateCommitted() => DateCommitted?.Invoke(this, EventArgs.Empty);
@@ -832,9 +726,12 @@ public class DateField : PickerField
 
         if (_picker is not null)
         {
-            _picker.SelectedDate = SelectedDate;
+            _picker.SelectedDate = SelectedDate is { } day ? new DateTimeOffset(day.Date, day.Offset) : null;
             _picker.SelectedDateChanged += OnPickerChanged;
         }
+        ApplyCalendarTemplate(e);
+        ApplyTimeTemplate(e);
+        ApplySessionTemplate(e);
     }
 
     /// <inheritdoc />
@@ -842,20 +739,22 @@ public class DateField : PickerField
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == SelectedDateProperty && _picker is not null && _picker.SelectedDate != SelectedDate)
-        {
-            _picker.SelectedDate = SelectedDate;
-        }
+        UpdateDateConstraints(change);
+        UpdateSession(change);
     }
 
     // Wired by hand rather than with a two-way template binding: the picker assigns its own value
     // when the wheels are confirmed, and an assignment would replace a binding on that property.
-    private void OnPickerChanged(object? sender, DatePickerSelectedValueChangedEventArgs e) =>
-        SetCurrentValue(SelectedDateProperty, _picker?.SelectedDate);
+    private void OnPickerChanged(object? sender, DatePickerSelectedValueChangedEventArgs e)
+    {
+        if (_syncingPicker) return;
+        RequestDate(WithTime(_picker?.SelectedDate));
+        SyncDatePicker();
+    }
 }
 
-/// <summary>A labelled time picker: hour and minute wheels behind a field.</summary>
-public class TimeField : PickerField
+/// <summary>A labeled time picker: hour and minute wheels behind a field.</summary>
+public partial class TimeField : PickerField
 {
     /// <summary>Defines the <see cref="SelectedTime"/> property.</summary>
     public static readonly StyledProperty<TimeSpan?> SelectedTimeProperty =
@@ -903,7 +802,9 @@ public class TimeField : PickerField
     /// <summary>Sets a time of day, rejecting values outside one day.</summary>
     public bool SetTime(TimeSpan? time)
     {
-        if (time is { } value && (value < TimeSpan.Zero || value >= TimeSpan.FromDays(1))) return false;
+        if (IsReadOnly || !IsEffectivelyEnabled) return false;
+        if (time is { } value && !IsTimeSelectable(value)) { SetValidation(ValidateTime(value)); return false; }
+        SetValidation(SelectionValidationReason.None);
         if (Nullable.Equals(time, SelectedTime)) return false;
         SetCurrentValue(SelectedTimeProperty, time);
         OnTimeCommitted();
@@ -912,6 +813,12 @@ public class TimeField : PickerField
 
     /// <summary>Clears the selected time.</summary>
     public bool ClearTime() => SetTime(null);
+
+    private void RequestTime(TimeSpan? value)
+    {
+        if (!PreviewValue(value, InputChangeSource.Pointer)) return;
+        if (!RequireConfirmation) Accept();
+    }
 
     /// <summary>Raises <see cref="TimeCommitted"/>.</summary>
     protected virtual void OnTimeCommitted() => TimeCommitted?.Invoke(this, EventArgs.Empty);
@@ -927,23 +834,29 @@ public class TimeField : PickerField
 
         if (_picker is not null)
         {
-            _picker.SelectedTime = SelectedTime;
+            _picker.SelectedTime = SelectedTime is { } time && (time < TimeSpan.Zero || time >= TimeSpan.FromDays(1)) ? null : SelectedTime;
             _picker.SelectedTimeChanged += OnPickerChanged;
         }
+        ApplyTimeFeatures(e);
+        ApplyDigitalTemplate(e);
+        ApplySessionTemplate(e);
     }
 
-    private void OnPickerChanged(object? sender, TimePickerSelectedValueChangedEventArgs e) =>
-        SetCurrentValue(SelectedTimeProperty, _picker?.SelectedTime);
+    private void OnPickerChanged(object? sender, TimePickerSelectedValueChangedEventArgs e)
+    {
+        if (_syncingPicker) return;
+        RequestTime(_picker?.SelectedTime);
+        SyncTimePicker();
+    }
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == SelectedTimeProperty && _picker is not null && _picker.SelectedTime != SelectedTime)
-        {
-            _picker.SelectedTime = SelectedTime;
-        }
+        UpdateTimeConstraints(change);
+        UpdateDigital(change);
+        UpdateSession(change);
 
         if (change.Property == Is24HourProperty)
         {
@@ -951,3 +864,4 @@ public class TimeField : PickerField
         }
     }
 }
+

@@ -46,5 +46,5 @@ For ordinary numeric series, the public abstract `ChartBase` supplies `Values`,
 Use concrete charts for normal construction. The specialized data collections above are separate
 from this numeric series.
 
-See [Scatter plot](/components/scatter-plot), [Box plot](/components/box-plot),
-[Heat map](/components/heat-map), and [Bubble map](/components/bubble-map) for presentation options.
+See [Scatter Plot](/components/scatter-plot), [Box Plot](/components/box-plot),
+[Heat Map](/components/heat-map), and [Bubble Map](/components/bubble-map) for presentation options.

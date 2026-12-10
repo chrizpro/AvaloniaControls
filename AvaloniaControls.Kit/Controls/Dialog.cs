@@ -44,8 +44,8 @@ public sealed class DialogClosedEventArgs(DialogCloseReason reason) : EventArgs
 /// <summary>An in-tree modal dialog surface. Place it last in a panel so it renders over page content.</summary>
 [TemplatePart(PartScrim, typeof(Border))]
 [TemplatePart(PartCloseButton, typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":open", ":has-title", ":has-header", ":has-footer", ":dismissible", ":full-width", ":full-screen")]
-public class Dialog : ContentControl
+[PseudoClasses(":open", ":has-title", ":has-header", ":has-footer", ":dismissible", ":full-width", ":full-screen", ":top", ":bottom")]
+public partial class Dialog : ContentControl
 {
     /// <summary>The scrim template part.</summary>
     public const string PartScrim = "PART_Scrim";
@@ -72,6 +72,13 @@ public class Dialog : ContentControl
     public static readonly StyledProperty<bool> CloseOnScrimProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(CloseOnScrim), true);
     /// <summary>Defines the <see cref="ShowCloseButton"/> property.</summary>
     public static readonly StyledProperty<bool> ShowCloseButtonProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(ShowCloseButton), true);
+    /// <summary>Defines the <see cref="Size"/> property.</summary>
+    public static readonly StyledProperty<DialogSize> SizeProperty = AvaloniaProperty.Register<Dialog, DialogSize>(nameof(Size), DialogSize.Medium);
+    /// <summary>Defines the <see cref="Placement"/> property.</summary>
+    public static readonly StyledProperty<DialogPlacement> PlacementProperty = AvaloniaProperty.Register<Dialog, DialogPlacement>(nameof(Placement));
+    /// <summary>Defines the <see cref="EffectiveSurfaceMaxWidth"/> property.</summary>
+    public static readonly DirectProperty<Dialog, double> EffectiveSurfaceMaxWidthProperty =
+        AvaloniaProperty.RegisterDirect<Dialog, double>(nameof(EffectiveSurfaceMaxWidth), o => o.EffectiveSurfaceMaxWidth);
     /// <summary>Defines the <see cref="IsFullWidth"/> property.</summary>
     public static readonly StyledProperty<bool> IsFullWidthProperty = AvaloniaProperty.Register<Dialog, bool>(nameof(IsFullWidth));
     /// <summary>Defines the <see cref="IsFullScreen"/> property.</summary>
@@ -121,6 +128,25 @@ public class Dialog : ContentControl
     public bool CloseOnScrim { get => GetValue(CloseOnScrimProperty); set => SetValue(CloseOnScrimProperty, value); }
     /// <summary>Shows the built-in close affordance when IsDismissible is true. Custom CloseCommand affordances remain available.</summary>
     public bool ShowCloseButton { get => GetValue(ShowCloseButtonProperty); set => SetValue(ShowCloseButtonProperty, value); }
+    /// <summary>
+    /// How wide the surface can be: small, medium (the default), large or extra large, or the whole screen. A
+    /// <see cref="SurfaceMaxWidth"/> you set yourself takes precedence.
+    /// </summary>
+    public DialogSize Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
+
+    /// <summary>Where the surface sits on the scrim: the center, the default, or against the top or the bottom edge.</summary>
+    public DialogPlacement Placement { get => GetValue(PlacementProperty); set => SetValue(PlacementProperty, value); }
+
+    /// <summary>The widest the surface can be, from <see cref="SurfaceMaxWidth"/> when it is set and from <see cref="Size"/> when it is not.</summary>
+    public double EffectiveSurfaceMaxWidth => IsSet(SurfaceMaxWidthProperty) ? SurfaceMaxWidth : Size switch
+    {
+        DialogSize.Small => 360,
+        DialogSize.Large => 680,
+        DialogSize.ExtraLarge => 880,
+        DialogSize.Full => double.PositiveInfinity,
+        _ => 480,
+    };
+
     /// <summary>Stretches the surface to the available width, capped by SurfaceMaxWidth.</summary>
     public bool IsFullWidth { get => GetValue(IsFullWidthProperty); set => SetValue(IsFullWidthProperty, value); }
     /// <summary>Fills the host, ignoring surface size limits and outside margins.</summary>
@@ -192,6 +218,7 @@ public class Dialog : ContentControl
         if (_closeButton is not null) _closeButton.Click -= OnCloseClick;
         if (_scrim is not null) _scrim.PointerPressed -= OnScrimPressed;
         base.OnApplyTemplate(e);
+        _focusSurface = e.NameScope.Find<Control>("PART_Surface");
 
         _closeButton = e.NameScope.Find<Avalonia.Controls.Button>(PartCloseButton);
         _scrim = e.NameScope.Find<Border>(PartScrim);
@@ -210,12 +237,14 @@ public class Dialog : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == SizeProperty || change.Property == SurfaceMaxWidthProperty) RaisePropertyChanged(EffectiveSurfaceMaxWidthProperty, default, EffectiveSurfaceMaxWidth);
         if (change.Property == IsOpenProperty) ApplyOpenState();
 
         if (change.Property == IsOpenProperty || change.Property == TitleProperty ||
             change.Property == HeaderProperty || change.Property == FooterProperty ||
             change.Property == IsDismissibleProperty || change.Property == ShowCloseButtonProperty ||
-            change.Property == IsFullWidthProperty || change.Property == IsFullScreenProperty)
+            change.Property == IsFullWidthProperty || change.Property == IsFullScreenProperty ||
+            change.Property == SizeProperty || change.Property == PlacementProperty)
         {
             UpdatePseudoClasses();
         }
@@ -235,6 +264,7 @@ public class Dialog : ContentControl
             if (args.Cancel) { RestoreOpenState(false); return; }
 
             _knownOpen = true;
+            BeginModalFocus();
             _closeCommand.RaiseCanExecuteChanged();
             OnOpened();
             return;
@@ -247,6 +277,7 @@ public class Dialog : ContentControl
         if (closing.Cancel) { RestoreOpenState(true); return; }
 
         _knownOpen = false;
+        EndModalFocus();
         _closeCommand.RaiseCanExecuteChanged();
         OnClosed(new DialogClosedEventArgs(reason));
         if (reason != DialogCloseReason.Programmatic) RaiseEvent(new RoutedEventArgs(DismissedEvent));
@@ -277,7 +308,9 @@ public class Dialog : ContentControl
         PseudoClasses.Set(":has-footer", Footer is not null);
         PseudoClasses.Set(":dismissible", IsDismissible && ShowCloseButton);
         PseudoClasses.Set(":full-width", IsFullWidth);
-        PseudoClasses.Set(":full-screen", IsFullScreen);
+        PseudoClasses.Set(":full-screen", IsFullScreen || Size == DialogSize.Full);
+        PseudoClasses.Set(":top", Placement == DialogPlacement.Top);
+        PseudoClasses.Set(":bottom", Placement == DialogPlacement.Bottom);
     }
 }
 
@@ -286,4 +319,36 @@ public class AlertDialog : Dialog
 {
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(AlertDialog);
+}
+
+/// <summary>How wide a <see cref="Dialog"/> can be.</summary>
+public enum DialogSize
+{
+    /// <summary>360 pixels. A short question.</summary>
+    Small,
+
+    /// <summary>480 pixels. The default.</summary>
+    Medium,
+
+    /// <summary>680 pixels. A form.</summary>
+    Large,
+
+    /// <summary>880 pixels. A table or a preview.</summary>
+    ExtraLarge,
+
+    /// <summary>The whole screen, with square corners.</summary>
+    Full,
+}
+
+/// <summary>Where a <see cref="Dialog"/> sits on its scrim.</summary>
+public enum DialogPlacement
+{
+    /// <summary>In the middle. The default.</summary>
+    Center,
+
+    /// <summary>Against the top edge, as a command palette or a search sits.</summary>
+    Top,
+
+    /// <summary>Against the bottom edge.</summary>
+    Bottom,
 }

@@ -24,7 +24,7 @@ public sealed class BreadcrumbEventArgs(object? item, int index) : EventArgs
 /// A long path collapses its middle to <c>…</c> once it has more than <see cref="MaxItems"/>
 /// crumbs, keeping the root and the most recent; pressing the ellipsis shows the rest.
 /// </remarks>
-public class Breadcrumb : ItemsControl
+public partial class Breadcrumb : ItemsControl
 {
     /// <summary>Defines the <see cref="SeparatorTemplate"/> property.</summary>
     public static readonly StyledProperty<Avalonia.Controls.Templates.IDataTemplate?> SeparatorTemplateProperty = AvaloniaProperty.Register<Breadcrumb, Avalonia.Controls.Templates.IDataTemplate?>(nameof(SeparatorTemplate), null, inherits: true);
@@ -120,7 +120,7 @@ public class Breadcrumb : ItemsControl
         base.OnPropertyChanged(change);
 
         if (change.Property == MaxItemsProperty || change.Property == IsExpandedProperty ||
-            change.Property == SeparatorProperty || change.Property == ItemsSourceProperty)
+            change.Property == SeparatorProperty || change.Property == ItemsSourceProperty || change.Property == ItemsBeforeCollapseProperty || change.Property == ItemsAfterCollapseProperty || change.Property == ExpandLabelProperty)
         {
             SyncAll();
         }
@@ -153,7 +153,8 @@ public class Breadcrumb : ItemsControl
             return;
         }
 
-        var (ellipsis, tailStart) = Collapse(ItemCount, MaxItems, IsExpanded);
+        var (ellipsis, tailStart) = CollapsePath();
+        if (index == ellipsis) Avalonia.Automation.AutomationProperties.SetName(crumb, ExpandLabel);
         crumb.Sync(
             first: index == 0,
             current: index == ItemCount - 1,
@@ -249,10 +250,10 @@ public class BreadcrumbItem : Avalonia.Controls.Button
 /// Derives from <see cref="TabControl"/>: a step is a tab with a different header, so items,
 /// selection and the content host are the framework's. What is new is the order. With
 /// <see cref="IsLinear"/> a step cannot be reached before the one in front of it. Named
-/// <c>Steps</c> because <see cref="Stepper"/> is the plus-and-minus number control.
+/// <c>Steps</c> to keep it apart from the plus-and-minus buttons of <see cref="NumericField"/>.
 /// </remarks>
 [PseudoClasses(":first-step", ":last-step")]
-public class Steps : TabControl
+public partial class Steps : TabControl
 {
     /// <summary>Defines the <see cref="CanMoveTo"/> property.</summary>
     public static readonly StyledProperty<Func<int, bool>?> CanMoveToProperty = AvaloniaProperty.Register<Steps, Func<int, bool>?>(nameof(CanMoveTo), null);
@@ -397,6 +398,7 @@ public class Steps : TabControl
     {
         base.OnPropertyChanged(change);
 
+        if (change.Property == IsVerticalProperty) { PseudoClasses.Set(":vertical", IsVertical); UpdateStepLayout(); }
         if (change.Property == SelectedIndexProperty)
         {
             if (_rejecting) return;
@@ -444,7 +446,7 @@ public class Steps : TabControl
 
 /// <summary>One step of a <see cref="Steps"/>: a numbered marker, a title and a line of description.</summary>
 [PseudoClasses(":complete", ":current", ":upcoming", ":locked", ":last", ":error")]
-public class StepItem : TabItem
+public partial class StepItem : TabItem
 {
     /// <summary>Defines the <see cref="Description"/> property.</summary>
     public static readonly StyledProperty<string?> DescriptionProperty =
@@ -489,6 +491,8 @@ public class StepItem : TabItem
     {
         base.OnPropertyChanged(change);
 
+        if (change.Property == IsVerticalProperty) { PseudoClasses.Set(":vertical", IsVertical); UpdateStepItemLayout(); }
+        if (change.Property == IsCompleteProperty || change.Property == IsOptionalProperty || change.Property == IsSkippedProperty) UpdateExplicitState();
         if (change.Property == HasErrorProperty)
         {
             PseudoClasses.Set(":error", HasError);
@@ -499,9 +503,13 @@ public class StepItem : TabItem
     {
         Number = (index + 1).ToString(System.Globalization.CultureInfo.CurrentCulture);
         PseudoClasses.Set(":current", index == selected);
-        PseudoClasses.Set(":complete", index != selected && index < furthest);
+        _implicitComplete = index != selected && index < furthest;
+        UpdateExplicitState();
         PseudoClasses.Set(":upcoming", index > selected && index >= furthest);
         PseudoClasses.Set(":locked", linear && index > furthest);
         PseudoClasses.Set(":last", index == count - 1);
     }
 }
+
+
+

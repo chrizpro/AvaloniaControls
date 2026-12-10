@@ -360,10 +360,10 @@ public class EmptyState : ContentControl
 /// queues what does not fit and dismisses each after its time.
 /// </summary>
 /// <remarks>
-/// <see cref="Snackbar"/> is one message whose open state you own. This is the other half: many
+/// <see cref="Alert"/> in its snackbar presentation is one message whose open state you own. This is the other half: many
 /// messages, from anywhere, none of which the caller has to close.
 /// </remarks>
-public class ToastHost : ItemsControl
+public partial class ToastHost : ItemsControl
 {
     /// <summary>Defines the <see cref="MaxVisible"/> property.</summary>
     public static readonly StyledProperty<int> MaxVisibleProperty =
@@ -379,6 +379,8 @@ public class ToastHost : ItemsControl
 
     private readonly Queue<ToastItem> _pending = new();
     private readonly Dictionary<ToastItem, DispatcherTimer> _timers = [];
+    private readonly Dictionary<ToastItem, DateTimeOffset> _deadlines = [];
+    private readonly Dictionary<ToastItem, TimeSpan> _remaining = [];
 
     /// <summary>How many toasts show at once. The rest wait their turn.</summary>
     public int MaxVisible
@@ -413,7 +415,7 @@ public class ToastHost : ItemsControl
 
     /// <summary>Shows a message, or queues it if <see cref="MaxVisible"/> are already up.</summary>
     /// <param name="message">The text, or any content.</param>
-    /// <param name="severity">Which colour marks it.</param>
+    /// <param name="severity">Which color marks it.</param>
     /// <param name="duration">How long it stays. <see cref="TimeSpan.Zero"/> keeps it until dismissed.</param>
     /// <param name="actionText">Caption of an optional action, such as Undo.</param>
     /// <param name="action">Run when the action is pressed, after which the toast is dismissed.</param>
@@ -452,6 +454,8 @@ public class ToastHost : ItemsControl
     /// <summary>Removes a toast now, whether it is showing or still queued.</summary>
     public bool Dismiss(ToastItem toast, ToastDismissReason reason = ToastDismissReason.Programmatic)
     {
+        _deadlines.Remove(toast);
+        _remaining.Remove(toast);
         if (_timers.Remove(toast, out var timer))
         {
             timer.Stop();
@@ -469,6 +473,8 @@ public class ToastHost : ItemsControl
             return removed;
         }
 
+        toast.PointerEntered -= OnToastPointerEntered;
+        toast.PointerExited -= OnToastPointerExited;
         OnToastDismissed(new ToastDismissedEventArgs(toast, reason));
 
         while (Items.Count < MaxVisible && _pending.TryDequeue(out var next))
@@ -482,7 +488,7 @@ public class ToastHost : ItemsControl
     /// <summary>Removes every toast, showing and queued.</summary>
     public void Clear()
     {
-        _pending.Clear();
+        foreach (var queued in _pending.ToArray()) Dismiss(queued, ToastDismissReason.HostCleared);
 
         foreach (var toast in Items.OfType<ToastItem>().ToList())
         {
@@ -516,6 +522,8 @@ public class ToastHost : ItemsControl
     private void Present(ToastItem toast)
     {
         Items.Add(toast);
+        toast.PointerEntered += OnToastPointerEntered;
+        toast.PointerExited += OnToastPointerExited;
         OnToastPresented(new ToastEventArgs(toast));
 
         if (toast.Lifetime <= TimeSpan.Zero)
@@ -526,6 +534,7 @@ public class ToastHost : ItemsControl
         var timer = new DispatcherTimer { Interval = toast.Lifetime };
         timer.Tick += (_, _) => Dismiss(toast, ToastDismissReason.TimedOut);
         _timers[toast] = timer;
+        _deadlines[toast] = DateTimeOffset.UtcNow + toast.Lifetime;
         timer.Start();
     }
 }
@@ -556,7 +565,7 @@ public class ToastItem : ContentControl
     /// <summary>Raised when the close button is pressed.</summary>
     public event EventHandler? CloseRequested;
 
-    /// <summary>Which colour marks the toast.</summary>
+    /// <summary>Which color marks the toast.</summary>
     public AlertSeverity Severity
     {
         get => GetValue(SeverityProperty);

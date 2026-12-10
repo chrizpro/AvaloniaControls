@@ -16,12 +16,12 @@ same form with dirty tracking, [Settings with unsaved changes](/validation/unsav
                  HelperText="Shown to other members of your team."
                  ErrorText="{Binding DisplayNameError}" />
 
-  <kit:SettingsRow Content="Email notifications"
+  <kit:ListItem Content="Email notifications"
                    SupportingText="Receive updates about your projects.">
-    <kit:SettingsRow.ValueContent>
+    <kit:ListItem.ValueContent>
       <kit:Switch IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
-    </kit:SettingsRow.ValueContent>
-  </kit:SettingsRow>
+    </kit:ListItem.ValueContent>
+  </kit:ListItem>
 
   <kit:Button Content="Save changes" Command="{Binding SaveCommand}" />
   <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
@@ -98,5 +98,5 @@ Clear the name and press Save: the error should replace the helper. Enter a name
 status clear. Tab through the field, switch, and button, and try the layout at phone width. Do not
 make a successful save depend solely on a color change; keep a textual result or announcement.
 
-Related controls: [Text field](/components/text-field), [Settings row](/components/settings-row),
+Related controls: [Text Field](/components/text-field), [List](/components/list#a-value-for-settings),
 [Switch](/components/switch), [Button](/components/button).

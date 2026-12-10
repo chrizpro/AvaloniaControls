@@ -10,7 +10,7 @@ namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>An accessible, keyboard-operable rating selector rendered as a row of stars.</summary>
 [PseudoClasses(":small", ":medium", ":large", ":readonly")]
-public class Rating : TemplatedControl
+public partial class Rating : TemplatedControl
 {
     /// <summary>Defines the <see cref="AllowClear"/> property.</summary>
     public static readonly StyledProperty<bool> AllowClearProperty = AvaloniaProperty.Register<Rating, bool>(nameof(AllowClear), true);
@@ -38,8 +38,8 @@ public class Rating : TemplatedControl
     public Geometry? SymbolGeometry { get => GetValue(SymbolGeometryProperty); set => SetValue(SymbolGeometryProperty, value); }
 
     /// <summary>Defines the <see cref="Value"/> property.</summary>
-    public static readonly StyledProperty<int> ValueProperty =
-        AvaloniaProperty.Register<Rating, int>(nameof(Value), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay, coerce: CoerceValue);
+    public static readonly StyledProperty<double> ValueProperty =
+        AvaloniaProperty.Register<Rating, double>(nameof(Value), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay, coerce: CoerceValue);
     /// <summary>Defines the <see cref="Maximum"/> property.</summary>
     public static readonly StyledProperty<int> MaximumProperty =
         AvaloniaProperty.Register<Rating, int>(nameof(Maximum), 5, coerce: CoerceMaximum);
@@ -50,11 +50,11 @@ public class Rating : TemplatedControl
     public static readonly StyledProperty<ControlSize> SizeProperty =
         AvaloniaProperty.Register<Rating, ControlSize>(nameof(Size), ControlSize.Medium);
     /// <summary>Defines the <see cref="CanRate"/> property.</summary>
-    public static readonly StyledProperty<Func<int, bool>?> CanRateProperty =
-        AvaloniaProperty.Register<Rating, Func<int, bool>?>(nameof(CanRate));
+    public static readonly StyledProperty<Func<double, bool>?> CanRateProperty =
+        AvaloniaProperty.Register<Rating, Func<double, bool>?>(nameof(CanRate));
 
     /// <summary>The selected value, constrained from zero through <see cref="Maximum"/>.</summary>
-    public int Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
+    public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
     /// <summary>Number of available rating steps. Defaults to five.</summary>
     public int Maximum { get => GetValue(MaximumProperty); set => SetValue(MaximumProperty, value); }
     /// <summary>Whether the control is display-only.</summary>
@@ -62,10 +62,15 @@ public class Rating : TemplatedControl
     /// <summary>Visual size of the stars. Defaults to <see cref="ControlSize.Medium"/>.</summary>
     public ControlSize Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
     /// <summary>Composable policy for user and imperative rating requests.</summary>
-    public Func<int, bool>? CanRate { get => GetValue(CanRateProperty); set => SetValue(CanRateProperty, value); }
+    public Func<double, bool>? CanRate { get => GetValue(CanRateProperty); set => SetValue(CanRateProperty, value); }
 
     /// <summary>Raised after a rating request commits.</summary>
     public event EventHandler? RatingCommitted;
+
+    /// <summary>Defines whether half ratings can be selected.</summary>
+    public static readonly StyledProperty<bool> AllowHalfProperty = AvaloniaProperty.Register<Rating, bool>(nameof(AllowHalf));
+    /// <summary>Allows half-star values and half-step keyboard changes.</summary>
+    public bool AllowHalf { get => GetValue(AllowHalfProperty); set => SetValue(AllowHalfProperty, value); }
 
     private Panel? _stars;
 
@@ -80,9 +85,9 @@ public class Rating : TemplatedControl
     }
 
     /// <summary>Requests a rating between zero and <see cref="Maximum"/>.</summary>
-    public bool SetRating(int value)
+    public bool SetRating(double value)
     {
-        var requested = Math.Clamp(value, 0, Maximum);
+        var requested = CoerceValue(this, value);
         if (IsReadOnly || !IsEffectivelyEnabled || (!AllowClear && requested == 0) || requested == Value || CanRate?.Invoke(requested) == false) return false;
         SetCurrentValue(ValueProperty, requested);
         OnRatingCommitted();
@@ -107,6 +112,8 @@ public class Rating : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == AllowHalfProperty || change.Property == PrecisionProperty) CoerceValue(ValueProperty);
+        if (change.Property == IsReadOnlyProperty && IsReadOnly) HoverValue = null;
         if (change.Property == MaximumProperty && Value > Maximum)
         {
             SetCurrentValue(ValueProperty, Maximum);
@@ -115,7 +122,7 @@ public class Rating : TemplatedControl
         {
             UpdatePseudoClasses();
         }
-        if (change.Property == ValueProperty || change.Property == MaximumProperty || change.Property == SizeProperty || change.Property == ActiveBrushProperty || change.Property == InactiveBrushProperty || change.Property == SymbolGeometryProperty)
+        if (change.Property == ValueProperty || change.Property == MaximumProperty || change.Property == SizeProperty || change.Property == ActiveBrushProperty || change.Property == InactiveBrushProperty || change.Property == SymbolGeometryProperty || change.Property == EmptySymbolGeometryProperty || change.Property == HighlightSelectedOnlyProperty)
         {
             UpdateStars();
         }
@@ -131,11 +138,7 @@ public class Rating : TemplatedControl
             var point = e.GetPosition(_stars);
             var last = _stars.Children[^1];
             if (point.X < 0 || point.X > last.Bounds.Right) return;
-            var requested = _stars.Children.Count;
-            for (var index = 0; index < _stars.Children.Count; index++)
-            {
-                if (point.X <= _stars.Children[index].Bounds.Right + 1.5) { requested = index + 1; break; }
-            }
+            var requested = RatingAt(point);
             e.Handled = SetRating(ToggleOnClick && AllowClear && requested == Value ? 0 : requested);
         }
     }
@@ -150,8 +153,8 @@ public class Rating : TemplatedControl
         }
         var value = e.Key switch
         {
-            Key.Left or Key.Down => Value - 1,
-            Key.Right or Key.Up => Value + 1,
+            Key.Left or Key.Down => Value - RatingStep,
+            Key.Right or Key.Up => Value + RatingStep,
             Key.Home => 0,
             Key.End => Maximum,
             _ => Value,
@@ -163,7 +166,13 @@ public class Rating : TemplatedControl
     }
 
     private static int CoerceMaximum(AvaloniaObject _, int value) => Math.Max(1, value);
-    private static int CoerceValue(AvaloniaObject owner, int value) => Math.Clamp(value, 0, ((Rating)owner).Maximum);
+    private static double CoerceValue(AvaloniaObject owner, double value)
+    {
+        var rating = (Rating)owner;
+        if (!double.IsFinite(value)) return 0;
+        var step = rating.RatingStep;
+        return Math.Clamp(Math.Round(value / step, MidpointRounding.AwayFromZero) * step, 0, rating.Maximum);
+    }
     private void UpdateStars()
     {
         if (_stars is null)
@@ -172,6 +181,7 @@ public class Rating : TemplatedControl
         }
 
         _stars.Children.Clear();
+        var displayed = HoverValue ?? Value;
         var size = Size switch { ControlSize.Small => 16, ControlSize.Large => 28, _ => 22 };
 
         for (var index = 1; index <= Maximum; index++)
@@ -181,17 +191,29 @@ public class Rating : TemplatedControl
             // every environment nor followed a theme change. The resource binding does both.
             var star = new Avalonia.Controls.Shapes.Path
             {
-                Data = SymbolGeometry ?? StarGeometry,
+                Data = index <= displayed && (!HighlightSelectedOnly || index == Math.Ceiling(displayed)) ? SymbolGeometry ?? StarGeometry : EmptySymbolGeometry ?? SymbolGeometry ?? StarGeometry,
                 Stretch = Stretch.Uniform,
                 Width = size,
                 Height = size,
                 VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center,
             };
 
-            var brush = index <= Value ? ActiveBrush : InactiveBrush;
+            var active = index <= displayed && (!HighlightSelectedOnly || index == Math.Ceiling(displayed));
+            var brush = active ? ActiveBrush : InactiveBrush;
             if (brush is not null) star.Fill = brush;
-            else star.Bind(Avalonia.Controls.Shapes.Shape.FillProperty, star.GetResourceObservable(index <= Value ? "KitBrushPrimary" : "KitBrushOutlineStrong"));
-            _stars.Children.Add(star);
+            else star.Bind(Avalonia.Controls.Shapes.Shape.FillProperty, star.GetResourceObservable(active ? "KitBrushPrimary" : "KitBrushOutlineStrong"));
+            if (index - 1 < displayed && displayed < index)
+            {
+                var selected = new Avalonia.Controls.Shapes.Path
+                {
+                    Data = SymbolGeometry ?? StarGeometry, Stretch = Stretch.Uniform, Width = size, Height = size,
+                    Clip = new RectangleGeometry(new Rect(0, 0, size * (displayed - index + 1), size)),
+                };
+                if (ActiveBrush is not null) selected.Fill = ActiveBrush;
+                else selected.Bind(Avalonia.Controls.Shapes.Shape.FillProperty, selected.GetResourceObservable("KitBrushPrimary"));
+                _stars.Children.Add(new Panel { Width = size, Height = size, Children = { star, selected } });
+            }
+            else _stars.Children.Add(star);
         }
     }
 

@@ -77,10 +77,10 @@ public class ComponentDepthTests
             Assert.Null(root.Transitions);
             Assert.True(button.TryFindResource("KitShadow2", button.ActualThemeVariant, out var shadow));
             Assert.Equal((BoxShadows)shadow!, root.BoxShadow);
-            Assert.False(button.GetVisualDescendants().OfType<ProgressRing>().Single().IsVisible);
+            Assert.False(button.GetVisualDescendants().OfType<Progress>().Single(p => p.Name == "PART_ProgressRing").IsVisible);
             Assert.Contains(button.GetVisualDescendants().OfType<TextBlock>(), t => t.Text == "Working");
             button.LoadingContent = null;
-            Assert.True(button.GetVisualDescendants().OfType<ProgressRing>().Single().IsVisible);
+            Assert.True(button.GetVisualDescendants().OfType<Progress>().Single(p => p.Name == "PART_ProgressRing").IsVisible);
             button.IsAnimationEnabled = true;
             Assert.NotNull(root.Transitions);
         }

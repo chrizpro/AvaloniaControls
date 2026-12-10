@@ -54,7 +54,17 @@ public class Form : ContentControl
     public static readonly DirectProperty<Form, bool> IsSubmittingProperty =
         AvaloniaProperty.RegisterDirect<Form, bool>(nameof(IsSubmitting), o => o.IsSubmitting);
 
+    /// <summary>Defines the <see cref="IsValid"/> property.</summary>
+    public static readonly DirectProperty<Form, bool> IsValidProperty =
+        AvaloniaProperty.RegisterDirect<Form, bool>(nameof(IsValid), o => o.IsValid);
+
+    /// <summary>Defines the <see cref="Problems"/> property.</summary>
+    public static readonly DirectProperty<Form, IReadOnlyList<ValidationError>> ProblemsProperty =
+        AvaloniaProperty.RegisterDirect<Form, IReadOnlyList<ValidationError>>(nameof(Problems), o => o.Problems);
+
     private readonly List<FieldValidator> _fields = [];
+    private bool _isValid = true;
+    private IReadOnlyList<ValidationError> _problems = [];
     private bool _hasErrors;
     private int _errorCount;
     private bool _hasSubmitted;
@@ -139,6 +149,33 @@ public class Form : ContentControl
         private set => SetAndRaise(IsSubmittingProperty, ref _isSubmitting, value);
     }
 
+    /// <summary>
+    /// Whether every field passes its synchronous rules right now, whether or not any message is showing. Unlike
+    /// <see cref="HasErrors"/>, it is false for a form whose required fields are still empty: bind a Submit button's
+    /// <c>IsEnabled</c> to it. Asynchronous rules are not counted; a message from <see cref="SetError"/> is.
+    /// </summary>
+    public bool IsValid
+    {
+        get => _isValid;
+        private set => SetAndRaise(IsValidProperty, ref _isValid, value);
+    }
+
+    /// <summary>
+    /// Everything wrong right now, in the order the fields appear, including the problems no field is showing yet. <see cref="Errors"/>
+    /// is only what is on screen.
+    /// </summary>
+    public IReadOnlyList<ValidationError> Problems
+    {
+        get => _problems;
+        private set => SetAndRaise(ProblemsProperty, ref _problems, value);
+    }
+
+    /// <summary>The fields whose value differs from what it was when the form was loaded, or last <see cref="Reset()"/>.</summary>
+    public IReadOnlyList<Control> DirtyFields => _fields.Where(f => Validation.Validation.GetIsDirty(f.Control)).Select(f => f.Control).ToList();
+
+    /// <summary>The fields that have had focus and lost it.</summary>
+    public IReadOnlyList<Control> TouchedFields => _fields.Where(f => Validation.Validation.GetIsTouched(f.Control)).Select(f => f.Control).ToList();
+
     /// <summary>The fields in this form, in the order they appear.</summary>
     public IReadOnlyList<Control> Fields => _fields.Select(entry => entry.Control).ToList();
 
@@ -206,7 +243,191 @@ public class Form : ContentControl
         }
     }
 
-    /// <summary>Clears every message and forgets that anything was touched, changed or submitted.</summary>
+    /// <summary>
+    /// Finds a field by name: its <c>Name</c>, its <c>Validation.Name</c> or its label, without regard to case.
+    /// </summary>
+    /// <returns>The control, or null when no field in this form has that name.</returns>
+    public Control? GetField(string name)
+    {
+        var fields = _fields.Select(f => f.Control).ToList();
+
+        return fields.FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase))
+               ?? fields.FirstOrDefault(c => string.Equals(Validation.Validation.GetName(c), name, StringComparison.OrdinalIgnoreCase))
+               ?? fields.FirstOrDefault(c => string.Equals(LabelOf(c), name, StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>The value of the named field, or null when there is no such field.</summary>
+    public object? GetValue(string name) => GetField(name) is { } field ? Validation.Validation.ReadFieldValue(field) : null;
+
+    /// <summary>
+    /// Every field value by name, for sending to a server. A field is keyed by its <c>Name</c>, or failing that its
+    /// <c>Validation.Name</c> or label; a field with none of them is left out.
+    /// </summary>
+    /// <param name="dirtyOnly">Only the fields that changed, for an update that sends only what is different.</param>
+    public IReadOnlyDictionary<string, object?> GetValues(bool dirtyOnly = false)
+    {
+        var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var field in _fields.Select(f => f.Control))
+        {
+            var key = field.Name is { Length: > 0 } name ? name : Validation.Validation.GetName(field) ?? LabelOf(field);
+
+            if (key is not null && (!dirtyOnly || Validation.Validation.GetIsDirty(field)))
+            {
+                values[key] = Validation.Validation.ReadFieldValue(field);
+            }
+        }
+
+        return values;
+    }
+
+    /// <summary>Sets the named field to a value, as if the user had. Nothing happens when there is no such field.</summary>
+    /// <returns>Whether a field was found.</returns>
+    public bool SetValue(string name, object? value)
+    {
+        if (GetField(name) is not { } field || Validation.Validation.ResolveValueProperty(field) is not { } property)
+        {
+            return false;
+        }
+
+        field.SetCurrentValue(property, value);
+        return true;
+    }
+
+    /// <summary>Checks one field now, whatever its mode, and shows the result.</summary>
+    /// <returns>Whether it passes; true when there is no such field.</returns>
+    public bool Validate(string name) => GetField(name) is not { } field || Validation.Validation.Validate(field);
+
+    /// <summary>Checks one field now, waiting for asynchronous rules, and shows the result.</summary>
+    public Task<bool> ValidateAsync(string name) =>
+        GetField(name) is { } field ? Validation.Validation.ValidateAsync(field) : Task.FromResult(true);
+
+    /// <summary>
+    /// Puts a message on the named field: the answer from a server that the name is taken, say. It shows where the field's
+    /// own messages show, counts against <see cref="IsValid"/> and <see cref="SubmitAsync"/>, and goes away when the
+    /// value of the field changes.
+    /// </summary>
+    /// <returns>Whether a field was found.</returns>
+    public bool SetError(string name, string message)
+    {
+        if (GetField(name) is not { } field || Validation.Validation.GetValidator(field) is not { } validator)
+        {
+            return false;
+        }
+
+        validator.SetServerError(message);
+        return true;
+    }
+
+    /// <summary>
+    /// Puts a message on each named field, as <see cref="SetError"/> does, and moves focus to the first of them when
+    /// <see cref="FocusFirstInvalid"/> is on. Names that match no field are skipped.
+    /// </summary>
+    /// <returns>How many fields were given a message.</returns>
+    public int SetErrors(IEnumerable<KeyValuePair<string, string>> errors)
+    {
+        var applied = new List<Control>();
+
+        foreach (var (name, message) in errors)
+        {
+            if (SetError(name, message) && GetField(name) is { } field)
+            {
+                applied.Add(field);
+            }
+        }
+
+        if (FocusFirstInvalid && _fields.Select(f => f.Control).FirstOrDefault(applied.Contains) is { } first)
+        {
+            first.Focus();
+            first.BringIntoView();
+        }
+
+        return applied.Count;
+    }
+
+    /// <summary>Takes away a message put on the field with <see cref="SetError"/>.</summary>
+    public void ClearError(string name)
+    {
+        if (GetField(name) is { } field && Validation.Validation.GetValidator(field) is { } validator)
+        {
+            validator.SetServerError(null);
+        }
+    }
+
+    /// <summary>Takes away every message put on a field with <see cref="SetError"/>.</summary>
+    public void ClearErrors()
+    {
+        foreach (var field in _fields.ToList().Where(f => f.HasServerError))
+        {
+            field.SetServerError(null);
+        }
+    }
+
+    /// <summary>
+    /// Sets the named fields to these values and takes them as the new starting point: nothing is dirty, touched or
+    /// submitted afterwards. The way to fill a form from a loaded record. Names that match no field are skipped.
+    /// </summary>
+    public void Reset(IReadOnlyDictionary<string, object?> values)
+    {
+        foreach (var (name, value) in values)
+        {
+            if (GetField(name) is { } field && Validation.Validation.GetValidator(field) is { } validator)
+            {
+                validator.SetValueAsBaseline(value);
+            }
+        }
+
+        Reset();
+    }
+
+    /// <summary>
+    /// Puts every field back to the value it had at the starting point and clears every message and flag: the Cancel
+    /// button. The starting point is when the form loaded, or the last <see cref="Reset()"/>. A field that holds a list
+    /// edited in place (files, a pick list) keeps its contents.
+    /// </summary>
+    public void Restore()
+    {
+        foreach (var field in _fields.ToList())
+        {
+            field.Restore();
+        }
+
+        HasSubmitted = false;
+        IsDirty = false;
+        Rebuild();
+    }
+
+    /// <summary>Puts the named fields back to their starting values, and clears their messages and flags.</summary>
+    public void Restore(params string[] names)
+    {
+        foreach (var name in names)
+        {
+            if (GetField(name) is { } field && Validation.Validation.GetValidator(field) is { } validator)
+            {
+                validator.Restore();
+            }
+        }
+
+        IsDirty = _fields.Any(f => Validation.Validation.GetIsDirty(f.Control));
+        Rebuild();
+    }
+
+    /// <summary>Puts only the fields that changed back to their starting values.</summary>
+    public void RestoreDirty()
+    {
+        foreach (var field in _fields.ToList().Where(f => Validation.Validation.GetIsDirty(f.Control)))
+        {
+            field.Restore();
+        }
+
+        IsDirty = false;
+        Rebuild();
+    }
+
+    /// <summary>
+    /// Clears every message and forgets that anything was touched, changed or submitted. The values stay, and become
+    /// the starting point that <see cref="DirtyFields"/> and <see cref="Restore()"/> refer to: call it after loading data or saving.
+    /// </summary>
     public void Reset()
     {
         foreach (var field in _fields.ToList())
@@ -241,20 +462,38 @@ public class Form : ContentControl
 
     internal void OnFieldErrorChanged(FieldValidator field) => Rebuild();
 
+    internal void OnFieldValidityChanged() => RefreshValidity();
+
     internal void OnFieldValueChanged(FieldValidator field)
     {
-        IsDirty = true;
+        IsDirty = _fields.Any(f => Validation.Validation.GetIsDirty(f.Control));
 
-        // A field that refers to another (a confirmation to its password) has to be re-checked when
-        // the other one changes, or it keeps a message that is no longer true.
-        foreach (var other in _fields.Where(f => !ReferenceEquals(f, field) && f.Error is not null))
+        // A field that refers to another (a confirmation to its password, an end date to its start) has to be
+        // re-checked when the other one changes, or it keeps a message that is no longer true.
+        foreach (var other in _fields.Where(f => !ReferenceEquals(f, field) && f.DependsOn(field.Control)).ToList())
         {
-            if (Validation.Validation.GetRules(other.Control).OfType<MatchesRule>().Any())
-            {
-                other.Run(immediate: true);
-            }
+            other.OnDependencyChanged();
         }
     }
+
+    private void RefreshValidity()
+    {
+        var problems = new List<ValidationError>();
+
+        foreach (var field in _fields)
+        {
+            if ((field.Error ?? field.SilentError) is { } message)
+            {
+                problems.Add(new ValidationError(field.FieldName, message, field.Control));
+            }
+        }
+
+        Problems = problems;
+        IsValid = problems.Count == 0;
+    }
+
+    private static string? LabelOf(Control control) =>
+        AvaloniaPropertyRegistry.Instance.FindRegistered(control, "Label") is { } label ? control.GetValue(label) as string : null;
 
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Form);
@@ -273,6 +512,7 @@ public class Form : ContentControl
 
         ErrorCount = Errors.Count;
         HasErrors = Errors.Count > 0;
+        RefreshValidity();
         UpdatePseudoClasses();
     }
 
@@ -358,7 +598,7 @@ public class ValidationSummary : TemplatedControl
     /// <summary>Creates a <see cref="ValidationSummary"/>.</summary>
     public ValidationSummary() => AddHandler(Avalonia.Controls.Button.ClickEvent, OnLinkClick, RoutingStrategies.Bubble);
 
-    /// <summary>The form to summarise. Defaults to the one this summary sits in.</summary>
+    /// <summary>The form to summarize. Defaults to the one this summary sits in.</summary>
     public Form? Form
     {
         get => GetValue(FormProperty);

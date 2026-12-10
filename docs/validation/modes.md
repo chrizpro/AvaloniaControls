@@ -11,7 +11,7 @@ inside it follows, or set it on one field to make an exception.
 <kit:Form kit:Validation.Mode="Lazy">
     <StackPanel>
         <kit:TextField Label="Email" kit:Validation.Rule="required|email" />
-        <kit:TextField Label="Postcode" kit:Validation.Rule="pattern:\d{5}" kit:Validation.Mode="Aggressive" />
+        <kit:TextField Label="ZIP code" kit:Validation.Rule="pattern:\d{5}" kit:Validation.Mode="Aggressive" />
     </StackPanel>
 </kit:Form>
 ```
@@ -25,8 +25,7 @@ inside it follows, or set it on one field to make an exception.
 | `Lazy` | Only when a value is committed. |
 | `Passive` | Only when asked — on submit, or by calling `Validate`. |
 
-The names are the interaction modes from VeeValidate 3, with the same intent; see
-[Coming from VeeValidate](/validation/veevalidate).
+Set the mode once on the form, or override it on a single control.
 
 <Example
   example="validation-modes"
@@ -75,8 +74,8 @@ when it loses focus; it waits for the submit. Otherwise every field you pass on 
 you meant shouts "required". A field that *was* changed — even if it was emptied again — or that is
 already showing an error, is checked when you leave it.
 
-**Focus moving inside one control is not leaving it.** A date field's wheels, a colour picker's
-square and its hex box, and a PIN field's boxes all move focus between parts of one control. A field
+**Focus moving inside one control is not leaving it.** A date field's wheels, a color picker's
+square and its hex box, and an OTP field's boxes all move focus between parts of one control. A field
 is left when focus leaves the control as a whole.
 
 ## After a submit
@@ -95,7 +94,7 @@ themselves: the form has already said what is wrong, and should say when it is f
 | If your form… | Use |
 | --- | --- |
 | Is an ordinary sign-up, settings or checkout form | `Eager` — leave the default |
-| Has a field whose rule is a format being typed live, such as a PIN or a postcode | `Aggressive` on that field |
+| Has a field whose rule is a format being typed live, such as a PIN or a ZIP code | `Aggressive` on that field |
 | Is long, and an error appearing under the field you just left is distracting | `Lazy` |
 | Has a rule that is expensive, or that you only want to run on request | `Passive`, and call `Validate` |
 | Mixes the above | The default on the form, and an exception on the field |

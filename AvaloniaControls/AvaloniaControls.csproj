@@ -16,7 +16,12 @@
         <PackageReference Include="CommunityToolkit.Mvvm"/>
     </ItemGroup>
 
-    <ItemGroup>
+    <ItemGroup Condition="'$(LocalKitPackageVersion)' == ''">
         <ProjectReference Include="..\AvaloniaControls.Kit\AvaloniaControls.Kit.csproj"/>
+    </ItemGroup>
+
+    <!-- Set by scripts/pack-local.ps1 to exercise the actual NuGet assembly and resources. -->
+    <ItemGroup Condition="'$(LocalKitPackageVersion)' != ''">
+        <PackageReference Include="AvaloniaControls.Kit" VersionOverride="$(LocalKitPackageVersion)" />
     </ItemGroup>
 </Project>

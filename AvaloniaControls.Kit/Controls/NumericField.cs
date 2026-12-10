@@ -1,25 +1,59 @@
 using System.Globalization;
 using Avalonia;
 using Avalonia.Controls.Metadata;
+using Avalonia.Input;
+using Avalonia.Interactivity;
 
 namespace AvaloniaControls.Kit.Controls;
 
+/// <summary>When editable text updates the numeric value.</summary>
+public enum NumericUpdateTrigger
+{
+    /// <summary>Update as each valid edit is made.</summary>
+    PropertyChanged,
+    /// <summary>Commit when focus leaves the field.</summary>
+    LostFocus,
+    /// <summary>Commit only through Enter, Submit, or CommitText.</summary>
+    Explicit,
+}
+
 /// <summary>A <see cref="TextField"/> that maintains a bounded numeric value alongside its editable text.</summary>
-public class NumericField : TextField
+public partial class NumericField : TextField
 {
     /// <summary>Defines the <see cref="Value"/> property.</summary>
     public static readonly StyledProperty<double> ValueProperty =
         AvaloniaProperty.Register<NumericField, double>(nameof(Value), defaultBindingMode: Avalonia.Data.BindingMode.TwoWay, coerce: CoerceValue);
     /// <summary>Defines the <see cref="Minimum"/> property.</summary>
-    public static readonly StyledProperty<double> MinimumProperty = AvaloniaProperty.Register<NumericField, double>(nameof(Minimum));
+    public static readonly StyledProperty<double> MinimumProperty = AvaloniaProperty.Register<NumericField, double>(nameof(Minimum), validate: double.IsFinite);
     /// <summary>Defines the <see cref="Maximum"/> property.</summary>
-    public static readonly StyledProperty<double> MaximumProperty = AvaloniaProperty.Register<NumericField, double>(nameof(Maximum), 100);
+    public static readonly StyledProperty<double> MaximumProperty = AvaloniaProperty.Register<NumericField, double>(nameof(Maximum), 100, validate: double.IsFinite);
     /// <summary>Defines the <see cref="FormatString"/> property.</summary>
     public static readonly StyledProperty<string> FormatStringProperty = AvaloniaProperty.Register<NumericField, string>(nameof(FormatString), "0.##");
     /// <summary>Defines the <see cref="Step"/> property.</summary>
-    public static readonly StyledProperty<double> StepProperty = AvaloniaProperty.Register<NumericField, double>(nameof(Step), 1d);
+    public static readonly StyledProperty<double> StepProperty = AvaloniaProperty.Register<NumericField, double>(nameof(Step), 1d, validate: v => double.IsFinite(v) && v > 0);
 
+    /// <summary>Defines the text commit policy.</summary>
+    public static readonly StyledProperty<NumericUpdateTrigger> UpdateTriggerProperty = AvaloniaProperty.Register<NumericField, NumericUpdateTrigger>(nameof(UpdateTrigger));
+    /// <summary>Defines the culture override.</summary>
+    public static readonly StyledProperty<CultureInfo?> CultureProperty = AvaloniaProperty.Register<NumericField, CultureInfo?>(nameof(Culture));
+    /// <summary>Defines rounding precision; -1 disables rounding.</summary>
+    public static readonly StyledProperty<int> DecimalPlacesProperty = AvaloniaProperty.Register<NumericField, int>(nameof(DecimalPlaces), -1, coerce: (_, v) => Math.Clamp(v, -1, 15));
+    /// <summary>Defines keyboard spinning.</summary>
+    public static readonly StyledProperty<bool> IsSpinEnabledProperty = AvaloniaProperty.Register<NumericField, bool>(nameof(IsSpinEnabled), true);
+    /// <summary>Defines the Shift+arrow step.</summary>
+    public static readonly StyledProperty<double> LargeStepProperty = AvaloniaProperty.Register<NumericField, double>(nameof(LargeStep), 10, validate: v => double.IsFinite(v) && v > 0);
+    /// <summary>When text updates Value; Enter and CommitText always attempt a commit.</summary>
+    public NumericUpdateTrigger UpdateTrigger { get => GetValue(UpdateTriggerProperty); set => SetValue(UpdateTriggerProperty, value); }
+    /// <summary>Parsing and formatting culture; null uses CurrentCulture.</summary>
+    public CultureInfo? Culture { get => GetValue(CultureProperty); set => SetValue(CultureProperty, value); }
+    /// <summary>Value rounding precision, or -1 for no rounding.</summary>
+    public int DecimalPlaces { get => GetValue(DecimalPlacesProperty); set => SetValue(DecimalPlacesProperty, value); }
+    /// <summary>Enables Up/Down and Shift+Up/Down keyboard stepping.</summary>
+    public bool IsSpinEnabled { get => GetValue(IsSpinEnabledProperty); set => SetValue(IsSpinEnabledProperty, value); }
+    /// <summary>Step used with Shift+Up/Down.</summary>
+    public double LargeStep { get => GetValue(LargeStepProperty); set => SetValue(LargeStepProperty, value); }
     private bool _updatingText;
+    private bool _readingText;
 
     /// <summary>Two-way numeric value, constrained to <see cref="Minimum"/> through <see cref="Maximum"/>.</summary>
     public double Value { get => GetValue(ValueProperty); set => SetValue(ValueProperty, value); }
@@ -41,13 +75,22 @@ public class NumericField : TextField
     protected override Type StyleKeyOverride => typeof(NumericField);
 
     /// <summary>Creates a numeric field.</summary>
-    public NumericField() => UpdateText();
+    public NumericField()
+    {
+        InitializeStepButtons();
+        UpdateText();
+    }
 
     /// <summary>Requests a bounded value while preserving the binding.</summary>
     public bool SetNumericValue(double value)
     {
-        var coerced = Math.Clamp(value, Math.Min(Minimum, Maximum), Math.Max(Minimum, Maximum));
+        if (!IsEffectivelyEnabled || IsReadOnly || !double.IsFinite(value)) return false;
+        var coerced = CoerceValue(this, value);
         if (coerced.Equals(Value)) return false;
+        if (CanChangeValue?.Invoke(coerced) == false) return false;
+        var args = new NumericValueChangingEventArgs(Value, coerced);
+        OnValueChanging(args);
+        if (args.Cancel) return false;
         SetCurrentValue(ValueProperty, coerced);
         OnValueCommitted();
         return true;
@@ -62,14 +105,15 @@ public class NumericField : TextField
     /// <summary>Parses and commits the current text.</summary>
     public bool CommitText()
     {
-        if (!double.TryParse(Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
+        if (!IsEffectivelyEnabled || IsReadOnly) return false;
+        if (!TryParse(out var value))
         {
             OnParseFailed();
             return false;
         }
 
-        var changed = SetNumericValue(value);
-        if (!changed) UpdateText();
+        SetNumericValue(value);
+        UpdateText();
         return true;
     }
 
@@ -80,8 +124,37 @@ public class NumericField : TextField
     /// <inheritdoc />
     protected override void OnSubmitted()
     {
-        CommitText();
-        base.OnSubmitted();
+        if (CommitText()) base.OnSubmitted();
+    }
+
+    /// <inheritdoc />
+    protected override void OnLostFocus(RoutedEventArgs e)
+    {
+        if (UpdateTrigger == NumericUpdateTrigger.LostFocus) CommitText();
+        base.OnLostFocus(e);
+    }
+
+    /// <inheritdoc />
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (IsBlockedEdit(e))
+        {
+            e.Handled = true;
+            return;
+        }
+
+        if (!e.Handled && IsEffectivelyEnabled && !IsReadOnly)
+        {
+            if (IsSpinEnabled && (e.Key == Key.Up || e.Key == Key.Down))
+            {
+                var step = e.KeyModifiers.HasFlag(KeyModifiers.Shift) ? LargeStep : Step;
+                SetNumericValue(Value + (e.Key == Key.Up ? step : -step));
+                UpdateText(); e.Handled = true; return;
+            }
+            if (e.Key == Key.Escape) { UpdateText(); e.Handled = true; return; }
+            if (e.Key == Key.Enter && !SubmitOnEnter) { CommitText(); e.Handled = true; return; }
+        }
+        base.OnKeyDown(e);
     }
 
     /// <inheritdoc />
@@ -89,26 +162,40 @@ public class NumericField : TextField
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == TextProperty && !_updatingText && double.TryParse(Text, NumberStyles.Float, CultureInfo.CurrentCulture, out var value))
+        if (change.Property == ShowStepButtonsProperty || change.Property == ValueProperty || change.Property == MinimumProperty ||
+            change.Property == MaximumProperty || change.Property == IsReadOnlyProperty)
         {
-            SetCurrentValue(ValueProperty, value);
+            UpdateStepButtons();
         }
-        else if (change.Property == ValueProperty || change.Property == MinimumProperty || change.Property == MaximumProperty || change.Property == FormatStringProperty)
+
+        if (change.Property == TextProperty && !_updatingText && UpdateTrigger == NumericUpdateTrigger.PropertyChanged && TryParse(out var value))
         {
+            _readingText = true;
+            try { SetCurrentValue(ValueProperty, value); }
+            finally { _readingText = false; }
+        }
+        else if (change.Property == MinimumProperty || change.Property == MaximumProperty || change.Property == DecimalPlacesProperty)
+        {
+            CoerceValue(ValueProperty);
             UpdateText();
         }
+        else if ((change.Property == ValueProperty && !_readingText) || change.Property == FormatStringProperty || change.Property == CultureProperty) UpdateText();
     }
 
     private static double CoerceValue(AvaloniaObject owner, double value)
     {
         var field = (NumericField)owner;
+        if (!double.IsFinite(value)) value = 0;
+        if (field.DecimalPlaces >= 0) value = Math.Round(value, field.DecimalPlaces, MidpointRounding.AwayFromZero);
         return Math.Clamp(value, Math.Min(field.Minimum, field.Maximum), Math.Max(field.Minimum, field.Maximum));
     }
+
+    private bool TryParse(out double value) => double.TryParse(Text, NumberStyles.Float | NumberStyles.AllowThousands, Culture ?? CultureInfo.CurrentCulture, out value) && double.IsFinite(value);
 
     private void UpdateText()
     {
         _updatingText = true;
-        SetCurrentValue(TextProperty, Value.ToString(FormatString, CultureInfo.CurrentCulture));
-        _updatingText = false;
+        try { SetCurrentValue(TextProperty, Value.ToString(FormatString, Culture ?? CultureInfo.CurrentCulture)); }
+        finally { _updatingText = false; }
     }
 }

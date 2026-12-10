@@ -15,8 +15,8 @@ namespace AvaloniaControls.Kit.Tests;
 
 /// <summary>
 /// The dial's geometry — which value a point on the face means, and what happens in the gap between
-/// the ends — and the colour picker keeping its square, its strips, its hex field and its swatches
-/// describing one colour.
+/// the ends — and the color picker keeping its square, its strips, its hex field and its swatches
+/// describing one color.
 /// </summary>
 public class DialAndColorTests
 {
@@ -157,7 +157,7 @@ public class DialAndColorTests
     }
 
     [AvaloniaFact]
-    public void Setting_the_colour_moves_the_square_the_hex_and_the_swatch()
+    public void Setting_the_color_moves_the_square_the_hex_and_the_swatch()
     {
         var picker = new ColorPicker();
         Show(picker);
@@ -172,7 +172,7 @@ public class DialAndColorTests
     }
 
     [AvaloniaFact]
-    public void Moving_the_square_and_the_hue_strip_changes_the_colour()
+    public void Moving_the_square_and_the_hue_strip_changes_the_color()
     {
         var changes = 0;
         var picker = new ColorPicker { Color = Colors.Red };
@@ -206,8 +206,8 @@ public class DialAndColorTests
     [AvaloniaFact]
     public void A_grey_does_not_forget_the_hue_it_was_reached_from()
     {
-        // Converting grey back from RGB gives hue zero. If the picker took that, dragging the thumb
-        // to the grey edge and back would come out red, whatever colour it started as.
+        // Converting gray back from RGB gives hue zero. If the picker took that, dragging the thumb
+        // to the gray edge and back would come out red, whatever color it started as.
         var picker = new ColorPicker { Color = Color.FromRgb(0, 0, 255) };
         Show(picker);
         Assert.Equal(240, picker.Hue, 0);
@@ -239,7 +239,7 @@ public class DialAndColorTests
         box.Text = "1e88e5";
         Assert.Equal(Color.FromRgb(0x1E, 0x88, 0xE5), picker.Color);
 
-        box.Text = "not a colour";
+        box.Text = "not a color";
         Assert.Equal(Color.FromRgb(0x1E, 0x88, 0xE5), picker.Color);
     }
 
@@ -249,7 +249,7 @@ public class DialAndColorTests
         var picker = new ColorPicker { Color = Color.FromArgb(0x80, 0x10, 0x20, 0x30) };
         Show(picker);
 
-        // Not enabled: the colour is made opaque rather than carrying an alpha nothing can edit.
+        // Not enabled: the color is made opaque rather than carrying an alpha nothing can edit.
         Assert.Equal(Color.FromRgb(0x10, 0x20, 0x30), picker.Color);
         Assert.Equal("#102030", picker.HexText);
 
@@ -276,13 +276,13 @@ public class DialAndColorTests
         Assert.Equal(ColorPalette.DefaultColors[0], picker.Color);
         Assert.Contains(":selected", swatch.Classes);
 
-        // A colour that is not a swatch selects none of them.
+        // A color that is not a swatch selects none of them.
         picker.Color = Color.FromRgb(1, 2, 3);
         Assert.DoesNotContain(":selected", swatch.Classes);
     }
 
     [AvaloniaFact]
-    public void Color_field_opens_a_popup_and_takes_the_colour_chosen_in_it()
+    public void Color_field_opens_a_popup_and_takes_the_color_chosen_in_it()
     {
         var field = new ColorField { Label = "Accent", Color = Colors.Red };
         var window = Show(new StackPanel { Margin = new Thickness(20), Children = { field } }, width: 900);

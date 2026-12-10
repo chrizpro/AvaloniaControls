@@ -14,15 +14,15 @@
             <Grid MaxWidth="460">
                 <kit:ListItem IsVisible="{Binding IsListItem}" Content="{Binding Content}"
                               LeadingContent="{Binding LeadingContent}" SupportingText="{Binding SupportingText}"
-                              TrailingContent="{Binding TrailingContent}" IsSelected="{Binding IsSelected}" />
-                <kit:SettingsRow IsVisible="{Binding IsSettingsRow}" Content="{Binding Content}"
-                                 LeadingContent="{Binding LeadingContent}" SupportingText="{Binding SupportingText}"
-                                 Value="{Binding SettingsValue}" IsSelected="{Binding IsSelected}" />
+                              TrailingContent="{Binding TrailingContent}" Value="{Binding SettingsValue}" IsSelected="{Binding IsSelected}" />
                 <kit:Badge IsVisible="{Binding IsBadge}" HorizontalAlignment="Center"
                            Content="{Binding Content}" IsDot="{Binding IsDot}" />
-                <kit:LinearProgress IsVisible="{Binding IsProgress}" Value="{Binding ProgressValue}"
-                                    IsIndeterminate="{Binding IsIndeterminate}" />
-                <kit:Snackbar Name="SnackbarPreview" IsVisible="{Binding IsSnackbar}" Content="{Binding Content}"
+                <Panel IsVisible="{Binding IsProgress}" Width="300">
+                    <kit:Progress Variant="{Binding ProgressVariant}" Value="{Binding ProgressValue}"
+                                  IsIndeterminate="{Binding IsIndeterminate}" ShowValue="{Binding ShowProgressValue}"
+                                  SegmentCount="{Binding SegmentCount}" Diameter="96" MinHeight="10" />
+                </Panel>
+                <kit:Alert Name="SnackbarPreview" Presentation="Snackbar" IsVisible="{Binding IsSnackbar}" Content="{Binding Content}"
                               ActionText="{Binding ActionText}" IsOpen="{Binding IsOpen}"
                               AutoHideDuration="{Binding AutoHideDuration}" PauseOnPointerOver="{Binding PauseOnPointerOver}"
                               PauseOnFocus="{Binding PauseOnFocus}" CloseOnEscape="{Binding CloseOnEscape}"
@@ -53,19 +53,28 @@
                               Hint="Clear the field to remove the slot.">
                     <TextBox Text="{Binding TrailingContent}" />
                 </docs:PropRow>
-                <docs:PropRow Label="Value" IsVisible="{Binding IsSettingsRow}"
-                              Hint="The current setting shown at the trailing edge.">
+                <docs:PropRow Label="Value" IsVisible="{Binding IsListItem}"
+                              Hint="A short value at the trailing edge, such as the current setting. TrailingContent replaces it.">
                     <TextBox Text="{Binding SettingsValue}" />
                 </docs:PropRow>
                 <docs:PropRow Label="IsDot" IsVisible="{Binding IsBadge}" Hint="A dot intentionally hides Content.">
                     <CheckBox IsChecked="{Binding IsDot}" Content="Status dot" />
                 </docs:PropRow>
                 <StackPanel IsVisible="{Binding IsProgress}" Spacing="16">
+                    <docs:PropRow Label="Variant" Hint="Bar, ring, dial or segments.">
+                        <ComboBox ItemsSource="{Binding ProgressVariants}" SelectedItem="{Binding ProgressVariant}" HorizontalAlignment="Stretch" />
+                    </docs:PropRow>
                     <docs:PropRow Label="Value" Hint="A value from 0 to 100.">
                         <Slider Minimum="0" Maximum="100" TickFrequency="5" Value="{Binding ProgressValue}" />
                     </docs:PropRow>
                     <docs:PropRow Label="IsIndeterminate">
                         <CheckBox IsChecked="{Binding IsIndeterminate}" Content="Ongoing activity" />
+                    </docs:PropRow>
+                    <docs:PropRow Label="ShowValue">
+                        <CheckBox IsChecked="{Binding ShowProgressValue}" Content="Show the percentage" />
+                    </docs:PropRow>
+                    <docs:PropRow Label="SegmentCount" IsVisible="{Binding IsSegmented}">
+                        <Slider Minimum="2" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding SegmentCount}" />
                     </docs:PropRow>
                 </StackPanel>
                 <StackPanel IsVisible="{Binding IsSnackbar}" Spacing="16">

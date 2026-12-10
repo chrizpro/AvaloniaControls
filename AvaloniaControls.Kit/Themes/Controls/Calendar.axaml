@@ -1,0 +1,99 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <!-- The previous, next and title buttons: flat, with a hover tint. -->
+  <ControlTheme x:Key="KitCalendarNavButton" TargetType="Button">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    <Setter Property="Padding" Value="10,6" />
+    <Setter Property="MinWidth" Value="36" />
+    <Setter Property="MinHeight" Value="36" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+    <Setter Property="VerticalContentAlignment" Value="Center" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Chrome" Background="{TemplateBinding Background}" CornerRadius="{DynamicResource KitRadiusSm}" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:pointerover /template/ Border#PART_Chrome"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+    <Style Selector="^:pressed /template/ Border#PART_Chrome"><Setter Property="Background" Value="{DynamicResource KitBrushPressed}" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Chrome"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.35" /><Setter Property="Cursor" Value="Arrow" /></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type kit:Calendar}" TargetType="kit:Calendar">
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Root"
+                Background="{DynamicResource KitBrushSurface}"
+                BorderBrush="{DynamicResource KitBrushOutline}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource KitRadiusMd}"
+                Padding="10">
+          <Border.Styles>
+          <!-- Day names and week numbers. -->
+          <Style Selector="Grid#PART_Grid TextBlock.weekday">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+            <Setter Property="FontWeight" Value="SemiBold" />
+          </Style>
+          <Style Selector="Grid#PART_Grid TextBlock.weeknumber">
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundSubtle}" />
+            <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+          </Style>
+
+          <!-- A day, month or year: the cell is the full hit area; the disc is what you see. The cells are built in code, so they are matched as descendants, not as parts of the template. -->
+          <Style Selector="Border.cell"><Setter Property="Cursor" Value="Hand" /><Setter Property="Background" Value="Transparent" /></Style>
+          <Style Selector="Border.cell Border.disc"><Setter Property="CornerRadius" Value="999" /></Style>
+          <Style Selector="Border.cell TextBlock.number"><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style>
+          <Style Selector="Border.cell:pointerover Border.disc"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+
+          <Style Selector="Border.cell:outside TextBlock.number"><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundSubtle}" /></Style>
+          <Style Selector="Border.cell:today Border.disc">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimary}" />
+            <Setter Property="BorderThickness" Value="1.5" />
+          </Style>
+          <Style Selector="Border.cell:today TextBlock.number"><Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+
+          <Style Selector="Border.cell:in-range"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /></Style>
+          <Style Selector="Border.cell:range-start"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /><Setter Property="CornerRadius" Value="999,0,0,999" /></Style>
+          <Style Selector="Border.cell:range-end"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /><Setter Property="CornerRadius" Value="0,999,999,0" /></Style>
+
+          <Style Selector="Border.cell:selected Border.disc"><Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" /></Style>
+          <Style Selector="Border.cell:selected:pointerover Border.disc"><Setter Property="Background" Value="{DynamicResource KitBrushPrimaryHover}" /></Style>
+          <Style Selector="Border.cell:selected TextBlock.number"><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" /><Setter Property="FontWeight" Value="SemiBold" /></Style>
+          <Style Selector="Border.cell:selected Border.dot"><Setter Property="Background" Value="{DynamicResource KitBrushForegroundOnAccent}" /></Style>
+
+          <Style Selector="Border.cell:focused Border.disc">
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+            <Setter Property="BorderThickness" Value="2" />
+          </Style>
+
+          <Style Selector="Border.cell:disabled"><Setter Property="Cursor" Value="Arrow" /><Setter Property="Opacity" Value="0.35" /></Style>
+          <Style Selector="Border.cell:disabled:pointerover Border.disc"><Setter Property="Background" Value="Transparent" /></Style>
+
+          <Style Selector="Border.cell:readonly"><Setter Property="Cursor" Value="Arrow" /></Style>
+          <Style Selector="Border.cell:readonly:pointerover Border.disc"><Setter Property="Background" Value="Transparent" /></Style>
+          </Border.Styles>
+          <StackPanel Spacing="6">
+            <Grid ColumnDefinitions="Auto,*,Auto">
+              <Button Name="PART_Previous" Theme="{DynamicResource KitCalendarNavButton}" Content="‹" FontSize="20" />
+              <Button Name="PART_Title" Grid.Column="1" Theme="{DynamicResource KitCalendarNavButton}" HorizontalAlignment="Center" FontWeight="SemiBold" />
+              <Button Name="PART_Next" Grid.Column="2" Theme="{DynamicResource KitCalendarNavButton}" Content="›" FontSize="20" />
+            </Grid>
+            <Grid Name="PART_Grid" />
+            <Button Name="PART_TodayButton" Theme="{DynamicResource KitCalendarNavButton}" Content="Today" HorizontalAlignment="Center" Foreground="{DynamicResource KitBrushPrimaryText}" IsVisible="False" />
+          </StackPanel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:large /template/ Border#PART_Root"><Setter Property="Padding" Value="14" /></Style>
+    <Style Selector="^:small /template/ Border#PART_Root"><Setter Property="Padding" Value="6" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.55" /></Style>
+  </ControlTheme>
+</ResourceDictionary>

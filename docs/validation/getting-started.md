@@ -38,8 +38,8 @@ A confirmation compares itself against another control by its `Name`.
 
 ```xml
 <StackPanel Spacing="12">
-    <kit:PasswordField x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
-    <kit:PasswordField Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+    <kit:TextField IsPassword="True" x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+    <kit:TextField IsPassword="True" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
 </StackPanel>
 ```
 
@@ -56,8 +56,8 @@ you a `SubmitCommand` that only runs your command when every field passes.
 <kit:Form Command="{Binding CreateAccountCommand}">
     <StackPanel Spacing="12">
         <kit:TextField Label="Email" kit:Validation.Rule="required|email" />
-        <kit:PasswordField x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
-        <kit:PasswordField Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+        <kit:TextField IsPassword="True" x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+        <kit:TextField IsPassword="True" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
         <kit:Button Content="Create account" Command="{Binding $parent[kit:Form].SubmitCommand}" />
     </StackPanel>
 </kit:Form>
@@ -101,6 +101,5 @@ anything yet. `kit:Validation.Name` is there because a check box has no `Label` 
 ## What next
 
 - Choose [when fields check themselves](/validation/modes) for your form.
-- Read the [catalogue of rules](/validation/rules), or [write your own](/validation/custom-rules).
+- Read the [catalog of rules](/validation/rules), or [write your own](/validation/custom-rules).
 - See the whole thing as [a complete sign-up form](/validation/sign-up-form).
-- Coming from the web? [Here are the names you know](/validation/veevalidate).

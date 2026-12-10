@@ -36,10 +36,10 @@ configure.
 using Avalonia;
 using AvaloniaControls.Kit.Validation;
 
-public sealed class PostcodeRule : ValidationRule
+public sealed class ZipCodeRule : ValidationRule
 {
     public static readonly StyledProperty<string> CountryProperty =
-        AvaloniaProperty.Register<PostcodeRule, string>(nameof(Country), "GB");
+        AvaloniaProperty.Register<ZipCodeRule, string>(nameof(Country), "US");
 
     public string Country
     {
@@ -48,10 +48,10 @@ public sealed class PostcodeRule : ValidationRule
     }
 
     protected override bool IsValid(ValidationContext context) =>
-        IsEmpty(context.Value) || Postcodes.IsValid(Country, (string)context.Value!);
+        IsEmpty(context.Value) || ZipCodes.IsValid(Country, (string)context.Value!);
 
     protected override string DefaultMessage(ValidationContext context) =>
-        $"{{0}} is not a valid {Country} postcode.";
+        $"{{0}} is not a valid {Country} ZIP code.";
 }
 ```
 
@@ -62,10 +62,10 @@ to produce it, as above, and double any other literal brace.
 Use it like any other:
 
 ```xml
-<kit:TextField Label="Postcode">
+<kit:TextField Label="ZIP code">
     <kit:Validation.Rules>
         <kit:RequiredRule />
-        <local:PostcodeRule Country="{Binding Country}" />
+        <local:ZipCodeRule Country="{Binding Country}" />
     </kit:Validation.Rules>
 </kit:TextField>
 ```
@@ -73,7 +73,7 @@ Use it like any other:
 with `xmlns:local="clr-namespace:MyApp.Validation"` declared on the view.
 
 A rule's properties are Avalonia properties, so they bind. They do not re-run the check when they
-change — a rule is not a control. When `Country` changes, call `Validation.Validate(PostcodeField)`.
+change — a rule is not a control. When `Country` changes, call `Validation.Validate(zipCodeField)`.
 
 ## A class for an asynchronous check
 
@@ -126,9 +126,9 @@ use the element form, or add it in code. A rule you will use on many fields can 
 ```csharp
 public static class MyRules
 {
-    public static T Postcode<T>(this T field, string country = "GB") where T : Control
-        => Validation.AddRules(field, new RequiredRule(), new PostcodeRule { Country = country });
+    public static T ZipCode<T>(this T field, string country = "US") where T : Control
+        => Validation.AddRules(field, new RequiredRule(), new ZipCodeRule { Country = country });
 }
 
-// new TextField { Label = "Postcode" }.Postcode("IE")
+// new TextField { Label = "ZIP code" }.ZipCode("CA")
 ```

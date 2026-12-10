@@ -38,6 +38,12 @@ public enum FileRejectionReason
 
     /// <summary>It would take the list past <see cref="FileUpload.MaxFiles"/>.</summary>
     TooMany,
+
+    /// <summary>It is smaller than the minimum file size.</summary>
+    TooSmall,
+
+    /// <summary>The application validation rule refused it.</summary>
+    CustomValidation,
 }
 
 /// <summary>Carries a file a <see cref="FileUpload"/> turned away, and why.</summary>
@@ -174,7 +180,7 @@ public sealed class FileUploadEntry(string name, long? size, IStorageFile? file 
 /// </remarks>
 [TemplatePart("PART_Browse", typeof(Avalonia.Controls.Button))]
 [PseudoClasses(":drag-over", ":has-files", ":compact")]
-public class FileUpload : TemplatedControl
+public partial class FileUpload : TemplatedControl
 {
     /// <summary>Defines the <see cref="AllowMultiple"/> property.</summary>
     public static readonly StyledProperty<bool> AllowMultipleProperty =
@@ -324,6 +330,7 @@ public class FileUpload : TemplatedControl
     /// <summary>Opens the platform file picker and adds what is chosen.</summary>
     public async Task BrowseAsync()
     {
+        if (IsReadOnly || !IsEffectivelyEnabled) return;
         if (TopLevel.GetTopLevel(this)?.StorageProvider is not { CanOpen: true } storage)
         {
             return;
@@ -343,6 +350,7 @@ public class FileUpload : TemplatedControl
     /// <summary>Checks platform files and adds the ones that pass.</summary>
     public async Task<IReadOnlyList<FileUploadEntry>> AddFilesAsync(IEnumerable<IStorageFile> files)
     {
+        if (IsReadOnly || !IsEffectivelyEnabled) return [];
         var entries = new List<FileUploadEntry>();
 
         foreach (var file in files)
@@ -368,6 +376,7 @@ public class FileUpload : TemplatedControl
     /// <returns>The entries that were added.</returns>
     public IReadOnlyList<FileUploadEntry> AddEntries(IEnumerable<FileUploadEntry> entries)
     {
+        if (IsReadOnly || !IsEffectivelyEnabled) return [];
         var added = new List<FileUploadEntry>();
         var extensions = Patterns().Select(p => p.TrimStart('*')).ToList();
 
@@ -376,7 +385,9 @@ public class FileUpload : TemplatedControl
             FileRejectionReason? reason =
                 extensions.Count > 0 && !extensions.Any(ext => entry.Name.EndsWith(ext, StringComparison.OrdinalIgnoreCase)) ? FileRejectionReason.FileType
                 : MaxFileSize > 0 && entry.Size > MaxFileSize ? FileRejectionReason.TooLarge
-                : MaxFiles > 0 && Files.Count >= MaxFiles ? FileRejectionReason.TooMany
+                : MinFileSize > 0 && entry.Size < MinFileSize ? FileRejectionReason.TooSmall
+                : AllowMultiple && MaxFiles > 0 && Files.Count >= MaxFiles ? FileRejectionReason.TooMany
+                : ValidateFile?.Invoke(entry) == false ? FileRejectionReason.CustomValidation
                 : null;
 
             if (reason is { } refused)
@@ -406,7 +417,7 @@ public class FileUpload : TemplatedControl
     /// <summary>Takes a file off the list.</summary>
     public bool Remove(FileUploadEntry entry)
     {
-        if (!Files.Remove(entry))
+        if (IsReadOnly || !IsEffectivelyEnabled || !Files.Remove(entry))
         {
             return false;
         }
@@ -430,7 +441,7 @@ public class FileUpload : TemplatedControl
         base.OnPropertyChanged(change);
 
         if (change.Property == AcceptProperty || change.Property == MaxFileSizeProperty ||
-            change.Property == MaxFilesProperty || change.Property == DescriptionProperty)
+            change.Property == MaxFilesProperty || change.Property == MinFileSizeProperty || change.Property == DescriptionProperty)
         {
             SyncHint();
         }
@@ -457,8 +468,8 @@ public class FileUpload : TemplatedControl
 #pragma warning disable CS0618 // DataFormats.Files and GetFiles are the API this Avalonia version provides for dropped files.
         var files = e.Data.Contains(DataFormats.Files);
 #pragma warning restore CS0618
-        e.DragEffects = files && IsEnabled ? DragDropEffects.Copy : DragDropEffects.None;
-        PseudoClasses.Set(":drag-over", files && IsEnabled);
+        e.DragEffects = files && IsEffectivelyEnabled && !IsReadOnly && AllowDrop ? DragDropEffects.Copy : DragDropEffects.None;
+        PseudoClasses.Set(":drag-over", files && IsEffectivelyEnabled && !IsReadOnly && AllowDrop);
         e.Handled = true;
     }
 
@@ -466,7 +477,7 @@ public class FileUpload : TemplatedControl
     {
         PseudoClasses.Set(":drag-over", false);
 
-        if (!IsEnabled)
+        if (!IsEffectivelyEnabled || IsReadOnly || !AllowDrop)
         {
             return;
         }
@@ -509,6 +520,7 @@ public class FileUpload : TemplatedControl
         var types = Patterns().Select(p => p.TrimStart('*').TrimStart('.').ToUpperInvariant()).ToList();
 
         if (types.Count > 0) parts.Add(string.Join(", ", types));
+        if (MinFileSize > 0) parts.Add("at least " + FormatSize(MinFileSize));
         if (MaxFileSize > 0) parts.Add("up to " + FormatSize(MaxFileSize));
         if (MaxFiles > 0) parts.Add(MaxFiles == 1 ? "one file" : $"{MaxFiles} files at most");
 

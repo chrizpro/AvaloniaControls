@@ -68,7 +68,7 @@ public class SmallControlTests
     [AvaloniaFact]
     public void Progress_fill_is_a_proportion_of_the_track_not_a_pixel_count()
     {
-        var progress = new LinearProgress { Width = 300, Maximum = 200, Value = 50 };
+        var progress = new Progress { Width = 300, Maximum = 200, Value = 50 };
         Show(new StackPanel { Children = { progress } });
         var fill = progress.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_Value");
 
@@ -83,7 +83,7 @@ public class SmallControlTests
     [AvaloniaFact]
     public void Progress_header_shows_when_it_has_something_to_say()
     {
-        var progress = new LinearProgress();
+        var progress = new Progress();
         Assert.DoesNotContain(":has-header", progress.Classes);
 
         progress.Label = "Uploading";
@@ -94,13 +94,13 @@ public class SmallControlTests
     public void Switch_track_keeps_its_size_with_or_without_a_label()
     {
         var bare = new Switch();
-        var labelled = new Switch { Content = "Notifications" };
-        Show(new StackPanel { Children = { bare, labelled } });
+        var labeled = new Switch { Content = "Notifications" };
+        Show(new StackPanel { Children = { bare, labeled } });
 
         Border Track(Switch control) => control.GetVisualDescendants().OfType<Border>().Single(b => b.Name == "PART_Track");
 
-        Assert.Equal(Track(bare).Bounds.Size, Track(labelled).Bounds.Size);
-        Assert.True(labelled.Bounds.Width > bare.Bounds.Width);
+        Assert.Equal(Track(bare).Bounds.Size, Track(labeled).Bounds.Size);
+        Assert.True(labeled.Bounds.Width > bare.Bounds.Width);
     }
 
     private sealed class ProbeChart : ChartBase
@@ -109,7 +109,7 @@ public class SmallControlTests
     }
 
     [AvaloniaFact]
-    public void Charts_draw_in_the_theme_colour_not_the_fallback()
+    public void Charts_draw_in_the_theme_color_not_the_fallback()
     {
         // The lookup once checked only the chart's own resources, so every chart was royal blue.
         var chart = new ProbeChart();

@@ -1,3 +1,4 @@
+using KitCarousel = AvaloniaControls.Kit.Controls.Carousel;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Controls.Primitives;
@@ -50,9 +51,9 @@ public class MobileKitTests
     {
         foreach (var control in new Control[]
                  {
-                     new NavigationStack(), new NavigationDrawer(), new Tabs(), new Tab(), new Pager(),
-                     new Chip(), new SegmentedControl(), new SegmentedControlItem(), new Stepper(), new PinField(),
-                     new DateField(), new TimeField(), new ActionSheet(), new ActionSheetItem(),
+                     new NavigationStack(), new NavigationDrawer(), new Tabs(), new Tab(), new KitCarousel(), new SlideToConfirm(),
+                     new Chip(), new SegmentedControl(), new SegmentedControlItem(), new OtpField(),
+                     new DateTimeField(), new TimeField(), new ActionSheet(), new ActionSheetItem(),
                      new SectionedList(), new ListSection(), new EmptyState(), new ToastHost(), new ToastItem(),
                  })
         {
@@ -182,9 +183,9 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
-    public void Pager_moves_on_a_swipe_and_from_its_dots()
+    public void Carousel_moves_on_a_swipe_and_from_its_dots()
     {
-        var pager = new Pager { Items = { new Border(), new Border(), new Border() } };
+        var pager = new KitCarousel { Items = { new Border(), new Border(), new Border() } };
         var window = Show(pager);
 
         Drag(window, new Point(300, 200), new Vector(-160, 0));
@@ -199,13 +200,145 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
-    public void Tabs_policy_and_pager_looping_apply_to_intent_methods()
+    public void Carousel_arrows_are_hidden_until_asked_for_and_stop_at_the_ends()
+    {
+        var carousel = new KitCarousel { Items = { new Border(), new Border() }, Width = 400, Height = 240 };
+        var window = Show(carousel);
+        var previous = carousel.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single(b => Equals(b.Content, "‹"));
+        var next = carousel.GetVisualDescendants().OfType<Avalonia.Controls.Button>().Single(b => Equals(b.Content, "›"));
+
+        Assert.False(previous.IsVisible);
+        Assert.False(next.IsVisible);
+
+        carousel.ShowArrows = true;
+        Dispatcher.UIThread.RunJobs();
+        Assert.True(next.IsVisible);
+        Assert.False(previous.IsEnabled);
+
+        Press(window, next);
+        Assert.Equal(1, carousel.SelectedIndex);
+        Assert.False(next.IsEnabled);
+        Assert.True(previous.IsEnabled);
+    }
+
+    [AvaloniaFact]
+    public void Carousel_autoplay_advances_wraps_and_respects_pause_and_reduced_motion()
+    {
+        var carousel = new KitCarousel { Items = { "One", "Two", "Three" }, AutoPlay = true, AutoPlayInterval = TimeSpan.FromSeconds(1) };
+        Show(carousel);
+        Assert.True(carousel.IsPlaying);
+
+        Assert.True(carousel.AdvanceAutoPlay());
+        Assert.Equal(1, carousel.SelectedIndex);
+        carousel.SelectedIndex = 2;
+        Assert.True(carousel.AdvanceAutoPlay());
+        Assert.Equal(0, carousel.SelectedIndex);
+
+        carousel.IsPaused = true;
+        Assert.False(carousel.IsPlaying);
+        carousel.IsPaused = false;
+        Assert.True(carousel.IsPlaying);
+
+        KitPreferences.SetReduceMotion(carousel, true);
+        Assert.False(carousel.IsPlaying);
+    }
+
+    private sealed class CountingCommand(Action action) : System.Windows.Input.ICommand
+    {
+#pragma warning disable CS0067
+        public event EventHandler? CanExecuteChanged;
+#pragma warning restore CS0067
+        public bool CanExecute(object? parameter) => true;
+        public void Execute(object? parameter) => action();
+    }
+
+    private static (SlideToConfirm Control, Window Window, Point Thumb, double Travel) ShowSlider(Action<SlideToConfirm>? configure = null)
+    {
+        var slider = new SlideToConfirm { Content = "Slide to pay", ConfirmedContent = "Paid", Width = 300 };
+        configure?.Invoke(slider);
+        var window = Show(slider, 400, 200);
+        var thumb = slider.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Thumb");
+        var center = thumb.TranslatePoint(new Point(thumb.Bounds.Width / 2, thumb.Bounds.Height / 2), window)!.Value;
+        var track = slider.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Track");
+        return (slider, window, center, track.Bounds.Width - thumb.Bounds.Width - 8);
+    }
+
+    [AvaloniaFact]
+    public void Slide_to_confirm_ignores_a_tap_and_springs_back_from_a_half_drag()
+    {
+        var (slider, window, thumb, travel) = ShowSlider();
+        var confirmed = 0;
+        slider.Confirmed += (_, _) => confirmed++;
+
+        Press(window, slider.GetVisualDescendants().OfType<Border>().Single(border => border.Name == "PART_Thumb"));
+        Assert.False(slider.IsConfirmed);
+
+        Drag(window, thumb, new Vector(travel / 2, 0));
+        Assert.False(slider.IsConfirmed);
+        Assert.Equal(0, confirmed);
+    }
+
+    [AvaloniaFact]
+    public void Slide_to_confirm_fires_once_at_the_end_when_no_hold_is_required()
+    {
+        var executed = 0;
+        var (slider, window, thumb, travel) = ShowSlider(control =>
+        {
+            control.HoldDuration = TimeSpan.Zero;
+            control.Command = new CountingCommand(() => executed++);
+        });
+        var confirmed = 0;
+        slider.Confirmed += (_, _) => confirmed++;
+
+        Drag(window, thumb, new Vector(travel + 20, 0));
+
+        Assert.True(slider.IsConfirmed);
+        Assert.Equal(1, confirmed);
+        Assert.Equal(1, executed);
+
+        // The track now says what was configured for the confirmed state, and says it visibly.
+        var label = slider.GetVisualDescendants().OfType<Avalonia.Controls.Presenters.ContentPresenter>().Single(p => p.Name == "PART_Label");
+        Assert.Equal("Paid", label.Content);
+        Assert.Equal(1, label.Opacity);
+
+        Assert.False(slider.Confirm());
+        Assert.Equal(1, confirmed);
+    }
+
+    [AvaloniaFact]
+    public void Slide_to_confirm_needs_the_hold_before_it_fires()
+    {
+        var (slider, window, thumb, travel) = ShowSlider(control => control.HoldDuration = TimeSpan.FromHours(1));
+
+        Drag(window, thumb, new Vector(travel + 20, 0));
+
+        Assert.False(slider.IsConfirmed);
+    }
+
+    [AvaloniaFact]
+    public void Slide_to_confirm_confirms_from_the_keyboard_resets_and_honors_read_only()
+    {
+        var (slider, _, _, _) = ShowSlider();
+
+        slider.IsReadOnly = true;
+        Assert.False(slider.Confirm());
+        slider.IsReadOnly = false;
+
+        slider.RaiseEvent(new KeyEventArgs { RoutedEvent = InputElement.KeyDownEvent, Key = Key.Enter });
+        Assert.True(slider.IsConfirmed);
+
+        Assert.True(slider.Reset());
+        Assert.False(slider.IsConfirmed);
+    }
+
+    [AvaloniaFact]
+    public void Tabs_policy_and_carousel_looping_apply_to_intent_methods()
     {
         var tabs = new Tabs { Items = { "One", "Two", "Three" }, CanSelectIndex = index => index != 1 };
         Assert.False(tabs.SelectIndex(1));
         Assert.True(tabs.SelectIndex(2));
 
-        var pager = new Pager { Items = { "One", "Two", "Three" }, IsLooping = true, SelectedIndex = 2 };
+        var pager = new KitCarousel { Items = { "One", "Two", "Three" }, IsLooping = true, SelectedIndex = 2 };
         Assert.True(pager.MoveNext());
         Assert.Equal(0, pager.SelectedIndex);
         Assert.True(pager.MovePrevious());
@@ -280,45 +413,69 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
-    public void Stepper_steps_inside_its_bounds_and_disables_the_button_at_each_end()
+    public void Step_buttons_step_inside_the_bounds_and_disable_the_button_at_each_end()
     {
-        var stepper = new Stepper { Minimum = 1, Maximum = 3, Value = 2 };
-        var window = Show(new StackPanel { Children = { stepper } });
-        var buttons = stepper.GetVisualDescendants().OfType<Avalonia.Controls.Button>().ToList();
+        var field = new NumericField { ShowStepButtons = true, IsTextEditable = false, Minimum = 1, Maximum = 3, Value = 2, FormatString = "0" };
+        var window = Show(new StackPanel { Children = { field } });
+        var buttons = field.GetVisualDescendants().OfType<Avalonia.Controls.Button>().ToList();
+        var decrease = buttons.Single(button => Equals(button.Content, "−"));
+        var increase = buttons.Single(button => Equals(button.Content, "+"));
 
-        Press(window, buttons[1]);
-        Assert.Equal(3, stepper.Value);
-        Assert.Equal("3", stepper.ValueText);
-        Assert.False(buttons[1].IsEnabled);
+        Press(window, increase);
+        Assert.Equal(3, field.Value);
+        Assert.Equal("3", field.Text);
+        Assert.False(increase.IsEnabled);
 
-        stepper.Increase();
-        Assert.Equal(3, stepper.Value);
+        field.Increase();
+        Assert.Equal(3, field.Value);
 
-        stepper.Decrease();
-        stepper.Decrease();
-        stepper.Decrease();
-        Assert.Equal(1, stepper.Value);
-        Assert.False(buttons[0].IsEnabled);
-        Assert.True(buttons[1].IsEnabled);
+        field.Decrease();
+        field.Decrease();
+        field.Decrease();
+        Assert.Equal(1, field.Value);
+        Assert.False(decrease.IsEnabled);
+        Assert.True(increase.IsEnabled);
     }
 
     [AvaloniaFact]
-    public void Stepper_policy_and_cancelable_event_run_before_commit()
+    public void A_numeric_field_without_step_buttons_has_none()
     {
-        var stepper = new Stepper { Minimum = 0, Maximum = 5, Value = 1, CanChangeValue = value => value != 3 };
-        Assert.False(stepper.SetValue(3));
-        Assert.Equal(1, stepper.Value);
+        var field = new NumericField { Value = 2 };
+        Show(new StackPanel { Children = { field } });
 
-        stepper.ValueChanging += (_, e) => e.Cancel = e.NewValue == 4;
-        Assert.False(stepper.SetValue(4));
-        Assert.True(stepper.SetValue(5));
+        Assert.DoesNotContain(field.GetVisualDescendants().OfType<Avalonia.Controls.Button>(), button => Equals(button.Content, "+"));
     }
 
     [AvaloniaFact]
-    public void Pin_field_keeps_digits_cuts_to_length_and_reports_completion()
+    public void Numeric_policy_and_cancelable_event_run_before_commit()
+    {
+        var field = new NumericField { Minimum = 0, Maximum = 5, Value = 1, CanChangeValue = value => value != 3 };
+        Assert.False(field.SetNumericValue(3));
+        Assert.Equal(1, field.Value);
+
+        field.ValueChanging += (_, e) => e.Cancel = e.NewValue == 4;
+        Assert.False(field.SetNumericValue(4));
+        Assert.True(field.SetNumericValue(5));
+    }
+
+    [AvaloniaFact]
+    public void A_field_that_is_not_text_editable_ignores_typing_but_still_steps()
+    {
+        var field = new NumericField { ShowStepButtons = true, IsTextEditable = false, Minimum = 0, Maximum = 9, Value = 4, FormatString = "0" };
+        Show(new StackPanel { Children = { field } });
+
+        field.RaiseEvent(new Avalonia.Input.TextInputEventArgs { RoutedEvent = Avalonia.Input.InputElement.TextInputEvent, Text = "7" });
+
+        Assert.Equal("4", field.Text);
+        Assert.True(field.Increase());
+        Assert.Equal(5, field.Value);
+    }
+
+    [AvaloniaFact]
+    public void Otp_field_keeps_digits_cuts_to_length_and_reports_completion()
     {
         var completed = 0;
-        var pin = new PinField { Length = 4 };
+        var pin = new OtpField { Length = 4 };
         pin.Completed += (_, _) => completed++;
         Show(new StackPanel { Children = { pin } });
 
@@ -339,9 +496,9 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
-    public void Pin_field_supports_code_intent_methods()
+    public void Otp_field_supports_code_intent_methods()
     {
-        var pin = new PinField { Length = 4, HasError = true };
+        var pin = new OtpField { Length = 4, HasError = true };
         var submitted = 0;
         pin.Submitted += (_, _) => submitted++;
 
@@ -356,9 +513,9 @@ public class MobileKitTests
     }
 
     [AvaloniaFact]
-    public void Pin_field_types_into_the_next_box_wherever_it_was_pressed()
+    public void Otp_field_types_into_the_next_box_wherever_it_was_pressed()
     {
-        var pin = new PinField { Length = 4, Text = "12" };
+        var pin = new OtpField { Length = 4, Text = "12" };
         var window = Show(new StackPanel { Children = { pin } });
 
         // Pressed on the first box, which in a plain text box would put the caret at the start.
@@ -373,7 +530,7 @@ public class MobileKitTests
     [AvaloniaFact]
     public void Date_and_time_fields_pass_their_value_through_and_prefer_the_error()
     {
-        var date = new DateField { Label = "Due", HelperText = "Optional" };
+        var date = new DateTimeField { Label = "Due", HelperText = "Optional" };
         var time = new TimeField { Is24Hour = true };
         Show(new StackPanel { Children = { date, time } });
 

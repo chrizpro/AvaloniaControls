@@ -27,13 +27,13 @@ public partial class DocsFigures
         {
             var terms = Ruled(new KitCheckBox { Content = "I agree to the terms" }, "required");
             V.SetName(terms, "The terms");
-            var password = Ruled(new PasswordField { Name = "Password", Label = "Password", Text = "short" }, "required|min:12");
+            var password = Ruled(new TextField { IsPassword = true, Name = "Password", Label = "Password", Text = "short" }, "required|min:12");
 
             var panel = Column(14,
                 new ValidationSummary(),
                 Ruled(new TextField { Label = "Email", Text = "ada@" }, "required|email"),
                 password,
-                Ruled(new PasswordField { Label = "Confirm password" }, "required|matches:Password"),
+                Ruled(new TextField { IsPassword = true, Label = "Confirm password" }, "required|matches:Password"),
                 Column(4, terms, new ValidationMessage { For = terms }),
                 new KitButton { Content = "Create account" });
 
@@ -54,10 +54,10 @@ public partial class DocsFigures
         Figure("validation-controls", theme, 760, () => Columns(2,
             Example("Dropdown", Checked(new Dropdown { Label = "Country", PlaceholderText = "Choose one", ItemsSource = new[] { "Ireland", "Norway" } }, "required")),
             Example("Numeric field", Checked(new NumericField { Label = "Age", Maximum = 130, Value = 12 }, "range:16,130")),
-            Example("Date field", Checked(new DateField { Label = "Start date" }, "required")),
+            Example("Date field", Checked(new DateTimeField { Label = "Start date" }, "required")),
             Example("Check box, with a ValidationMessage", Tied(Checked(new KitCheckBox { Content = "I agree to the terms" }, "required"))),
-            Example("PIN field", Checked(new PinField { Length = 6, Text = "4821" }, "min:6")),
-            Example("Stepper", Checked(new Stepper { Maximum = 8, Value = 0 }, "range:1,8"))));
+            Example("OTP field", Checked(new OtpField { Length = 6, Text = "4821" }, "min:6")),
+            Example("Numeric field with step buttons", Checked(new NumericField { ShowStepButtons = true, IsTextEditable = false, Maximum = 8, Value = 0, FormatString = "0" }, "range:1,8"))));
     }
 
     private static T Checked<T>(T control, string rules) where T : Control

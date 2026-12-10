@@ -9,13 +9,20 @@
                 <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
             </ControlTemplate>
         </Setter>
+        <!-- A stepper across the page gives every step an equal share of the width. -->
+        <Style Selector="^:horizontal">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+            </Setter>
+        </Style>
     </ControlTheme>
 
     <ControlTheme x:Key="{x:Type kit:TimelineItem}" TargetType="kit:TimelineItem">
         <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Grid ColumnDefinitions="Auto,Auto,*">
+                <Grid Name="PART_TimelineLayout" ColumnDefinitions="Auto,Auto,*" Background="Transparent">
+                    <ContentPresenter Name="PART_Opposite" IsVisible="False" Content="{TemplateBinding OppositeContent}" ContentTemplate="{TemplateBinding OppositeContentTemplate}" Width="{TemplateBinding TimeWidth}" />
                     <TextBlock Name="PART_Time"
                                Text="{TemplateBinding Time}"
                                Width="{TemplateBinding TimeWidth}"
@@ -24,7 +31,7 @@
                                FontSize="{DynamicResource KitFontSizeSm}"
                                Foreground="{DynamicResource KitBrushForegroundMuted}"
                                IsVisible="False" />
-                    <Grid Grid.Column="1" Width="28" RowDefinitions="Auto,*">
+                    <Grid Name="PART_MarkerGrid" Grid.Column="1" Width="28" RowDefinitions="Auto,*">
                         <Border Name="PART_Dot"
                                 Width="12"
                                 Height="12"
@@ -34,17 +41,27 @@
                                 Background="{DynamicResource KitBrushPrimary}"
                                 BorderBrush="{DynamicResource KitBrushSurface}"
                                 BorderThickness="0">
-                            <ContentPresenter Name="PART_Marker"
-                                              Content="{TemplateBinding Marker}" ContentTemplate="{TemplateBinding MarkerTemplate}"
-                                              FontSize="{DynamicResource KitFontSizeSm}"
-                                              Foreground="{DynamicResource KitBrushForegroundOnAccent}"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              IsVisible="False" />
+                            <Panel>
+                                <ContentPresenter Name="PART_Marker"
+                                                  Content="{TemplateBinding Marker}" ContentTemplate="{TemplateBinding MarkerTemplate}"
+                                                  FontSize="{DynamicResource KitFontSizeSm}"
+                                                  Foreground="{DynamicResource KitBrushForegroundOnAccent}"
+                                                  HorizontalAlignment="Center"
+                                                  VerticalAlignment="Center"
+                                                  IsVisible="False" />
+                                <TextBlock Name="PART_StepText"
+                                           Text="{TemplateBinding StepText}"
+                                           FontSize="{DynamicResource KitFontSizeSm}"
+                                           FontWeight="SemiBold"
+                                           Foreground="{DynamicResource KitBrushForegroundOnAccent}"
+                                           HorizontalAlignment="Center"
+                                           VerticalAlignment="Center"
+                                           IsVisible="False" />
+                            </Panel>
                         </Border>
                         <Border Name="PART_Line" IsVisible="{TemplateBinding ShowConnectors}" Grid.Row="1" Width="2" Margin="0,6,0,0" HorizontalAlignment="Center" CornerRadius="1" Background="{DynamicResource KitBrushOutline}" />
                     </Grid>
-                    <StackPanel Name="PART_Body" Grid.Column="2" Margin="{Binding ItemSpacing, RelativeSource={RelativeSource TemplatedParent}, Converter={x:Static kit:TimelineSpacingConverter.Instance}}" Spacing="4">
+                    <StackPanel Name="PART_Body" Grid.Column="2" Margin="{TemplateBinding BodyMargin}" Spacing="4">
                         <ContentPresenter Name="PART_Header" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" FontWeight="SemiBold" IsVisible="False" />
                         <ContentPresenter Content="{TemplateBinding Content}"
                                           ContentTemplate="{TemplateBinding ContentTemplate}"
@@ -69,6 +86,42 @@
             <Setter Property="BorderThickness" Value="2" />
         </Style>
         <Style Selector="^:neutral /template/ ContentPresenter#PART_Marker"><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" /></Style>
+        <Style Selector="^:has-opposite /template/ ContentPresenter#PART_Opposite"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:has-opposite /template/ TextBlock#PART_Time"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:left /template/ StackPanel#PART_Body"><Setter Property="Grid.Column" Value="0" /><Setter Property="Margin" Value="0,0,12,12" /></Style>
+        <Style Selector="^:left /template/ TextBlock#PART_Time"><Setter Property="Grid.Column" Value="2" /><Setter Property="TextAlignment" Value="Left" /></Style>
+        <Style Selector="^:left /template/ ContentPresenter#PART_Opposite"><Setter Property="Grid.Column" Value="2" /></Style>
+
+        <!-- Stepper: numbered markers with a current step, the ones before it done. -->
+        <Style Selector="^:stepper /template/ Border#PART_Dot"><Setter Property="Width" Value="28" /><Setter Property="Height" Value="28" /><Setter Property="Margin" Value="0" /></Style>
+        <Style Selector="^:stepper /template/ TextBlock#PART_Time"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:stepper:not(:has-marker) /template/ TextBlock#PART_StepText"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:stepper:completed /template/ Border#PART_Dot"><Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" /></Style>
+        <Style Selector="^:stepper:completed /template/ Border#PART_Line"><Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" /></Style>
+        <Style Selector="^:stepper:current /template/ Border#PART_Dot">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimarySubtle}" />
+            <Setter Property="BorderThickness" Value="4" />
+        </Style>
+        <Style Selector="^:stepper:upcoming /template/ Border#PART_Dot">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurface}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="^:stepper:upcoming /template/ TextBlock#PART_StepText"><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" /></Style>
+        <Style Selector="^:stepper:upcoming /template/ ContentPresenter#PART_Header"><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" /></Style>
+        <Style Selector="^:stepper:error /template/ Border#PART_Dot"><Setter Property="Background" Value="{DynamicResource KitBrushDanger}" /></Style>
+        <Style Selector="^:stepper:error /template/ ContentPresenter#PART_Header"><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+        <Style Selector="^:stepper:interactive"><Setter Property="Cursor" Value="Hand" /></Style>
+
+        <!-- Across the page: marker and line on one row, the text under them. -->
+        <Style Selector="^:horizontal /template/ TextBlock#PART_Time"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:horizontal /template/ ContentPresenter#PART_Opposite"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:horizontal /template/ Grid#PART_MarkerGrid"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="0" /><Setter Property="Width" Value="NaN" /><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+        <Style Selector="^:horizontal /template/ Border#PART_Dot"><Setter Property="Grid.Row" Value="0" /><Setter Property="Grid.Column" Value="0" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+        <Style Selector="^:horizontal /template/ Border#PART_Line"><Setter Property="Grid.Row" Value="0" /><Setter Property="Grid.Column" Value="1" /><Setter Property="Width" Value="NaN" /><Setter Property="Height" Value="2" /><Setter Property="Margin" Value="8,0,8,0" /><Setter Property="HorizontalAlignment" Value="Stretch" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+        <Style Selector="^:horizontal /template/ StackPanel#PART_Body"><Setter Property="Grid.Column" Value="0" /><Setter Property="Grid.Row" Value="1" /><Setter Property="Margin" Value="0,8,12,0" /></Style>
+        <Style Selector="^:horizontal:last /template/ StackPanel#PART_Body"><Setter Property="Margin" Value="0,8,0,0" /></Style>
     </ControlTheme>
 
     <!-- Tree -->
@@ -122,15 +175,17 @@
                             Background="Transparent"
                             CornerRadius="{DynamicResource KitRadiusSm}"
                             MinHeight="{TemplateBinding MinHeight}">
-                        <Grid Name="PART_Header" ColumnDefinitions="Auto,Auto,*" Margin="{TemplateBinding Indent}">
+                        <Grid Name="PART_Header" ColumnDefinitions="Auto,Auto,Auto,*" Margin="{TemplateBinding Indent}">
                             <ToggleButton Name="PART_ExpandCollapseChevron"
                                           Theme="{StaticResource KitTreeChevron}"
                                           Focusable="False"
                                           Margin="4,0"
                                           IsChecked="{TemplateBinding IsExpanded, Mode=TwoWay}" />
                             <ContentPresenter Name="PART_Icon" Grid.Column="1" Content="{TemplateBinding Icon}" Margin="0,0,8,0" VerticalAlignment="Center" Foreground="{DynamicResource KitBrushForegroundMuted}" IsVisible="False" />
+                            <kit:CheckBox Name="PART_Check" Grid.Column="2" IsVisible="False" IsThreeState="True" IsChecked="{TemplateBinding IsChecked, Mode=TwoWay}" />
+                            <kit:TextField Name="PART_Rename" Grid.Column="3" IsVisible="False" />
                             <ContentPresenter Name="PART_HeaderPresenter"
-                                              Grid.Column="2"
+                                              Grid.Column="3"
                                               Focusable="False"
                                               Content="{TemplateBinding Header}"
                                               ContentTemplate="{TemplateBinding HeaderTemplate}"
@@ -151,6 +206,9 @@
         <Style Selector="^:selected /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" /></Style>
         <Style Selector="^ /template/ Border#PART_LayoutRoot:focus-visible"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
         <Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" /></Style>
+        <Style Selector="^:checkable /template/ kit|CheckBox#PART_Check"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:renaming /template/ kit|TextField#PART_Rename"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:renaming /template/ ContentPresenter#PART_HeaderPresenter"><Setter Property="IsVisible" Value="False" /></Style>
     </ControlTheme>
 
     <!-- PickList -->
@@ -211,25 +269,36 @@
         <Setter Property="MinHeight" Value="240" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Grid ColumnDefinitions="*,Auto,*,Auto" RowDefinitions="Auto,*" ColumnSpacing="12">
+                <Grid ColumnDefinitions="*,Auto,*,Auto" RowDefinitions="Auto,Auto,*" ColumnSpacing="12">
                     <ContentPresenter Content="{TemplateBinding SourceHeader}" Margin="2,0,0,8" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" />
                     <ContentPresenter Grid.Column="2" Content="{TemplateBinding TargetHeader}" Margin="2,0,0,8" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" />
-                    <ListBox Name="PART_Source" Grid.Row="1" Theme="{StaticResource KitPickListList}" ItemsSource="{TemplateBinding SourceItems}" ItemTemplate="{TemplateBinding ItemTemplate}" />
-                    <StackPanel Grid.Row="1" Grid.Column="1" Spacing="8" VerticalAlignment="Center">
+                    <StackPanel Name="PART_SourceFilters" Grid.Row="1" Spacing="6" Margin="0,0,0,8" IsVisible="False">
+                        <kit:TextField Name="PART_SourceSearch" Watermark="Search available" IsClearable="True" AutomationProperties.Name="Search available items" />
+                        <Button Name="PART_SelectSource" Content="Select all" />
+                    </StackPanel>
+                    <StackPanel Name="PART_TargetFilters" Grid.Row="1" Grid.Column="2" Spacing="6" Margin="0,0,0,8" IsVisible="False">
+                        <kit:TextField Name="PART_TargetSearch" Watermark="Search chosen" IsClearable="True" AutomationProperties.Name="Search chosen items" />
+                        <Button Name="PART_SelectTarget" Content="Select all" />
+                    </StackPanel>
+                    <ListBox Name="PART_Source" Grid.Row="2" Theme="{StaticResource KitPickListList}" ItemsSource="{TemplateBinding SourceItems}" ItemTemplate="{TemplateBinding ItemTemplate}" />
+                    <StackPanel Grid.Row="2" Grid.Column="1" Spacing="8" VerticalAlignment="Center">
                         <Button Name="PART_MoveToTarget" Theme="{StaticResource KitPickListButton}" Content="›" ToolTip.Tip="Move selected" />
                         <Button Name="PART_MoveAllToTarget" Theme="{StaticResource KitPickListButton}" Content="»" ToolTip.Tip="Move all" />
                         <Button Name="PART_MoveToSource" Theme="{StaticResource KitPickListButton}" Content="‹" ToolTip.Tip="Remove selected" />
                         <Button Name="PART_MoveAllToSource" Theme="{StaticResource KitPickListButton}" Content="«" ToolTip.Tip="Remove all" />
                     </StackPanel>
-                    <ListBox Name="PART_Target" Grid.Row="1" Grid.Column="2" Theme="{StaticResource KitPickListList}" ItemsSource="{TemplateBinding TargetItems}" ItemTemplate="{TemplateBinding ItemTemplate}" />
-                    <StackPanel Name="PART_Reorder" Grid.Row="1" Grid.Column="3" Spacing="8" VerticalAlignment="Center" IsVisible="False">
+                    <ListBox Name="PART_Target" Grid.Row="2" Grid.Column="2" Theme="{StaticResource KitPickListList}" ItemsSource="{TemplateBinding TargetItems}" ItemTemplate="{TemplateBinding ItemTemplate}" />
+                    <StackPanel Name="PART_Reorder" Grid.Row="2" Grid.Column="3" Spacing="8" VerticalAlignment="Center" IsVisible="False">
                         <Button Name="PART_MoveUp" Theme="{StaticResource KitPickListButton}" Content="↑" ToolTip.Tip="Move up" />
                         <Button Name="PART_MoveDown" Theme="{StaticResource KitPickListButton}" Content="↓" ToolTip.Tip="Move down" />
                     </StackPanel>
                 </Grid>
             </ControlTemplate>
         </Setter>
+        <Style Selector="^:filters /template/ StackPanel#PART_SourceFilters"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:filters /template/ StackPanel#PART_TargetFilters"><Setter Property="IsVisible" Value="True" /></Style>
         <Style Selector="^:reorderable /template/ StackPanel#PART_Reorder"><Setter Property="IsVisible" Value="True" /></Style>
     </ControlTheme>
 
 </ResourceDictionary>
+

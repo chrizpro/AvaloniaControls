@@ -11,6 +11,9 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const staging = join(root, 'artifacts', 'playground-publish')
 const destination = join(root, 'docs', 'public', 'playground')
 
+// The code samples shown under examples that do not generate their own are the ones in the docs.
+execFileSync('node', [join(root, 'scripts', 'build-example-code.mjs')], { stdio: 'inherit' })
+
 rmSync(staging, { recursive: true, force: true })
 
 execFileSync(

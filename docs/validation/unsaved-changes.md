@@ -1,8 +1,8 @@
 # Settings with unsaved changes
 
 A form that has been edited and not saved should not be left without asking. `Form.IsDirty` is true
-once any field's value has changed, and `Form.Reset()` puts it back to false — which is all this
-needs.
+while any field's value differs from where it started, and `Form.Reset()` makes the current values the new
+starting point, which is all this needs.
 
 ```xml
 <kit:Form x:Name="Settings" Command="{Binding SaveCommand}">
@@ -45,25 +45,32 @@ private void OnKeepEditing(object? sender, RoutedEventArgs e) => Discard.Close()
 private void OnDiscard(object? sender, RoutedEventArgs e)
 {
     Discard.Close();
-    Settings.Reset();            // the edits are abandoned; the messages go with them
+    Settings.Restore();          // the edits are abandoned; the messages go with them
     Stack.Pop();
 }
 ```
 
 ## What `IsDirty` means
 
-It is true once any field has had its value changed since the form was created or last reset. It
-does not compare with an original — typing a letter and deleting it leaves the form dirty. That is
-usually the right trade: the cost of asking once too often is a click, and comparing with an original
-is a model's job.
+It is true while any field's value **differs from its starting value**: the value it had when it joined the
+form, or when the form was last reset. Typing a letter and deleting it leaves the form clean again.
 
-If you need an exact answer, track it in the view model:
+The starting value is whatever the field held when it joined, so a form filled from a bound view model
+after it appears would count that fill as an edit. After loading data, call `Reset()` (or
+`Reset(values)`), which makes what is on screen the starting point.
+
+Only controls with rules are fields. The `Switch` above has none, so it would not count; give it an empty rule
+list with `kit:Validation.Rule=""` to track it.
+
+## Discarding and listing the changes
 
 ```csharp
-public bool HasChanges => DisplayName != _saved.DisplayName || ContactEmail != _saved.ContactEmail;
+Settings.Restore();                  // every field back to its starting value: Cancel
+Settings.RestoreDirty();             // only the fields that changed
+var changes = Settings.GetValues(dirtyOnly: true);   // send only what is different
 ```
 
-and bind to that instead.
+`Settings.DirtyFields` lists the controls that changed, if you want to say which in the confirmation.
 
 ## After saving
 

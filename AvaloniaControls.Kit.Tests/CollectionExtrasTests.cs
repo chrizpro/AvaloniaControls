@@ -32,7 +32,7 @@ public class CollectionExtrasTests
     [AvaloniaFact]
     public void Expansion_panel_and_list_have_distinct_templates()
     {
-        var panel = new ExpansionPanel { Header = "Details", Content = "Body" };
+        var panel = new AccordionItem { Header = "Details", Content = "Body" };
         var list = new KitList { Items = { "One", "Two" } };
         new Window { Content = new StackPanel { Children = { panel, list } } }.Show();
 
@@ -40,7 +40,7 @@ public class CollectionExtrasTests
         Assert.True(panel.IsExpanded);
         panel.Toggle();
         Assert.False(panel.IsExpanded);
-        Assert.Equal(2, list.GetVisualDescendants().OfType<ListRow>().Count());
+        Assert.Equal(2, list.GetVisualDescendants().OfType<ListItem>().Count());
         list.SelectedIndex = 1;
         Assert.Equal("Two", list.SelectedItem);
     }

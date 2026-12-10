@@ -96,7 +96,7 @@ Setting the property to `null` returns that value to being measured.
 | --- | --- | --- |
 | `Button` | Roomier padding, since vertical space is what a single column has | 44px floor; hover styles off |
 | `Card` | `KitCardPaddingCompact` and a smaller radius | Border carries the interactive affordance hover can't |
-| `Dropdown` | Stretches to the available width; opens a [sheet](/components/dropdown#choosing-on-a-phone) instead of a popup | 44px floor; hover styles off |
+| `Dropdown` | Stretches to the available width; opens a [Sheet](/components/dropdown#choosing-on-a-phone) instead of a popup | 44px floor; hover styles off |
 
 ## Building your own on top
 

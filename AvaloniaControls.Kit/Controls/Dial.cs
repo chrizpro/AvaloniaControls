@@ -12,7 +12,7 @@ namespace AvaloniaControls.Kit.Controls;
 /// <remarks>
 /// Derives from <see cref="RangeBase"/>, so <c>Minimum</c>, <c>Maximum</c>, <c>Value</c>,
 /// <c>SmallChange</c> and <c>LargeChange</c> are the framework's. The value follows the angle of the
-/// pointer from the centre rather than its distance travelled.
+/// pointer from the center rather than its distance traveled.
 /// </remarks>
 [TemplatePart("PART_Gauge", typeof(DialGauge))]
 [PseudoClasses(":small", ":medium", ":large", ":has-label", ":dragging")]
@@ -480,7 +480,7 @@ public class DialGauge : Control
     {
         var size = Bounds.Size;
 
-        // Painted across the whole face, so a press between the arc and the centre still lands.
+        // Painted across the whole face, so a press between the arc and the center still lands.
         context.DrawEllipse(Brushes.Transparent, null, new Rect(size));
 
         var thumb = Thickness * 0.75 + 3;

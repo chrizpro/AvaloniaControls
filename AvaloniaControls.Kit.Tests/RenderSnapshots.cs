@@ -46,8 +46,8 @@ public class RenderSnapshots
                 new KitButton { Content = "Loading", IsLoading = true },
                 new KitButton { Content = "Disabled", IsEnabled = false }),
             Line(
-                new ProgressRing { Diameter = 16 },
-                new ProgressRing { Diameter = 24, StrokeThickness = 3 },
+                new Progress { Variant = ProgressVariant.Circular, IsIndeterminate = true, Diameter = 16 },
+                new Progress { Variant = ProgressVariant.Circular, IsIndeterminate = true, Diameter = 24, StrokeThickness = 3 },
                 new Skeleton { Width = 160, Height = 14 },
                 new Skeleton { Width = 90, Height = 14 })));
     }

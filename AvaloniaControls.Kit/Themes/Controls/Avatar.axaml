@@ -21,6 +21,15 @@
     </Setter>
     <Style Selector="^:small"><Setter Property="Width" Value="30" /><Setter Property="Height" Value="30" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" /></Style>
     <Style Selector="^:large"><Setter Property="Width" Value="46" /><Setter Property="Height" Value="46" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" /></Style>
+    <!-- AutoColor: tone 0 is the primary tint above; the others come from the semantic tokens. -->
+    <Style Selector="^:tone-1"><Setter Property="Foreground" Value="{DynamicResource KitBrushSuccess}" /></Style>
+    <Style Selector="^:tone-1 /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushSuccessSubtle}" /></Style>
+    <Style Selector="^:tone-2"><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style>
+    <Style Selector="^:tone-2 /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushWarningSubtle}" /></Style>
+    <Style Selector="^:tone-3"><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+    <Style Selector="^:tone-3 /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushDangerSubtle}" /></Style>
+    <Style Selector="^:tone-4"><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" /></Style>
+    <Style Selector="^:tone-4 /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /></Style>
     <Style Selector="^:square /template/ Border#PART_Root"><Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" /></Style>
     <Style Selector="^:has-source /template/ Image#PART_Image"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="^:has-source /template/ ContentPresenter#PART_Initials"><Setter Property="IsVisible" Value="False" /></Style>

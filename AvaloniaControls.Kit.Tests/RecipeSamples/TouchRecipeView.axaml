@@ -12,12 +12,12 @@
 
     <kit:TextField Label="Display name" Text="{Binding DisplayName, Mode=TwoWay}" />
 
-    <kit:SettingsRow Content="Notifications"
+    <kit:ListItem Content="Notifications"
                      SupportingText="Updates about the projects you follow.">
-      <kit:SettingsRow.ValueContent>
+      <kit:ListItem.ValueContent>
         <kit:Switch IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
-      </kit:SettingsRow.ValueContent>
-    </kit:SettingsRow>
+      </kit:ListItem.ValueContent>
+    </kit:ListItem>
 
     <WrapPanel>
       <kit:Button Content="Cancel" Variant="Outlined" Margin="0,0,8,8" />

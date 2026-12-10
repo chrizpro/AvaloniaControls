@@ -1,18 +1,22 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls;assembly=AvaloniaControls.Kit"
+             xmlns:docs="using:AvaloniaControls.Docs"
              xmlns:vm="clr-namespace:AvaloniaControls.ViewModels.Docs"
              x:Class="AvaloniaControls.Views.Docs.GraphsPageView"
              x:DataType="vm:GraphsPageViewModel">
   <ScrollViewer HorizontalScrollBarVisibility="Disabled">
-    <Grid Margin="24" ColumnDefinitions="*,260" ColumnSpacing="28">
-      <StackPanel Spacing="20">
+    <StackPanel Margin="24" Spacing="20">
+
+      <!-- The overview shows every chart at once, with one shared switch for the grid lines. -->
+      <StackPanel Spacing="16" IsVisible="{Binding ShowAll}">
         <StackPanel Spacing="4">
           <TextBlock Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold"/>
-          <TextBlock Text="A focused preview with live theme and display settings."
+          <TextBlock Text="Every chart in the kit, using the active theme."
                      Foreground="{DynamicResource KitBrushForegroundMuted}" TextWrapping="Wrap"/>
         </StackPanel>
-        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16" IsVisible="{Binding ShowAll}">
+        <CheckBox Content="Show grid lines" IsChecked="{Binding ShowGridLines}"/>
+    <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="16" RowSpacing="16" >
           <Border Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
             <StackPanel><TextBlock Text="Bar chart" FontWeight="SemiBold"/><kit:BarChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
           </Border>
@@ -40,71 +44,169 @@
           <Border Grid.Row="4" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
             <StackPanel><TextBlock Text="Bubble map" FontWeight="SemiBold"/><kit:BubbleMap Points="{Binding BubbleValues}"/></StackPanel>
           </Border>
+          <Border Grid.Row="4" Grid.Column="1" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel><TextBlock Text="Radar chart" FontWeight="SemiBold"/><kit:RadarChart Values="{Binding RadarValues}" Labels="{Binding RadarLabels}" ShowLabels="False" Minimum="0" Maximum="100" Height="180" ShowGridLines="{Binding ShowGridLines}"/></StackPanel>
+          </Border>
+          <Border Grid.Row="5" Grid.ColumnSpan="2" Padding="16" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12">
+            <StackPanel Spacing="12"><TextBlock Text="Sparkline" FontWeight="SemiBold"/><kit:Sparkline Values="{Binding WeeklyOrders}" Height="48"/><kit:Sparkline Values="{Binding WeeklyRevenue}" Kind="Bar" Height="48"/></StackPanel>
+          </Border>
         </Grid>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBar}">
-          <kit:BarChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" Orientation="{Binding BarOrientation}" BarWidthRatio="{Binding BarWidthRatio}" BarCornerRadius="{Binding BarCornerRadius}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowHistogram}">
-          <kit:Histogram Values="{Binding Distribution}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" BinGap="{Binding BinGap}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowLine}">
-          <kit:LineChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" StrokeThickness="{Binding LineStrokeThickness}" ShowMarkers="{Binding ShowMarkers}" MarkerSize="{Binding LineMarkerSize}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowPie}">
-          <kit:PieChart Values="{Binding Share}" InnerRadiusRatio="{Binding InnerRadiusRatio}" StartAngle="{Binding StartAngle}" SliceOutlineThickness="{Binding SliceOutlineThickness}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowArea}">
-          <kit:AreaChart Values="{Binding Revenue}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" StrokeThickness="{Binding AreaStrokeThickness}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowScatter}">
-          <kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" MarkerSize="{Binding ScatterMarkerSize}" MarkerOutlineThickness="{Binding ScatterOutlineThickness}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBox}">
-          <kit:BoxPlot Boxes="{Binding Quartiles}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" BoxWidthRatio="{Binding BoxWidthRatio}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowHeat}">
-          <kit:HeatMap Cells="{Binding Activity}" CellGap="{Binding HeatCellGap}" MinHeight="360"/>
-        </Border>
-        <Border Padding="24" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" IsVisible="{Binding ShowBubble}">
-          <kit:BubbleMap Points="{Binding BubbleValues}" ShowGridLines="{Binding ShowGridLines}" MaximumBubbleSize="{Binding BubbleMaximumSize}" MinHeight="360"/>
-        </Border>
       </StackPanel>
-      <Border Grid.Column="1" Padding="18" Background="{DynamicResource KitBrushSurfaceRaised}" CornerRadius="12" VerticalAlignment="Top">
-        <StackPanel Spacing="14">
-          <TextBlock Text="Display" FontSize="18" FontWeight="SemiBold"/>
-          <Grid ColumnDefinitions="*,Auto" IsVisible="{Binding SupportsGrid}">
-            <TextBlock Text="Grid lines" VerticalAlignment="Center"/>
-            <kit:Switch Grid.Column="1" IsChecked="{Binding ShowGridLines}"/>
-          </Grid>
-          <StackPanel IsVisible="{Binding SupportsGrid}" Spacing="4"><TextBlock Text="Grid line count"/><Slider Minimum="2" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding GridLineCount}"/></StackPanel>
-          <StackPanel IsVisible="{Binding ShowBar}" Spacing="10">
-            <TextBlock Text="Orientation"/><ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding BarOrientation}"/>
-            <TextBlock Text="Bar width"/><Slider Minimum="0.1" Maximum="1" Value="{Binding BarWidthRatio}"/>
-            <TextBlock Text="Corner radius"/><Slider Minimum="0" Maximum="20" Value="{Binding BarCornerRadius}"/>
+
+      <!-- One chart at a time: its properties across the top, the chart at full width, then the
+           markup those settings produce. -->
+      <docs:Playground IsVisible="{Binding !ShowAll}" StretchPreview="True" Xaml="{Binding Xaml}">
+        <docs:Playground.Preview>
+          <StackPanel>
+      <Border IsVisible="{Binding ShowBar}">
+            <kit:BarChart Values="{Binding Revenue}" Series="{Binding DisplaySeries}" Layout="{Binding BarLayout}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" Orientation="{Binding BarOrientation}" BarWidthRatio="{Binding BarWidthRatio}" BarCornerRadius="{Binding BarCornerRadius}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowHistogram}">
+            <kit:Histogram Values="{Binding Distribution}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" BinGap="{Binding BinGap}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowLine}">
+            <kit:LineChart Values="{Binding TrendValues}" Series="{Binding DisplaySeries}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" StrokeThickness="{Binding LineStrokeThickness}" ShowMarkers="{Binding ShowMarkers}" MarkerSize="{Binding LineMarkerSize}" MarkerShape="{Binding LineMarkerShape}" Interpolation="{Binding TrendInterpolation}" SpanGaps="{Binding SpanGaps}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowPie}">
+            <kit:PieChart Values="{Binding Share}" InnerRadiusRatio="{Binding InnerRadiusRatio}" StartAngle="{Binding StartAngle}" SliceOutlineThickness="{Binding SliceOutlineThickness}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowArea}">
+            <kit:AreaChart Values="{Binding TrendValues}" Series="{Binding DisplaySeries}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" StrokeThickness="{Binding AreaStrokeThickness}" Interpolation="{Binding TrendInterpolation}" SpanGaps="{Binding SpanGaps}" Baseline="{Binding AreaBaseline}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowScatter}">
+            <kit:ScatterPlot Points="{Binding Correlation}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" MarkerSize="{Binding ScatterMarkerSize}" MarkerOutlineThickness="{Binding ScatterOutlineThickness}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowBox}">
+            <kit:BoxPlot Boxes="{Binding Quartiles}" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" BoxWidthRatio="{Binding BoxWidthRatio}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowHeat}">
+            <kit:HeatMap Cells="{Binding Activity}" CellGap="{Binding HeatCellGap}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowBubble}">
+            <kit:BubbleMap Points="{Binding BubbleValues}" ShowGridLines="{Binding ShowGridLines}" MaximumBubbleSize="{Binding BubbleMaximumSize}" MinHeight="300"/>
+          </Border>
+          <Border IsVisible="{Binding ShowRadar}">
+            <kit:RadarChart Labels="{Binding RadarLabels}" Values="{Binding RadarValues}" Series="{Binding DisplaySeries}" Minimum="0" Maximum="100" ShowGridLines="{Binding ShowGridLines}" GridLineCount="{Binding GridLineCount}" GridShape="{Binding RadarGridShape}" ShowFill="{Binding RadarShowFill}" ShowLabels="{Binding RadarShowLabels}" ShowMarkers="{Binding RadarShowMarkers}" Height="390"/>
+          </Border>
+          <Border IsVisible="{Binding ShowSparkline}">
+            <StackPanel Spacing="24">
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                <StackPanel Spacing="3"><TextBlock Text="Weekly orders" FontWeight="SemiBold"/><TextBlock Text="44 orders" FontSize="24"/></StackPanel>
+                <kit:Sparkline Grid.Column="1" Values="{Binding WeeklyOrders}" Kind="{Binding SparklineKind}" ShowLastPoint="{Binding SparklineShowLastPoint}" StrokeThickness="{Binding SparklineStrokeThickness}" Width="150" Height="48"/>
+              </Grid>
+              <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
+                <StackPanel Spacing="3"><TextBlock Text="Revenue" FontWeight="SemiBold"/><TextBlock Text="$34k" FontSize="24"/></StackPanel>
+                <kit:Sparkline Grid.Column="1" Values="{Binding WeeklyRevenue}" Kind="Bar" Width="150" Height="48"/>
+              </Grid>
+            </StackPanel>
+          </Border>
           </StackPanel>
-          <StackPanel IsVisible="{Binding ShowHistogram}" Spacing="4"><TextBlock Text="Bin gap"/><Slider Minimum="0" Maximum="0.8" Value="{Binding BinGap}"/></StackPanel>
-          <StackPanel IsVisible="{Binding ShowLine}" Spacing="10">
-            <CheckBox Content="Show markers" IsChecked="{Binding ShowMarkers}"/>
-            <TextBlock Text="Stroke thickness"/><Slider Minimum="1" Maximum="10" Value="{Binding LineStrokeThickness}"/>
-            <TextBlock Text="Marker size"/><Slider Minimum="2" Maximum="24" Value="{Binding LineMarkerSize}"/>
+        </docs:Playground.Preview>
+
+        <docs:Playground.Options>
+          <StackPanel Spacing="16">
+        <docs:PropRow Label="ShowGridLines" IsVisible="{Binding SupportsGrid}">
+          <CheckBox Content="Show grid lines" IsChecked="{Binding ShowGridLines}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="GridLineCount" IsVisible="{Binding SupportsGrid}">
+          <Slider Minimum="2" Maximum="12" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding GridLineCount}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Layout" IsVisible="{Binding ShowBar}">
+          <ComboBox ItemsSource="{Binding BarLayouts}" SelectedItem="{Binding BarLayout}" HorizontalAlignment="Stretch"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Orientation" IsVisible="{Binding ShowBar}">
+          <ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding BarOrientation}" HorizontalAlignment="Stretch"/>
+        </docs:PropRow>
+        <docs:PropRow Label="BarWidthRatio" IsVisible="{Binding ShowBar}">
+          <Slider Minimum="0.1" Maximum="1" Value="{Binding BarWidthRatio}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="BarCornerRadius" IsVisible="{Binding ShowBar}">
+          <Slider Minimum="0" Maximum="20" Value="{Binding BarCornerRadius}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="BinGap" IsVisible="{Binding ShowHistogram}">
+          <Slider Minimum="0" Maximum="0.8" Value="{Binding BinGap}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="ShowMarkers" IsVisible="{Binding ShowLine}">
+          <CheckBox Content="Show markers" IsChecked="{Binding ShowMarkers}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="MarkerShape" IsVisible="{Binding ShowLine}">
+          <ComboBox ItemsSource="{Binding MarkerShapes}" SelectedItem="{Binding LineMarkerShape}" HorizontalAlignment="Stretch"/>
+        </docs:PropRow>
+        <docs:PropRow Label="StrokeThickness" IsVisible="{Binding ShowLine}">
+          <Slider Minimum="1" Maximum="10" Value="{Binding LineStrokeThickness}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="MarkerSize" IsVisible="{Binding ShowLine}">
+          <Slider Minimum="2" Maximum="24" Value="{Binding LineMarkerSize}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="InnerRadiusRatio" IsVisible="{Binding ShowPie}">
+          <Slider Minimum="0" Maximum="0.9" Value="{Binding InnerRadiusRatio}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="StartAngle" IsVisible="{Binding ShowPie}">
+          <Slider Minimum="-180" Maximum="180" Value="{Binding StartAngle}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="SliceOutlineThickness" IsVisible="{Binding ShowPie}">
+          <Slider Minimum="0" Maximum="8" Value="{Binding SliceOutlineThickness}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Interpolation" IsVisible="{Binding SupportsTrend}">
+          <ComboBox ItemsSource="{Binding Interpolations}" SelectedItem="{Binding TrendInterpolation}" HorizontalAlignment="Stretch"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Missing values" IsVisible="{Binding SupportsTrend}">
+          <CheckBox Content="Include missing observations" IsChecked="{Binding ShowMissingValues}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="SpanGaps" IsVisible="{Binding SupportsTrend}">
+          <CheckBox Content="Connect across gaps" IsChecked="{Binding SpanGaps}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Series" IsVisible="{Binding SupportsSeries}">
+          <CheckBox Content="Compare multiple series" IsChecked="{Binding ShowMultipleSeries}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Comparison" IsVisible="{Binding SupportsSeries}">
+          <CheckBox Content="Show comparison series" IsChecked="{Binding ShowComparison}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="StrokeThickness" IsVisible="{Binding ShowArea}">
+          <Slider Minimum="0" Maximum="10" Value="{Binding AreaStrokeThickness}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Baseline" IsVisible="{Binding ShowArea}">
+          <CheckBox Content="Fill to reference value 50" IsChecked="{Binding UseReferenceBaseline}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="MarkerSize" IsVisible="{Binding ShowScatter}">
+          <Slider Minimum="2" Maximum="30" Value="{Binding ScatterMarkerSize}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="MarkerOutlineThickness" IsVisible="{Binding ShowScatter}">
+          <Slider Minimum="0" Maximum="10" Value="{Binding ScatterOutlineThickness}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="BoxWidthRatio" IsVisible="{Binding ShowBox}">
+          <Slider Minimum="0.1" Maximum="0.9" Value="{Binding BoxWidthRatio}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="CellGap" IsVisible="{Binding ShowHeat}">
+          <Slider Minimum="0" Maximum="14" Value="{Binding HeatCellGap}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="MaximumBubbleSize" IsVisible="{Binding ShowBubble}">
+          <Slider Minimum="10" Maximum="70" Value="{Binding BubbleMaximumSize}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="GridShape" IsVisible="{Binding ShowRadar}">
+          <ComboBox ItemsSource="{Binding RadarGridShapes}" SelectedItem="{Binding RadarGridShape}" HorizontalAlignment="Stretch"/>
+        </docs:PropRow>
+        <docs:PropRow Label="ShowFill" IsVisible="{Binding ShowRadar}">
+          <CheckBox Content="Fill polygons" IsChecked="{Binding RadarShowFill}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="ShowLabels" IsVisible="{Binding ShowRadar}">
+          <CheckBox Content="Category labels" IsChecked="{Binding RadarShowLabels}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="ShowMarkers" IsVisible="{Binding ShowRadar}">
+          <CheckBox Content="Observation markers" IsChecked="{Binding RadarShowMarkers}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="Kind" IsVisible="{Binding ShowSparkline}">
+          <ComboBox ItemsSource="{Binding SparklineKinds}" SelectedItem="{Binding SparklineKind}" HorizontalAlignment="Stretch"/>
+        </docs:PropRow>
+        <docs:PropRow Label="ShowLastPoint" IsVisible="{Binding ShowSparkline}">
+          <CheckBox Content="Mark latest point" IsChecked="{Binding SparklineShowLastPoint}"/>
+        </docs:PropRow>
+        <docs:PropRow Label="StrokeThickness" IsVisible="{Binding ShowSparkline}">
+          <Slider Minimum="1" Maximum="6" Value="{Binding SparklineStrokeThickness}"/>
+        </docs:PropRow>
           </StackPanel>
-          <StackPanel IsVisible="{Binding ShowPie}" Spacing="10">
-            <TextBlock Text="Inner radius"/><Slider Minimum="0" Maximum="0.9" Value="{Binding InnerRadiusRatio}"/>
-            <TextBlock Text="Start angle"/><Slider Minimum="-180" Maximum="180" Value="{Binding StartAngle}"/>
-            <TextBlock Text="Slice outline"/><Slider Minimum="0" Maximum="8" Value="{Binding SliceOutlineThickness}"/>
-          </StackPanel>
-          <StackPanel IsVisible="{Binding ShowArea}" Spacing="4"><TextBlock Text="Stroke thickness"/><Slider Minimum="0" Maximum="10" Value="{Binding AreaStrokeThickness}"/></StackPanel>
-          <StackPanel IsVisible="{Binding ShowScatter}" Spacing="10">
-            <TextBlock Text="Marker size"/><Slider Minimum="2" Maximum="30" Value="{Binding ScatterMarkerSize}"/>
-            <TextBlock Text="Outline thickness"/><Slider Minimum="0" Maximum="10" Value="{Binding ScatterOutlineThickness}"/>
-          </StackPanel>
-          <StackPanel IsVisible="{Binding ShowBox}" Spacing="4"><TextBlock Text="Box width"/><Slider Minimum="0.1" Maximum="0.9" Value="{Binding BoxWidthRatio}"/></StackPanel>
-          <StackPanel IsVisible="{Binding ShowHeat}" Spacing="4"><TextBlock Text="Cell gap"/><Slider Minimum="0" Maximum="14" Value="{Binding HeatCellGap}"/></StackPanel>
-          <StackPanel IsVisible="{Binding ShowBubble}" Spacing="4"><TextBlock Text="Maximum bubble size"/><Slider Minimum="10" Maximum="70" Value="{Binding BubbleMaximumSize}"/></StackPanel>
-          <TextBlock Text="The controls use the active theme colors automatically. Set Accent when a series needs a semantic color."
-                     TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
-        </StackPanel>
-      </Border>
-    </Grid>
+        </docs:Playground.Options>
+      </docs:Playground>
+    </StackPanel>
   </ScrollViewer>
 </UserControl>

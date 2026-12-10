@@ -3,19 +3,23 @@
 A rule judges **a value**, and which value depends on the control. The library knows the property
 each of its controls is for; for anything else you name it.
 
-<Figure src="/snapshots/fig-validation-controls-light.png" dark="/snapshots/fig-validation-controls-dark.png" alt="A dropdown, numeric field, date field, check box, PIN field and stepper, each showing a validation error" caption="Six controls, each showing its error in its own way." />
+<Figure src="/snapshots/fig-validation-controls-light.png" dark="/snapshots/fig-validation-controls-dark.png" alt="A dropdown, numeric field, date field, check box, OTP field and numeric field with step buttons, each showing a validation error" caption="Six controls, each showing its error in its own way." />
 
 ## What each control is judged on
 
 | Control | Value judged | Counts as empty |
 | --- | --- | --- |
-| `TextField`, `TextArea`, `PasswordField`, `SearchBar`, `PinField`, `RichTextEditor` | `Text` | blank or whitespace |
+| `TextField`, `TextArea`, `SearchBar`, `OtpField`, `RichTextEditor` | `Text` | blank or whitespace |
 | `NumericField` | `Value` | never — a number is always something; use `range` |
 | `Dropdown`, `SegmentedControl`, `BottomNavigation`, `Tabs`, any `ListBox`/`ComboBox` | `SelectedItem` | nothing selected |
-| `CheckBox`, `Switch`, `Chip`, `SegmentedButton`, any toggle | `IsChecked` | unchecked |
-| `Slider`, `Stepper`, `Dial`, any `RangeBase` | `Value` | never |
+| `CheckBox`, `Switch`, `Chip`, any toggle | `IsChecked` | unchecked |
+| `Slider`, `Dial`, any `RangeBase` | `Value` | never |
 | `Rating` | `Value` | never — use `range:1,5` to require a rating |
-| `DateField`, `TimeField` | `SelectedDate`, `SelectedTime` | none chosen |
+| `DateTimeField`, `TimeField` | `SelectedDate` (with its time when `IncludeTime` is on), `SelectedTime` | none chosen |
+| `Autocomplete`, `TagsInput` | single selected item or multiple selected items | no selection |
+| `TreeSelect` | single selected key or included keys | no selection |
+| `Slider` with `IsRange` | endpoint pair | never; use a custom bound rule |
+| `DateRangeField`, `TimeRangeField`, `DateTimeRangeField` | accepted endpoint pair | both endpoints absent |
 | `ColorField` | `Color` | never |
 | `FileUpload` | the list of files | no files |
 | `PickList` | the chosen items | none chosen |
@@ -31,6 +35,7 @@ changes:
 
 - `FileUpload` is rechecked when a file is added or removed.
 - `PickList` is rechecked as items move across, and as they are reordered.
+- Multiple `Autocomplete` and `TreeSelect` values are rechecked as selection collections change.
 
 [The exact rules](/validation/modes#exactly-when-each-one-runs) are on the modes page.
 
@@ -65,9 +70,9 @@ A few combinations are worth knowing, because they are what people reach for:
 | "Attach a CV" | `FileUpload` | `required` |
 | "At most three attachments" | `FileUpload` | `max:3` |
 | "A rating between 1 and 5" | `Rating` | `range:1,5` |
-| "Enter the six-digit code" | `PinField` | `min:6` — or `pattern:\d{6}` |
-| "Pick a due date" | `DateField` | `required` |
-| "A quantity of at least one" | `Stepper` | `range:1,` |
+| "Enter the six-digit code" | `OtpField` | `min:6` — or `pattern:\d{6}` |
+| "Pick a due date" | `DateTimeField` | `required` |
+| "A quantity of at least one" | `NumericField` with step buttons | `range:1,` |
 
 ## Not supported
 

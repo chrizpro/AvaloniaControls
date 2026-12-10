@@ -10,7 +10,7 @@ namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>A mobile screen header with navigation, title, and action slots.</summary>
 [PseudoClasses(":elevated", ":has-navigation", ":has-actions")]
-public class TopAppBar : ContentControl
+public partial class TopAppBar : ContentControl
 {
     public static readonly StyledProperty<object?> NavigationContentProperty = AvaloniaProperty.Register<TopAppBar, object?>(nameof(NavigationContent));
     public static readonly StyledProperty<object?> ActionsProperty = AvaloniaProperty.Register<TopAppBar, object?>(nameof(Actions));
@@ -20,12 +20,12 @@ public class TopAppBar : ContentControl
     public bool IsElevated { get => GetValue(IsElevatedProperty); set => SetValue(IsElevatedProperty, value); }
     protected override Type StyleKeyOverride => typeof(TopAppBar);
     public TopAppBar() => UpdateStates();
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) { base.OnPropertyChanged(change); UpdateStates(); }
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) { base.OnPropertyChanged(change); UpdateBarPresentation(change); UpdateStates(); }
     private void UpdateStates() { PseudoClasses.Set(":elevated", IsElevated); PseudoClasses.Set(":has-navigation", NavigationContent is not null); PseudoClasses.Set(":has-actions", Actions is not null); }
 }
 
 /// <summary>A thumb-reachable selector for three to five primary destinations.</summary>
-public class BottomNavigation : ListBox
+public partial class BottomNavigation : ListBox
 {
     public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty = AvaloniaProperty.Register<BottomNavigation, Func<int, bool>?>(nameof(CanSelectIndex));
     private int _lastSelectedIndex = -1;
@@ -44,7 +44,7 @@ public class BottomNavigation : ListBox
 
 /// <summary>One destination in a <see cref="BottomNavigation"/>.</summary>
 [PseudoClasses(":has-badge")]
-public class BottomNavigationItem : ListBoxItem
+public partial class BottomNavigationItem : ListBoxItem
 {
     public static readonly StyledProperty<object?> IconProperty = AvaloniaProperty.Register<BottomNavigationItem, object?>(nameof(Icon));
     public static readonly StyledProperty<string?> LabelProperty = AvaloniaProperty.Register<BottomNavigationItem, string?>(nameof(Label));
@@ -54,7 +54,7 @@ public class BottomNavigationItem : ListBoxItem
     public string? Badge { get => GetValue(BadgeProperty); set => SetValue(BadgeProperty, value); }
     protected override Type StyleKeyOverride => typeof(BottomNavigationItem);
     public BottomNavigationItem() => UpdateStates();
-    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) { base.OnPropertyChanged(change); if (change.Property == BadgeProperty) UpdateStates(); }
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change) { base.OnPropertyChanged(change); UpdateLabelPolicy(); if (change.Property == BadgeProperty) UpdateStates(); }
     private void UpdateStates() => PseudoClasses.Set(":has-badge", !string.IsNullOrWhiteSpace(Badge));
 }
 
@@ -132,3 +132,4 @@ public class PullToRefresh : ContentControl
 }
 
 #pragma warning restore CS1591
+

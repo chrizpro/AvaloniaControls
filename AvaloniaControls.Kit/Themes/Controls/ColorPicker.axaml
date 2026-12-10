@@ -148,7 +148,7 @@
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="Template">
             <ControlTemplate>
-                <!-- 36px with nothing between neighbours: the ring is the gap, and the whole square
+                <!-- 36px with nothing between neighbors: the ring is the gap, and the whole square
                      takes the press. -->
                 <Panel Width="36" Height="36" Background="Transparent">
                     <Ellipse Name="PART_Ring" StrokeThickness="2" Stroke="Transparent" />
@@ -273,7 +273,12 @@
                                 BorderBrush="{DynamicResource KitBrushPopupBorder}"
                                 BorderThickness="{DynamicResource KitBorderThin}"
                                 CornerRadius="{DynamicResource KitRadiusLg}">
-                            <kit:ColorPicker Name="PART_Picker" />
+                            <StackPanel Spacing="8">
+                                <kit:ColorPicker Name="PART_Picker" />
+                                <StackPanel Name="PART_ColorActions" IsVisible="False" Orientation="Horizontal" Spacing="8">
+                                    <kit:Button Name="PART_ColorAccept" Content="Apply" /><kit:Button Name="PART_ColorCancel" Content="Cancel" />
+                                </StackPanel>
+                            </StackPanel>
                         </Border>
                     </Popup>
                     <TextBlock Name="PART_Helper" Text="{TemplateBinding SupportingText}" FontSize="{DynamicResource KitFontSizeSm}" TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundSubtle}" IsVisible="False" />
@@ -290,6 +295,7 @@
         <Style Selector="^:error /template/ Button#PART_Button">
             <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" />
         </Style>
+        <Style Selector="^:confirmation /template/ StackPanel#PART_ColorActions"><Setter Property="IsVisible" Value="True" /></Style>
     </ControlTheme>
 
 </ResourceDictionary>

@@ -30,12 +30,12 @@ are added here.
         </kit:TextField>
         <TextBlock Text="Checking…" IsVisible="{Binding #Email.(kit:Validation.IsValidating)}" />
 
-        <kit:PasswordField x:Name="Password" Label="Password" Text="{Binding Password}"
+        <kit:TextField IsPassword="True" x:Name="Password" Label="Password" Text="{Binding Password}"
                            kit:Validation.Rule="required|min:12" />
-        <kit:PasswordField Label="Confirm password" Text="{Binding PasswordAgain}"
+        <kit:TextField IsPassword="True" Label="Confirm password" Text="{Binding PasswordAgain}"
                            kit:Validation.Rule="required|matches:Password" />
 
-        <kit:TextField Label="Postcode" Text="{Binding Postcode}"
+        <kit:TextField Label="ZIP code" Text="{Binding ZipCode}"
                        kit:Validation.Rule="pattern:\d{5}"
                        kit:Validation.Mode="Aggressive" />
 
@@ -60,7 +60,7 @@ Read it field by field:
   an attached property, as any other.
 - **Password** and its confirmation use the short form. The confirmation names the password's `Name`,
   and re-checks when the password changes.
-- **Postcode** is optional (no `required`), but when something is typed it must be five digits, and
+- **ZIP code** is optional (no `required`), but when something is typed it must be five digits, and
   it is checked on every keystroke because a format is being typed live.
 - **The check box** has no `Label`, so it names itself with `Validation.Name`, and its message goes
   in a `ValidationMessage` beneath it.
@@ -76,14 +76,14 @@ public sealed partial class SignUpViewModel : ObservableObject
     [ObservableProperty] private string? _emailError;
     [ObservableProperty] private string _password = "";
     [ObservableProperty] private string _passwordAgain = "";
-    [ObservableProperty] private string _postcode = "";
+    [ObservableProperty] private string _zipCode = "";
     [ObservableProperty] private bool _acceptedTerms;
 
     // The server's answer is not a rule; it goes back onto the field.
     [RelayCommand]
     private async Task CreateAccountAsync()
     {
-        var result = await accounts.CreateAsync(Email, Password, Postcode);
+        var result = await accounts.CreateAsync(Email, Password, ZipCode);
 
         if (result.EmailAlreadyRegistered)
             EmailError = "That address is already registered.";
@@ -112,7 +112,7 @@ public SignUpView(IAccounts accounts)
 }
 ```
 
-It runs after the other Email rules pass, waits for the typing to stop, and is cancelled by a newer
+It runs after the other Email rules pass, waits for the typing to stop, and is canceled by a newer
 value. [Asynchronous and server rules](/validation/async) has the details.
 
 ## What to try in the live example

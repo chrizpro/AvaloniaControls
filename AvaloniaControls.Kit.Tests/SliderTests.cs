@@ -13,7 +13,7 @@ using KitSlider = AvaloniaControls.Kit.Controls.Slider;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>Behaviour of the slider that a snapshot cannot show.</summary>
+/// <summary>Behavior of the slider that a snapshot cannot show.</summary>
 public class SliderTests
 {
     [AvaloniaFact]
@@ -28,6 +28,76 @@ public class SliderTests
         Assert.False(slider.Increase());
         Assert.Equal(1, commits);
     }
+    private static (Window Window, KitSlider Slider, Control Track) ShowRange(Action<KitSlider>? configure = null)
+    {
+        var slider = new KitSlider { IsRange = true, Value = 25, UpperValue = 75, Width = 300 };
+        configure?.Invoke(slider);
+        var window = new Window { Width = 400, Height = 200, Content = new StackPanel { Children = { slider } } };
+        window.Show();
+        Dispatcher.UIThread.RunJobs();
+        var track = slider.GetVisualDescendants().OfType<Control>().Single(control => control.Name == "PART_RangeTrack");
+        return (window, slider, track);
+    }
+
+    [AvaloniaFact]
+    public void A_range_slider_shows_its_range_track_and_reads_out_both_ends()
+    {
+        var (_, slider, track) = ShowRange(s => s.ShowValue = true);
+
+        Assert.True(track.IsVisible);
+        Assert.Equal(new SliderRange(25, 75), slider.Range);
+        Assert.Equal("25 – 75", slider.DisplayValue);
+        Assert.Contains(":range", slider.Classes);
+
+        slider.IsRange = false;
+        Dispatcher.UIThread.RunJobs();
+        Assert.False(track.IsVisible);
+        Assert.Equal("25", slider.DisplayValue);
+    }
+
+    [AvaloniaFact]
+    public void Dragging_the_upper_thumb_moves_only_the_upper_value_and_commits_once()
+    {
+        var (window, slider, track) = ShowRange();
+        var commits = new List<SliderRange>();
+        slider.RangeCommitted += (_, e) => commits.Add(e.Value);
+
+        // The track draws its thumbs 12px in from each edge, so 75 sits 75% of the way along what is left.
+        var y = track.Bounds.Height / 2;
+        double X(double value) => 12 + value / 100 * (track.Bounds.Width - 24);
+        var from = Avalonia.VisualExtensions.TranslatePoint(track, new Avalonia.Point(X(75), y), window)!.Value;
+        var to = Avalonia.VisualExtensions.TranslatePoint(track, new Avalonia.Point(X(50), y), window)!.Value;
+
+        window.MouseDown(from, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(to);
+        window.MouseUp(to, Avalonia.Input.MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(25, slider.Value);
+        Assert.InRange(slider.UpperValue, 49, 51);
+        Assert.Single(commits);
+        Assert.Equal(slider.UpperValue, commits[0].End);
+    }
+
+    [AvaloniaFact]
+    public void The_two_ends_never_come_closer_than_the_minimum_distance()
+    {
+        var (window, slider, track) = ShowRange(s => { s.MinimumDistance = 20; s.Value = 40; s.UpperValue = 70; });
+
+        var y = track.Bounds.Height / 2;
+        double X(double value) => 12 + value / 100 * (track.Bounds.Width - 24);
+        var from = Avalonia.VisualExtensions.TranslatePoint(track, new Avalonia.Point(X(70), y), window)!.Value;
+        var to = Avalonia.VisualExtensions.TranslatePoint(track, new Avalonia.Point(X(10), y), window)!.Value;
+
+        window.MouseDown(from, Avalonia.Input.MouseButton.Left);
+        window.MouseMove(to);
+        window.MouseUp(to, Avalonia.Input.MouseButton.Left);
+        Dispatcher.UIThread.RunJobs();
+
+        Assert.Equal(40, slider.Value);
+        Assert.True(slider.UpperValue >= 60);
+    }
+
     [AvaloniaFact]
     public void Display_value_uses_the_format_and_the_suffix()
     {
@@ -98,7 +168,7 @@ public class SliderTests
     /// <summary>
     /// A regression guard for the vertical template. Everything in it is expressed along the
     /// horizontal axis and swapped by style, and the two ways that goes wrong — a track with no
-    /// width, and a fill left centre-aligned so it collapses to nothing — both render as a slider
+    /// width, and a fill left center-aligned so it collapses to nothing — both render as a slider
     /// with no visible track at all.
     /// </summary>
     [AvaloniaTheory]

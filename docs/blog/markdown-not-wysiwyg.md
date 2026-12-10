@@ -39,7 +39,7 @@ screen around the control.
 
 ## Making a toolbar feel right
 
-The part that is genuinely work is not the model; it is the small behaviours that separate a toolbar
+The part that is genuinely work is not the model; it is the small behaviors that separate a toolbar
 that feels built-in from one that feels broken. Three of them:
 
 - **An empty selection takes the word under the caret.** Put the caret in the middle of a word and
@@ -79,13 +79,13 @@ correctly, can be trusted, and if you need the whole grammar you can bind `Text`
 
 ## What to take from it
 
-Three things generalise beyond editors:
+Three things generalize beyond editors:
 
 1. **When the framework lacks the model, don't fake it with a control.** Pick the representation the
    framework *can* do well, and be honest about what that costs.
 2. **Put the limit where the decision is made.** The warning is at the top of the page, not in a list
    of known issues.
-3. **Keep the logic out of the UI.** The hard-won behaviour is in a class with no dependencies on the
+3. **Keep the logic out of the UI.** The hard-won behavior is in a class with no dependencies on the
    toolkit, so it is tested like arithmetic.
 
-*See the [Rich text editor](/components/rich-text-editor) page, including [what it is not](/components/rich-text-editor#what-this-is-not).*
+*See the [Rich Text Editor](/components/rich-text-editor) page, including [What it is not](/components/rich-text-editor#what-this-is-not).*

@@ -25,7 +25,7 @@ public static class SnapshotHarness
 
     /// <summary>A review image, for looking at a control theme without launching a UI.</summary>
     public static void Capture(string name, string themeVariant, double width, double height, Control content, Action? after = null) =>
-        Render(Path.Combine(RepoRoot(), "artifacts", "snapshots"), name, themeVariant, width, height, content, 1, after);
+        Render(Path.Combine(RepoRoot(), "artifacts", "snapshots"), name, themeVariant, width, height, content, 1, after, verifyGolden: true);
 
     /// <summary>A figure the documentation site embeds.</summary>
     /// <param name="after">
@@ -56,7 +56,8 @@ public static class SnapshotHarness
         double height,
         Control content,
         double scale,
-        Action? after = null)
+        Action? after = null,
+        bool verifyGolden = false)
     {
         // Scaling through a layout transform rather than the platform's DPI: it works the same on
         // every backend, and the content is measured at its logical size before being drawn larger.
@@ -77,7 +78,7 @@ public static class SnapshotHarness
 
         // Resolve the surface token the way a real app would, once the window is attached and the
         // theme variant has settled.
-        if (window.TryGetResource("KitBrushSurface", window.ActualThemeVariant, out var surface))
+        if (window.TryFindResource("KitBrushSurface", window.ActualThemeVariant, out var surface))
         {
             window.Background = (IBrush?)surface;
         }
@@ -87,9 +88,49 @@ public static class SnapshotHarness
         after?.Invoke();
         Dispatcher.UIThread.RunJobs();
 
-        var frame = window.CaptureRenderedFrame();
         Directory.CreateDirectory(directory);
-        frame!.Save(Path.Combine(directory, name + ".png"));
+        var path = Path.Combine(directory, name + ".png");
+        var png = verifyGolden ? SettledFrame(window) : EncodeFrame(window);
+        File.WriteAllBytes(path, png);
+
+        if (verifyGolden)
+        {
+            window.Close();
+            GoldenImage.Verify(name, png);
+        }
+    }
+
+    private static byte[] EncodeFrame(Window window)
+    {
+        using var stream = new MemoryStream();
+        window.CaptureRenderedFrame()!.Save(stream);
+        return stream.ToArray();
+    }
+
+    /// <summary>
+    /// Renders until two consecutive frames are identical, so a transition (a drawer sliding in, a
+    /// fade) is captured at rest instead of wherever the wall clock happened to be. Bounded, so a
+    /// control that animates forever still yields a frame rather than hanging the test.
+    /// </summary>
+    private static byte[] SettledFrame(Window window)
+    {
+        var previous = EncodeFrame(window);
+        var deadline = DateTime.UtcNow.AddSeconds(2);
+        while (DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(25);
+            AvaloniaHeadlessPlatform.ForceRenderTimerTick();
+            Dispatcher.UIThread.RunJobs();
+            var current = EncodeFrame(window);
+            if (current.AsSpan().SequenceEqual(previous))
+            {
+                return current;
+            }
+
+            previous = current;
+        }
+
+        return previous;
     }
 
     private static string RepoRoot([CallerFilePath] string? path = null) =>

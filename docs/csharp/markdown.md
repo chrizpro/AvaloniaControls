@@ -54,4 +54,4 @@ The renderer supports a lightweight subset including headings, emphasis, inline 
 links, quotes, and lists; it is not a full Markdown/HTML engine. Do not assume support for tables,
 footnotes, or nested lists.
 
-See [Rich text editor](/components/rich-text-editor) for the ready-made editing component.
+See [Rich Text Editor](/components/rich-text-editor) for the ready-made editing component.

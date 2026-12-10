@@ -1,10 +1,11 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using Avalonia;
 
 namespace AvaloniaControls.ViewModels.Docs;
 
-public enum MoreExample { All, Accordion, EmptyState, ExpansionPanel, List, PageIndicator, ProgressRing, Sparkline, SplitButton, ContextMenu, SpeedDial, Breadcrumb, Steps, Timeline, Tree, PickList, FileUpload, Skeleton }
+public enum MoreExample { All, Accordion, EmptyState, AccordionItem, List, PageIndicator, SplitButton, ContextMenu, SpeedDial, Breadcrumb, Steps, Timeline, TimelineStepper, Tree, PickList, FileUpload, Skeleton }
 
 public partial class MorePageViewModel : ViewModelBase
 {
@@ -14,17 +15,21 @@ public partial class MorePageViewModel : ViewModelBase
     public bool ShowAll => Example == MoreExample.All;
     public bool ShowAccordion => ShowAll || Example == MoreExample.Accordion;
     public bool ShowEmptyState => ShowAll || Example == MoreExample.EmptyState;
-    public bool ShowExpansionPanel => ShowAll || Example == MoreExample.ExpansionPanel;
+    public bool ShowAccordionItem => ShowAll || Example == MoreExample.AccordionItem;
     public bool ShowList => ShowAll || Example == MoreExample.List;
     public bool ShowPageIndicator => ShowAll || Example == MoreExample.PageIndicator;
-    public bool ShowProgressRing => ShowAll || Example == MoreExample.ProgressRing;
-    public bool ShowSparkline => ShowAll || Example == MoreExample.Sparkline;
     public bool ShowSplitButton => ShowAll || Example == MoreExample.SplitButton;
     public bool ShowContextMenu => ShowAll || Example == MoreExample.ContextMenu;
     public bool ShowSpeedDial => ShowAll || Example == MoreExample.SpeedDial;
     public bool ShowBreadcrumb => ShowAll || Example == MoreExample.Breadcrumb;
     public bool ShowSteps => ShowAll || Example == MoreExample.Steps;
     public bool ShowTimeline => ShowAll || Example == MoreExample.Timeline;
+    public bool ShowTimelineStepper => ShowAll || Example == MoreExample.TimelineStepper;
+    [ObservableProperty] private int _stepCurrent = 1;
+    [ObservableProperty] private bool _stepHorizontal = true;
+    [ObservableProperty] private bool _stepInteractive;
+    [RelayCommand] private void StepNext() => StepCurrent = Math.Min(StepCurrent + 1, 4);
+    [RelayCommand] private void StepBack() => StepCurrent = Math.Max(StepCurrent - 1, 0);
     public bool ShowTree => ShowAll || Example == MoreExample.Tree;
     public bool ShowPickList => ShowAll || Example == MoreExample.PickList;
     public bool ShowFileUpload => ShowAll || Example == MoreExample.FileUpload;
@@ -32,21 +37,17 @@ public partial class MorePageViewModel : ViewModelBase
 
     public string Heading => Example switch
     {
-        MoreExample.Accordion => "Accordion", MoreExample.ExpansionPanel => "Expansion panel",
+        MoreExample.Accordion => "Accordion", MoreExample.AccordionItem => "Accordion item",
         MoreExample.EmptyState => "Empty state", MoreExample.List => "List",
-        MoreExample.PageIndicator => "Page indicator", MoreExample.ProgressRing => "Progress ring",
-        MoreExample.Sparkline => "Sparkline",
+        MoreExample.PageIndicator => "Page indicator",
         MoreExample.SplitButton => "Split button", MoreExample.ContextMenu => "Context menu",
         MoreExample.SpeedDial => "Speed dial", MoreExample.Breadcrumb => "Breadcrumb",
-        MoreExample.Steps => "Steps", MoreExample.Timeline => "Timeline", MoreExample.Tree => "Tree",
+        MoreExample.Steps => "Steps", MoreExample.Timeline => "Timeline", MoreExample.TimelineStepper => "Timeline as a stepper", MoreExample.Tree => "Tree",
         MoreExample.PickList => "Pick list", MoreExample.FileUpload => "File upload",
         MoreExample.Skeleton => "Skeleton", _ => "Menus, paths and collections",
     };
 
     public string[] Path { get; } = ["Home", "Workspaces", "Design", "Projects", "Atlas", "Icons", "Arrows"];
-
-    public double[] WeeklyOrders { get; } = [12, 18, 16, 25, 21, 29, 35, 31, 39, 44];
-    public double[] WeeklyRevenue { get; } = [8, 12, 10, 16, 15, 19, 24, 21, 29, 34];
 
     public ObservableCollection<string> AvailableColumns { get; } = ["Customer", "Region", "Placed", "Discount", "Channel"];
     public ObservableCollection<string> ChosenColumns { get; } = ["Order", "Total", "Status"];

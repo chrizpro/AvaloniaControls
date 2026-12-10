@@ -15,8 +15,8 @@ public partial class DocsFigures
         // Each built-in rule failing, with the wording it uses when you give it none.
         Figure("validation-rules", theme, 780, () =>
         {
-            var password = new PasswordField { Name = "Password", Label = "Password", Text = "correct horse" };
-            var confirm = Checked(new PasswordField { Label = "Confirm password", Text = "correct hose" }, "matches:Password");
+            var password = new TextField { IsPassword = true, Name = "Password", Label = "Password", Text = "correct horse" };
+            var confirm = Checked(new TextField { IsPassword = true, Label = "Confirm password", Text = "correct hose" }, "matches:Password");
             var pair = Column(10, password, confirm);
             var scope = new NameScope();
             scope.Register("Password", password);
@@ -26,7 +26,7 @@ public partial class DocsFigures
                 Example("required", Checked(new TextField { Label = "Name" }, "required")),
                 Example("min:8", Checked(new TextField { Label = "Password", Text = "short" }, "min:8")),
                 Example("max:10", Checked(new TextField { Label = "Nickname", Text = "far too long for this" }, "max:10")),
-                Example("pattern:\\d{5}", Checked(new TextField { Label = "Postcode", Text = "1234" }, "pattern:\\d{5}")),
+                Example("pattern:\\d{5}", Checked(new TextField { Label = "ZIP code", Text = "1234" }, "pattern:\\d{5}")),
                 Example("email", Checked(new TextField { Label = "Email", Text = "ada@" }, "email")),
                 Example("url", Checked(new TextField { Label = "Website", Text = "example.com" }, "url")),
                 Example("range:16,130", Checked(new NumericField { Label = "Age", Maximum = 130, Value = 12 }, "range:16,130")),

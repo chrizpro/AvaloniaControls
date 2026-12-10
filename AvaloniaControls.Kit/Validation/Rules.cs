@@ -11,7 +11,17 @@ namespace AvaloniaControls.Kit.Validation;
 /// <param name="Value">The field's current value: text for a text field, the selection for a dropdown, and so on.</param>
 /// <param name="Control">The control being validated, for rules that look at other fields.</param>
 /// <param name="FieldName">The field's name as messages use it.</param>
-public sealed record ValidationContext(object? Value, Control Control, string FieldName);
+public sealed record ValidationContext(object? Value, Control Control, string FieldName)
+{
+    /// <summary>Finds another field by its <c>Name</c>, <c>Validation.Name</c> or label: in this form, or in the same XAML name scope.</summary>
+    public Control? FindField(string name) => Validation.FindField(Control, name);
+
+    /// <summary>The value of another field, or null when there is no field by that name.</summary>
+    public object? GetValue(string name) => FindField(name) is { } other ? Validation.ReadFieldValue(other) : null;
+
+    /// <summary>Whether another field has been filled in.</summary>
+    public bool IsFilled(string name) => !ValidationRule.IsEmpty(GetValue(name));
+}
 
 /// <summary>
 /// One check on one field. A rule passes values it has nothing to say about — <see cref="MinLengthRule"/>
@@ -42,6 +52,12 @@ public abstract class ValidationRule : AvaloniaObject
     /// <returns>Null when the value passes; the message when it does not.</returns>
     public string? Check(ValidationContext context) =>
         IsValid(context) ? null : string.Format(CultureInfo.CurrentCulture, Message ?? DefaultMessage(context), context.FieldName);
+
+    /// <summary>
+    /// The other fields this rule's answer depends on. When one of them changes, the field is checked again,
+    /// so a message that is no longer true goes away and one that now is true appears.
+    /// </summary>
+    public virtual IEnumerable<Control> GetDependencies(Control from) => [];
 
     /// <summary>Whether the value passes.</summary>
     protected abstract bool IsValid(ValidationContext context);
@@ -238,8 +254,10 @@ public sealed class MatchesRule : ValidationRule
     public string? Other { get => GetValue(OtherProperty); set => SetValue(OtherProperty, value); }
 
     /// <summary>Finds the control this rule compares against, from the one being validated.</summary>
-    public Control? FindOther(Control from) =>
-        Other is null ? null : NameScope.GetNameScope(from)?.Find<Control>(Other) ?? FindByName(from, Other);
+    public Control? FindOther(Control from) => Other is null ? null : Validation.FindField(from, Other);
+
+    /// <inheritdoc />
+    public override IEnumerable<Control> GetDependencies(Control from) => FindOther(from) is { } other ? [other] : [];
 
     /// <inheritdoc />
     protected override bool IsValid(ValidationContext context)
@@ -252,26 +270,6 @@ public sealed class MatchesRule : ValidationRule
 
     /// <inheritdoc />
     protected override string DefaultMessage(ValidationContext context) => $"{{0}} does not match {Other}.";
-
-    private static Control? FindByName(Control from, string? name)
-    {
-        if (name is null)
-        {
-            return null;
-        }
-
-        // The control may sit inside a template or a user control with its own scope: walk up until
-        // some scope knows the name.
-        for (var element = (StyledElement?)from; element is not null; element = element.Parent)
-        {
-            if (NameScope.GetNameScope(element)?.Find<Control>(name) is { } found)
-            {
-                return found;
-            }
-        }
-
-        return null;
-    }
 }
 
 /// <summary>A rule written as a function, for the check nothing else covers.</summary>
@@ -289,11 +287,19 @@ public sealed class CustomRule : ValidationRule
         Message = message;
     }
 
+    /// <summary>Creates a rule that can look at other fields. List them in <c>Validation.DependsOn</c> to have this field checked when they change.</summary>
+    public static CustomRule WithContext(Func<ValidationContext, bool> predicate, string message) =>
+        new() { ContextPredicate = predicate, Message = message };
+
     /// <summary>Returns true when the value passes.</summary>
     public Func<object?, bool>? Predicate { get; set; }
 
+    /// <summary>Returns true when the value passes, given the whole context: the value, and a way to read other fields. Used instead of <see cref="Predicate"/> when set.</summary>
+    public Func<ValidationContext, bool>? ContextPredicate { get; set; }
+
     /// <inheritdoc />
-    protected override bool IsValid(ValidationContext context) => Predicate?.Invoke(context.Value) ?? true;
+    protected override bool IsValid(ValidationContext context) =>
+        ContextPredicate is { } withContext ? withContext(context) : Predicate?.Invoke(context.Value) ?? true;
 
     /// <inheritdoc />
     protected override string DefaultMessage(ValidationContext context) => "{0} is not valid.";
@@ -330,7 +336,8 @@ public sealed class ValidationRuleCollection : AvaloniaList<ValidationRule>
 {
     /// <summary>
     /// Reads the short form used by <c>Validation.Rule</c>: rules separated by <c>|</c>, arguments
-    /// after a colon. <c>required|email|min:8|max:40|range:1,10|matches:Password|url|pattern:\d{5}</c>.
+    /// after a colon. <c>required|email|min:8|max:40|range:1,10|matches:Password|url|pattern:\d{5}</c>, and the rules that look at
+    /// another field: <c>requiredif:Type,Business</c>, <c>after:Start</c> (also <c>gt</c>, <c>gte</c>, <c>lt</c>, <c>lte</c>, <c>before</c>).
     /// </summary>
     /// <remarks>A pattern containing <c>|</c> cannot be written this way; use a <see cref="PatternRule"/> element.</remarks>
     public static IReadOnlyList<ValidationRule> Parse(string? text)
@@ -355,11 +362,22 @@ public sealed class ValidationRuleCollection : AvaloniaList<ValidationRule>
                 "pattern" or "regex" => new PatternRule { Pattern = argument },
                 "matches" or "confirmed" => new MatchesRule { Other = argument },
                 "range" or "between" => Range(argument),
+                "requiredif" or "required_if" => RequiredIf(argument),
+                "gt" or "after" => new CompareRule { Other = argument, Operator = ComparisonOperator.Greater },
+                "gte" => new CompareRule { Other = argument, Operator = ComparisonOperator.GreaterOrEqual },
+                "lt" or "before" => new CompareRule { Other = argument, Operator = ComparisonOperator.Less },
+                "lte" => new CompareRule { Other = argument, Operator = ComparisonOperator.LessOrEqual },
                 _ => throw new FormatException($"Unknown validation rule '{name}' in '{text}'."),
             });
         }
 
         return rules;
+    }
+
+    private static RequiredIfRule RequiredIf(string argument)
+    {
+        var parts = argument.Split(',', 2, StringSplitOptions.TrimEntries);
+        return new RequiredIfRule { Other = parts[0], OtherValue = parts.Length > 1 ? parts[1] : null };
     }
 
     private static RangeRule Range(string argument)

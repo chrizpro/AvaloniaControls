@@ -34,9 +34,9 @@ public partial class DocsFigures
             },
         }, 560));
 
-        Figure("expansion-panel", theme, 720, () => Column(
-            Example("Compact, custom indicators", new ExpansionPanel { Header = "Advanced settings", Subtitle = "Optional controls", Content = "Compact spacing and helper text are enabled.", HeaderPadding = new Thickness(12, 6), ContentPadding = new Thickness(12, 4, 12, 8), ExpandIcon = "+", CollapseIcon = "−", IsExpanded = true, Width = 480 }),
-            Example("Closed", new ExpansionPanel { Header = "More details", Content = "Hidden until expanded.", Width = 480 })));
+        Figure("accordion-item", theme, 720, () => Column(
+            Example("Compact, custom indicators", new AccordionItem { Header = "Advanced settings", Subtitle = "Optional controls", Content = "Compact spacing and helper text are enabled.", HeaderPadding = new Thickness(12, 6), ContentPadding = new Thickness(12, 4, 12, 8), ExpandIcon = "+", CollapseIcon = "−", IsExpanded = true, Width = 480 }),
+            Example("Closed", new AccordionItem { Header = "More details", Content = "Hidden until expanded.", Width = 480 })));
 
         Figure("list", theme, 720, () => Surface(new KitList
         {
@@ -47,9 +47,9 @@ public partial class DocsFigures
             DividerInset = new Thickness(14, 0, 0, 0),
             Items =
             {
-                new ListRow { Content = "Design review", LeadingContent = "◉", SupportingText = "Ada Lovelace", TrailingContent = "Today", IsSelected = true },
-                new ListRow { Content = "Release notes", LeadingContent = "▤", SupportingText = "Grace Hopper", TrailingContent = "Yesterday" },
-                new ListRow { Content = "Project brief", LeadingContent = "✎", SupportingText = "Alan Turing", TrailingContent = "Monday" },
+                new ListItem { Content = "Design review", LeadingContent = "◉", SupportingText = "Ada Lovelace", TrailingContent = "Today", IsSelected = true },
+                new ListItem { Content = "Release notes", LeadingContent = "▤", SupportingText = "Grace Hopper", TrailingContent = "Yesterday" },
+                new ListItem { Content = "Project brief", LeadingContent = "✎", SupportingText = "Alan Turing", TrailingContent = "Monday" },
             },
         }, 560));
 
@@ -71,11 +71,6 @@ public partial class DocsFigures
         Figure("page-indicator", theme, 720, () => Column(
             Example("Five pages, second selected", new PageIndicator { Count = 5, SelectedIndex = 1 }),
             Example("Compact dots", new PageIndicator { Count = 8, SelectedIndex = 5, DotSize = 6, Spacing = 5 })));
-
-        Figure("progress-ring", theme, 720, () => Row(28,
-            Example("Small", new ProgressRing { Diameter = 24, StrokeThickness = 3 }),
-            Example("Medium", new ProgressRing { Diameter = 40, StrokeThickness = 4 }),
-            Example("No track", new ProgressRing { Diameter = 56, StrokeThickness = 5, ShowTrack = false })));
     }
 
     [AvaloniaTheory, InlineData("Light"), InlineData("Dark")]
@@ -201,6 +196,35 @@ public partial class DocsFigures
     [AvaloniaTheory, InlineData("Light"), InlineData("Dark")]
     public void Collections(string theme)
     {
+        Figure("timeline-stepper", theme, 720, () => Column(
+            Example("Across the page, on the second step", new Timeline
+            {
+                Mode = TimelineMode.Stepper, Orientation = Orientation.Horizontal, CurrentIndex = 1, Width = 640, HorizontalAlignment = HorizontalAlignment.Left,
+                Items =
+                {
+                    new TimelineItem { Header = "Cart", Content = "Review items" },
+                    new TimelineItem { Header = "Shipping", Content = "Where to?" },
+                    new TimelineItem { Header = "Payment", Content = "Card or invoice" },
+                    new TimelineItem { Header = "Confirm", Content = "One last look" },
+                },
+            }),
+            Example("Down the page, with a step that needs attention", new Timeline
+            {
+                Mode = TimelineMode.Stepper, CurrentIndex = 2, Width = 320, HorizontalAlignment = HorizontalAlignment.Left, ItemSpacing = 14,
+                Items =
+                {
+                    new TimelineItem { Header = "Account", Content = "Name and email" },
+                    new TimelineItem { Header = "Plan", Content = "Seats and billing", HasError = true },
+                    new TimelineItem { Header = "Payment", Content = "Add a card" },
+                    new TimelineItem { Header = "Done" },
+                },
+            }),
+            Example("All done", new Timeline
+            {
+                Mode = TimelineMode.Stepper, Orientation = Orientation.Horizontal, CurrentIndex = 3, Width = 640, HorizontalAlignment = HorizontalAlignment.Left,
+                Items = { new TimelineItem { Header = "Order" }, new TimelineItem { Header = "Pack" }, new TimelineItem { Header = "Ship" } },
+            })));
+
         Figure("timeline", theme, 760, () => Columns(2,
             Example("An order, with times", new Timeline
             {

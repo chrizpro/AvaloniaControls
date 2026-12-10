@@ -16,6 +16,27 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 
 ---
 
+## Test as a local NuGet package
+
+Run `.\scripts\pack-local.ps1` in PowerShell to pack the library, register a local NuGet feed,
+and verify the desktop playground builds against the package. Add `-RunPlayground` to launch it.
+The normal playground workflow continues to use a project reference for quick development.
+See [the local NuGet guide](docs/guide/local-nuget.md) for Rider installation, `.csproj` references,
+and testing from a separate consumer app.
+
+## Two solutions in this repository
+
+- **`AvaloniaControls.slnx`** (or its legacy `AvaloniaControls.sln`): develop the library, run the
+  tests, and use the documentation playground with project references.
+- **`AvaloniaControls.Verification.slnx`**: manually verify the actual NuGet package using a separate
+  consumer app with desktop, browser, Android, and iOS hosts. Includes one page per component,
+  editable property examples, event logging, and property checklists with results for each platform.
+
+Run `.\scripts\refresh-verification.ps1 -Run` to build a local package and launch the desktop
+consumer. See [the verification solution guide](verification/README.md) for setup, example files,
+and the manual testing workflow. Community contributors can use either solution according to
+whether they are developing the library or checking package-consumer behavior.
+
 ## The controls
 
 | Control | What it is |
@@ -26,34 +47,36 @@ binary load on Windows, macOS, Linux, Android, iOS and WebAssembly with no platf
 | **Slider** | Label with a live value readout, helper and error text, three sizes, ticks with optional snapping, both orientations, and a value bubble while dragging. Derives from `Slider`. |
 | **Sheet** | A panel that rises from the bottom over a scrim, dismissed by dragging it down, tapping outside, or Escape. |
 | **RichTextEditor** | Markdown editor with a formatting toolbar, keyboard shortcuts and a live preview beside the source. Not a what-you-see editor — see its page for why. |
+| **Calendar** | A month on the page: choose a day, several days or a range, mark busy days with dots, and limit what can be chosen. Month and year grids make far dates quick to reach. |
+| **Compare** | Two pieces of content in one space with a draggable divider, horizontal or vertical, with labels and keyboard control. |
+| **MeterGroup** | One bar divided into labeled segments with a legend, for shares of a whole such as storage or a budget. |
+| **Splitter** | Two resizable panes with minimum sizes, a collapsible first pane and keyboard resizing. Nest them for more panes. |
 | **Rating** | Keyboard-operable bounded star selector with a two-way value, configurable maximum, shared size ramp and display-only state. |
 | **Avatar** | Image or initials identity surface with circle/square forms and semantic presence indicators. |
-| **Alert** | In-context info, success, warning and error message with an optional title and two-way dismiss state. |
-| **TextField family** | `TextField`, multiline `TextArea`, `PasswordField`, `SearchBar`, and bounded `NumericField` share labels, helper/error text, filled/outlined variants, and size ramps. |
+| **Alert** | A message with a severity, title, action and close button, in the flow of a page. For a self-hiding message over the screen, see **Toast and Snackbar**. |
+| **TextField family** | `TextField` (which is also the password field, with `IsPassword`), multiline `TextArea`, `SearchBar`, and bounded `NumericField` share labels, helper/error text, filled/outlined variants, and size ramps. |
 | **Switch** | Immediate binary-setting control with three track sizes, and an optional label that turns it into a full settings row. |
-| **SegmentedButton** | Compact selectable segment for composing single- or multi-select choices. |
-| **ListItem / SettingsRow** | Touch-friendly application and settings rows with leading, supporting, trailing, value, and selected-state affordances. |
-| **Divider / Badge** | Horizontal or vertical separation, optionally labelled (`OR`, a date); and counts capped at `99+` that hide at zero, dots and short text in five colour variants. |
-| **LinearProgress** | Determinate or indeterminate horizontal progress, with an optional label and percentage. |
-| **Snackbar** | Two-way transient message with an optional recovery action. |
+| **ListItem** | Touch-friendly application and settings rows with leading, supporting, trailing, value, and selected-state affordances. |
+| **Divider / Badge** | Horizontal or vertical separation, optionally labeled (`OR`, a date); and counts capped at `99+` that hide at zero, dots and short text in five color variants. |
+| **Progress** | One progress control with four looks: a bar (with label, percentage and buffer), a ring, a gauge and segments. Works inside a `Button` and a `DataGrid` column. |
 | **Dialog / AlertDialog** | In-tree modal surfaces with two-way open state, headings, and dismiss events. |
 | **Tooltip** | Compact contextual-label surface for icon-only actions and flyouts. |
 | **NavigationStack** | Push and pop pages with a slide between them. The platform back request (the Android back button and gesture) and Alt+Left both pop one, and only when there is one to pop. |
 | **NavigationDrawer** | A panel of top-level destinations that slides in from the leading edge over a scrim, with a two-way open state. |
-| **Tabs / Pager** | A tab strip over swipeable content, and full-width swipeable pages with a `PageIndicator`. Derive from `TabControl` and `Carousel`. |
+| **SlideToConfirm** | A pill-shaped track with a circle you drag to the end and hold before an action fires. For hard-to-undo actions on touch screens. |
+| **Tabs / Carousel** | A tab strip over swipeable content, and full-width swipeable pages with dots, optional arrows and autoplay. Derive from `TabControl` and Avalonia's `Carousel`. |
 | **ActionSheet** | A `Sheet` of full-width actions that closes when one is chosen, with destructive and stay-open items. |
 | **SectionedList / ListSection / EmptyState** | Captioned groups of rows that ask for more near the end of the scroll, and what to show when there is nothing to list. |
 | **ToastHost** | Queued, auto-dismissing messages with severity and an optional action, shown with one method call. |
 | **Chip** | Filter chips that toggle and input chips that can be removed. Derives from `ToggleButton`. |
 | **SegmentedControl** | A single-select track of equal segments. Derives from `ListBox`. |
-| **Stepper** | A bounded number moved one step at a time with touch-sized minus and plus buttons. Derives from `RangeBase`. |
-| **PinField** | One-time code and PIN entry into a row of boxes, backed by a real `TextBox` so the numeric keyboard and paste work. |
-| **DateField / TimeField** | Label, helper and error text around the framework date and time wheels. |
+| **OtpField** | One-time code and PIN entry into a row of boxes, backed by a real `TextBox` so the numeric keyboard and paste work. |
+| **DateTimeField / TimeField** | Label, helper and error text around the framework date and time wheels. `DateTimeField` picks a date, and a time too with `IncludeTime`; `TimeField` picks a time of day only. |
 | **Dial** | A rotary knob whose value follows the angle of the pointer, with ticks, snapping, any start and sweep angle, and a drag that does not wrap past either end. Derives from `RangeBase`. |
 | **ColorPicker / ColorField / ColorPalette** | A saturation and brightness square, hue and opacity strips, a hex field and swatches, all editing one `Color`; and a form field that opens it in a popup, or a sheet on a phone. Built on the core `HsvColor`. |
 | **DataGrid** | Sortable, searchable, pageable table with single, multiple and toggle selection, resizable and flexible columns, formatted or templated cells, striping, density, and loading and empty states. Its rows are a `ListBox`. |
 
-Plus the primitives they are built from: `ProgressRing`, `Skeleton`, `SelectionSheet`.
+Plus the primitives they are built from: `Skeleton`, `SelectionSheet`.
 
 ### Validation
 
@@ -65,8 +88,8 @@ A `Form` checks them all before it submits.
     <StackPanel>
         <kit:ValidationSummary />
         <kit:TextField Label="Email" kit:Validation.Rule="required|email" />
-        <kit:PasswordField x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
-        <kit:PasswordField Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+        <kit:TextField IsPassword="True" x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+        <kit:TextField IsPassword="True" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
         <kit:Button Content="Create account" Command="{Binding $parent[kit:Form].SubmitCommand}" />
     </StackPanel>
 </kit:Form>
@@ -75,7 +98,7 @@ A `Form` checks them all before it submits.
 - **Rules**: required, min/max length, pattern, email, url, range, matches, and custom or
   asynchronous functions — as elements, or in a short form.
 - **Interaction modes**: Eager (the default: quiet while typing, checked on leaving the field, then
-  live until fixed), Aggressive, Lazy and Passive — VeeValidate's, set once on the form.
+  live until fixed), Aggressive, Lazy and Passive — set once on the form.
 - **Messages** go into `ErrorText` *beneath* any value you set yourself, so a server's error wins;
   everything else gets an `invalid` class and a `ValidationMessage`.
 - **Forms** submit only when every field passes, wait for asynchronous rules, focus the first
@@ -89,7 +112,7 @@ it as a section of its own: concepts, guides, worked examples and a full API ref
 
 ## Four ideas the library is built on
 
-### 1. No control template contains a literal colour
+### 1. No control template contains a literal color
 
 Every visual value resolves through a named token. Restyling the whole set is a matter of
 redefining a handful of resources, not forking a template.
@@ -103,7 +126,7 @@ redefining a handful of resources, not forking a template.
 ```
 
 The documentation site's CSS palette is **generated from those same resource dictionaries** by a
-test that asks the live theme for each value. The site's colours cannot drift from the library's,
+test that asks the live theme for each value. The site's colors cannot drift from the library's,
 because there is one source and the site is a projection of it.
 
 ### 2. Controls adapt on window width and input, never on the operating system
@@ -147,10 +170,10 @@ The images on the site are rendered by the test suite from the actual controls, 
 variants, on every run. A figure cannot show something the library no longer does.
 
 Each figure shows **one component**, in the configurations its page talks about: no option panels,
-no neighbouring controls. They are composed in `DocsFigures` rather than taken from the playground
+no neighboring controls. They are composed in `DocsFigures` rather than taken from the playground
 views, because a playground is the right shape for trying a control and the wrong one for a picture
 of it. Drawing them that way found four bugs the playground screenshots had been hiding: charts that
-never picked up the theme colour, rating stars that did not render, a checkmark that overflowed the
+never picked up the theme color, rating stars that did not render, a checkmark that overflowed the
 small checkbox, and a snackbar action drawn dark on dark.
 
 This is also how the visual review happens. Rendering to PNG and *looking at the result* caught
@@ -204,10 +227,10 @@ AvaloniaControls.Kit/          the library — the only thing that ships
   Adaptive/                    FormFactor, InputMode, the attached properties
   Controls/                    Button, Card, Dropdown, Slider, Sheet, RichTextEditor, DataGrid,
                                and the navigation, list and input controls a phone screen is built from
-  Primitives/                  ProgressRing, Skeleton, SelectionSheet, PanTracker
+  Primitives/                  Skeleton, SelectionSheet, PanTracker
   Text/                        MarkdownSyntax, MarkdownRenderer
   Validation/                  rules, interaction modes, and the attached properties that run them
-  Themes/Tokens/               colours, metrics, elevation, motion
+  Themes/Tokens/               colors, metrics, elevation, motion
   Themes/Controls/             one ControlTheme per control
 
 AvaloniaControls/              the playground application, shared by every head
@@ -216,7 +239,7 @@ AvaloniaControls.Browser/       |  the four heads
 AvaloniaControls.Android/       |
 AvaloniaControls.iOS/          /
 
-AvaloniaControls.Kit.Tests/    behaviour tests and the figure renderer
+AvaloniaControls.Kit.Tests/    behavior tests and the figure renderer
 docs/                          the VitePress site
 ```
 
@@ -242,7 +265,7 @@ Not assertions about pixels. They cover the things that break silently:
 
 - **Pure logic**, with no UI at all — every markdown formatting command, including toggling off,
   empty selections and multi-line prefixes.
-- **Behaviour a screenshot cannot show** — `IsLoading` swallowing activation, a press on a button
+- **Behavior a screenshot cannot show** — `IsLoading` swallowing activation, a press on a button
   inside a card not activating the card, the dropdown opening a sheet instead of a popup below
   600px, the sheet springing back from a short drag and leaving on a long one (driven by synthetic
   mouse input, end to end).
@@ -270,17 +293,25 @@ Stated so they read as decisions rather than oversights:
 - **`DataGrid`** has no in-place edit mode, grouping, frozen columns or column
   reordering, and pages only the collection it is given. A cell template can hold a two-way bound
   editor, which covers the common editing case without a commit/cancel cycle.
-- **The app-structure controls are complete in behaviour and plain in motion.** `NavigationStack` has
-  no edge swipe that follows the finger, `Tabs` and `Pager` commit a swipe on release rather than
+- **The app-structure controls are complete in behavior and plain in motion.** `NavigationStack` has
+  no edge swipe that follows the finger, `Tabs` and `Carousel` commit a swipe on release rather than
   dragging the page, `NavigationDrawer` cannot be pulled open from the edge, `SectionedList` has no
-  sticky headers or virtualization, and `DateField` / `TimeField` show the application theme's wheels
-  in a popup rather than tokenised ones in a sheet. Each page says so under "Not in this version".
+  sticky headers or virtualization, and `DateTimeField` / `TimeField` show the application theme's wheels
+  in a popup rather than tokenized ones in a sheet. Each page says so under "Not in this version".
 - **Safe-area insets.** Nothing yet insets itself for a notch or a home indicator. This is the next
   piece of platform work, and it is the one thing the device frame on the site cannot show the
   absence of.
 
 ---
 
-## Licence
+## Desktop inspector
+
+`AvaloniaControls.Inspector` is a separate desktop extension for browsing control trees,
+inspecting DataContext state, editing live properties with undo, and recording selected-control
+changes. Run the desktop playground in Debug and press **Ctrl+Shift+F12**.
+See the [inspector guide](docs/guide/desktop-inspector.md) and
+[project README](AvaloniaControls.Inspector/README.md) for integration and limitations.
+
+## License
 
 MIT.

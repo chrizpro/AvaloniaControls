@@ -1,3 +1,5 @@
+using KitCarousel = AvaloniaControls.Kit.Controls.Carousel;
+using KitSlider = AvaloniaControls.Kit.Controls.Slider;
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Headless.XUnit;
@@ -107,20 +109,70 @@ public partial class DocsFigures
                 },
             }, 300, 260))));
 
-        Figure("pager", theme, 720, () => Row(
-            Example("Pages with their dots", Phone(new Pager
-            {
-                Items =
+        Figure("carousel", theme, 720, () => Column(
+            Row(
+                Example("Pages with their dots", Phone(new KitCarousel
                 {
-                    Onboarding("✦", "Plan the week", "Drop tasks onto days and see what fits."),
-                    Onboarding("✉", "Stay in the loop", "Mentions and reviews in one inbox."),
-                    Onboarding("✓", "Ship it", "Swipe between these pages."),
-                },
-            }, 280, 300)),
-            Example("PageIndicator on its own", Column(20,
-                new PageIndicator { Count = 3, SelectedIndex = 0, HorizontalAlignment = HorizontalAlignment.Left },
-                new PageIndicator { Count = 5, SelectedIndex = 2, HorizontalAlignment = HorizontalAlignment.Left },
-                new PageIndicator { Count = 5, SelectedIndex = 4, DotSize = 10, Spacing = 10, HorizontalAlignment = HorizontalAlignment.Left }))));
+                    Items =
+                    {
+                        Onboarding("✦", "Plan the week", "Drop tasks onto days and see what fits."),
+                        Onboarding("✉", "Stay in the loop", "Mentions and reviews in one inbox."),
+                        Onboarding("✓", "Ship it", "Swipe between these pages."),
+                    },
+                }, 280, 300)),
+                Example("Arrows, and a pause button for automatic movement", Phone(new KitCarousel
+                {
+                    ShowArrows = true, AutoPlay = true, IsPaused = true, IsLooping = true,
+                    Items =
+                    {
+                        new Border { Padding = new Thickness(44, 0), Child = Onboarding("✦", "Plan the week", "Drop tasks onto days and see what fits.") },
+                        new Border { Padding = new Thickness(44, 0), Child = Onboarding("✉", "Stay in the loop", "Mentions and reviews in one inbox.") },
+                    },
+                }, 280, 300))),
+            Example("PageIndicator on its own", Row(40,
+                new PageIndicator { Count = 3, SelectedIndex = 0 },
+                new PageIndicator { Count = 5, SelectedIndex = 2 },
+                new PageIndicator { Count = 5, SelectedIndex = 4, DotSize = 10, Spacing = 10 }))));
+
+        Figure("slide-to-confirm", theme, 720, () =>
+        {
+            // Reduced motion lets the confirmed circle sit at the end the moment the figure is laid out.
+            var done = new SlideToConfirm { Content = "Slide to pay", ConfirmedContent = "Paid", IsConfirmed = true, Width = 300 };
+            KitPreferences.SetReduceMotion(done, true);
+            return Column(
+                Example("Waiting", new SlideToConfirm { Content = "Slide to pay", Width = 300 }),
+                Example("Confirmed", done),
+                Example("Small and large", Column(12,
+                    new SlideToConfirm { Content = "Small", Size = ControlSize.Small, Width = 300 },
+                    new SlideToConfirm { Content = "Large", Size = ControlSize.Large, Width = 300 })),
+                Example("Read-only", new SlideToConfirm { Content = "Slide to pay", IsReadOnly = true, Width = 300 }));
+        });
+
+        Figure("autocomplete", theme, 720, () =>
+        {
+            string[] people = ["Alex", "Morgan", "Sam", "Riley", "Jordan"];
+            var several = new Autocomplete { IsMultiple = true, ItemsSource = people, Placeholder = "Add people", Width = 320 };
+            several.SelectedItems.Add("Alex");
+            several.SelectedItems.Add("Sam");
+            var tags = new TagsInput { Placeholder = "Type a tag", Width = 320 };
+            tags.SelectedItems.Add("design");
+            tags.SelectedItems.Add("urgent");
+            return Column(
+                Example("One value", new Autocomplete { ItemsSource = people, SelectedItem = "Morgan", Placeholder = "Search people", Width = 320, HorizontalAlignment = HorizontalAlignment.Left }),
+                Example("Several values", several),
+                Example("Tags", tags),
+                Example("With an error", new Autocomplete { ItemsSource = people, Placeholder = "Search people", ErrorText = "Choose an owner.", Width = 320, HorizontalAlignment = HorizontalAlignment.Left }));
+        });
+
+        Figure("slider-range", theme, 720, () => Column(
+            Example("A range with a label and readout", new KitSlider { IsRange = true, Value = 120, UpperValue = 380, Maximum = 500, Label = "Price", ShowValue = true, ValueSuffix = " USD", Width = 360, HorizontalAlignment = HorizontalAlignment.Left }),
+            Example("With marks", new KitSlider
+            {
+                IsRange = true, Value = 25, UpperValue = 75, Label = "Volume", ShowValue = true, Width = 360, HorizontalAlignment = HorizontalAlignment.Left,
+                Marks = { new SliderMark(0, "Off"), new SliderMark(25, "Low"), new SliderMark(50, "Mid"), new SliderMark(75, "High"), new SliderMark(100, "Max") },
+            }),
+            Example("Logarithmic", new KitSlider { IsRange = true, Minimum = 1, Maximum = 10000, Value = 10, UpperValue = 1000, Mapping = new LogarithmicSliderScale(), Label = "Budget", ShowValue = true, Width = 360, HorizontalAlignment = HorizontalAlignment.Left }),
+            Example("Small", new KitSlider { IsRange = true, Value = 30, UpperValue = 60, Size = ControlSize.Small, Label = "Compact", Width = 360, HorizontalAlignment = HorizontalAlignment.Left })));
 
         Figure("action-sheet", theme, 420, () => Phone(new Panel
         {

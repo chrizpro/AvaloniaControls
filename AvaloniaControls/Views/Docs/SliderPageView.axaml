@@ -17,6 +17,10 @@
             <Panel>
                 <kit:Slider IsVisible="{Binding !IsVertical}"
                             Width="300"
+                            IsRange="{Binding IsRange}"
+                            UpperValue="{Binding UpperValue, Mode=TwoWay}"
+                            MinimumDistance="{Binding MinimumDistance}"
+                            AllowThumbSwap="{Binding AllowThumbSwap}"
                             Label="{Binding Label}"
                             Minimum="{Binding Minimum}"
                             Maximum="{Binding Maximum}"
@@ -57,6 +61,24 @@
 
         <docs:Playground.Options>
             <StackPanel Spacing="16">
+                <docs:PropRow Label="IsRange" IsVisible="{Binding ShowRangeRows}"
+                              Hint="Two thumbs: Value is the lower end, UpperValue the upper.">
+                    <CheckBox IsChecked="{Binding IsRange}" Content="Select a range" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="UpperValue" IsVisible="{Binding ShowRangeRows}">
+                    <Slider Minimum="{Binding Minimum}" Maximum="{Binding Maximum}" Value="{Binding UpperValue}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="MinimumDistance" IsVisible="{Binding ShowRangeRows}"
+                              Hint="The nearest the thumbs may come.">
+                    <Slider Minimum="0" Maximum="50" Value="{Binding MinimumDistance}" />
+                </docs:PropRow>
+
+                <docs:PropRow Label="AllowThumbSwap" IsVisible="{Binding ShowRangeRows}">
+                    <CheckBox IsChecked="{Binding AllowThumbSwap}" Content="Thumbs may pass each other" />
+                </docs:PropRow>
+
                 <docs:PropRow Label="Label" IsVisible="{Binding ShowAnatomyRows}">
                     <TextBox Text="{Binding Label}" />
                 </docs:PropRow>
@@ -111,7 +133,7 @@
                 </docs:PropRow>
 
                 <docs:PropRow Label="ErrorText" IsVisible="{Binding ShowStateRows}"
-                              Hint="Non-empty turns the fill and the text danger-coloured.">
+                              Hint="Non-empty turns the fill and the text danger-colored.">
                     <TextBox Text="{Binding ErrorText}" Watermark="(none)" />
                 </docs:PropRow>
 

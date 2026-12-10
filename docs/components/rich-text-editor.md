@@ -1,7 +1,14 @@
-# Rich text editor
+# Rich Text Editor
+
+Part of [Extensions](/extensions/). Currently included in `AvaloniaControls.Kit`; separate NuGet packaging is planned.
+
+
+## Overview
 
 A text editor with a formatting toolbar, keyboard shortcuts and a live preview. Works on every
 target — desktop, mobile and the browser.
+
+## Examples
 
 ```xml
 <kit:RichTextEditor Label="Release notes"
@@ -32,7 +39,7 @@ any of them and the same controls start running in place — and the **Desktop /
 switch runs that same example at real device dimensions.
 :::
 
-## Editing
+### Editing
 
 Select some text and press a toolbar button, or use the shortcut. Press it again to take the
 formatting off — every button is a toggle, not a stamp.
@@ -53,7 +60,7 @@ formatting off — every button is a toggle, not a stamp.
 The shortcuts are handled by the editor rather than the text box inside it, so they keep working
 with `ShowToolbar="False"` — and keep working if you retemplate the toolbar away entirely.
 
-Three behaviours are worth knowing, because they are the ones that make a toolbar feel broken when
+Three behaviors are worth knowing, because they are the ones that make a toolbar feel broken when
 they are missing:
 
 - **An empty selection takes the word under the caret.** Put the caret in the middle of a word,
@@ -66,7 +73,7 @@ they are missing:
 All of that lives in `MarkdownSyntax`, which is pure string work with no Avalonia in it, so those
 cases are pinned down by ordinary unit tests rather than by clicking.
 
-## Modes
+### Modes
 
 <Example
   example="editor-modes"
@@ -92,7 +99,7 @@ The preview is rebuilt 150ms after typing stops rather than on every keystroke. 
 frames behind the caret is not something anyone notices; re-parsing a long document sixty times a
 second is.
 
-## Tools
+### Tools
 
 `Tools` is a flags enum, so a toolbar can be cut down to what a given field actually needs.
 
@@ -111,7 +118,7 @@ second is.
 <kit:RichTextEditor Tools="None" Text="{Binding Comment}" />
 ```
 
-## What the preview renders
+### What the preview renders
 
 A deliberate subset, and a small one:
 
@@ -131,7 +138,23 @@ your own renderer and use `Mode="Edit"`.
 **Links are drawn but not clickable.** Opening a URL is the application's decision, not a preview's,
 and a control library that launches a browser on its own is a surprise nobody asked for.
 
-## What this is not
+`FormattingApplied` and `PreviewRebuilt` observe those two pipelines. Derived editors can override
+`OnFormattingApplied` and `OnPreviewRebuilt` without replacing the toolbar or preview scheduler.
+
+### Formatting from your own code
+
+`MarkdownSyntax` is public, so a command outside the toolbar — a slash menu, a paste handler, a
+template inserter — applies formatting the same way the buttons do:
+
+```csharp
+var edit = MarkdownSyntax.ToggleWrap(text, selectionStart, selectionLength, "**");
+Text = edit.Text;
+// edit.SelectionStart / edit.SelectionLength say where the caret should land
+```
+
+## Usage notes
+
+### What this is not
 
 It is worth being blunt, because the name invites the wrong expectation.
 
@@ -144,43 +167,7 @@ Avalonia can render styled runs — `TextLayout` takes styled spans — so it is
 not is a weekend: it means owning caret movement, hit testing, selection across runs, input methods,
 undo, clipboard with format, and accessibility, all of which come free today from `TextBox`.
 
-## API
-
-<Api :rows="[
-  { name: 'Text', type: 'string?', default: 'null', summary: 'The markdown source. Binds two-way.' },
-  { name: 'Mode', type: 'RichTextEditorMode', default: 'Split', summary: 'Split, Edit or Preview. Split stacks into two rows below 620px.' },
-  { name: 'Tools', type: 'RichTextTools', default: 'All', summary: 'Flags — which toolbar buttons to offer. None hides the toolbar and keeps the shortcuts.' },
-  { name: 'Label', type: 'string?', default: 'null', summary: 'Caption above the editor.' },
-  { name: 'HelperText', type: 'string?', default: 'null', summary: 'Guidance below it.' },
-  { name: 'ErrorText', type: 'string?', default: 'null', summary: 'Validation message. Non-empty switches the appearance and replaces HelperText.' },
-  { name: 'Placeholder', type: 'string?', default: 'null', summary: 'Watermark shown in an empty editor.' },
-  { name: 'IsReadOnly', type: 'bool', default: 'false', summary: 'Stops editing without dimming the text. Formatting commands become no-ops.' },
-  { name: 'ShowToolbar', type: 'bool', default: 'true', summary: 'The toolbar. Shortcuts work without it.' },
-  { name: 'MinLines', type: 'int', default: '6', summary: 'How many lines tall the editor starts. It grows with the content.' },
-  { name: 'Preview', type: 'Control?', summary: 'Read-only. The rendered preview, rebuilt shortly after typing stops.' },
-  { name: 'WordCount', type: 'int', summary: 'Read-only. Words in the source, for a budget shown beside the editor.' },
-  { name: 'ToggleBold() / ToggleItalic() / …', type: 'void', summary: 'Every toolbar command, callable from code. Each one call into MarkdownSyntax.' },
-  { name: 'ClearDocument()', type: 'bool', summary: 'Clears editable source without replacing its binding.' },
-  { name: 'SetMode(mode)', type: 'bool', summary: 'Changes the pane mode.' },
-  { name: 'FocusEditor()', type: 'bool', summary: 'Moves keyboard focus to the source editor.' },
-  { name: 'RefreshPreview()', type: 'void', summary: 'Immediately rebuilds the rendered preview.' },
-]" />
-
-`FormattingApplied` and `PreviewRebuilt` observe those two pipelines. Derived editors can override
-`OnFormattingApplied` and `OnPreviewRebuilt` without replacing the toolbar or preview scheduler.
-
-## Formatting from your own code
-
-`MarkdownSyntax` is public, so a command outside the toolbar — a slash menu, a paste handler, a
-template inserter — applies formatting the same way the buttons do:
-
-```csharp
-var edit = MarkdownSyntax.ToggleWrap(text, selectionStart, selectionLength, "**");
-Text = edit.Text;
-// edit.SelectionStart / edit.SelectionLength say where the caret should land
-```
-
-## Platform notes
+### Platform notes
 
 <div class="kit-platforms">
   <div class="kit-platform">
@@ -192,3 +179,92 @@ Text = edit.Text;
     <span>The toolbar buttons grow to the 44px floor on touch, and a split editor stacks into two rows rather than two half-width columns. On a phone with the keyboard up there is room for one pane, so <code>Mode="Edit"</code> is worth setting explicitly there. See <a href="/guide/adaptive">the adaptive axis</a>.</span>
   </div>
 </div>
+
+## API
+
+Component members and the commonly used inherited members are listed below. Standard Avalonia layout, focus, and input members remain available. A default of `—` indicates a computed or runtime value.
+
+### Properties
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `ClearDocument()` | `bool` | `—` | Clears editable source without replacing its binding. |
+| `ErrorText` | `string?` | `null` | Validation message. Non-empty switches the appearance and replaces HelperText. |
+| `FocusEditor()` | `bool` | `—` | Moves keyboard focus to the source editor. |
+| `HelperText` | `string?` | `null` | Guidance below it. |
+| `IsReadOnly` | `bool` | `false` | Stops editing without dimming the text. Formatting commands become no-ops. |
+| `Label` | `string?` | `null` | Caption above the editor. |
+| `MinLines` | `int` | `6` | How many lines tall the editor starts. It grows with the content. |
+| `Mode` | [`RichTextEditorMode`](/csharp/rich-text-editor-mode) | `Split` | Split, Edit or Preview. Split stacks into two rows below 620px. |
+| `Placeholder` | `string?` | `null` | Watermark shown in an empty editor. |
+| `Preview` | `Control?` | `—` | Read-only. The rendered preview, rebuilt shortly after typing stops. |
+| `RefreshPreview()` | `void` | `—` | Immediately rebuilds the rendered preview. |
+| `SetMode(mode)` | `bool` | `—` | Changes the pane mode. |
+| `ShowToolbar` | `bool` | `true` | The toolbar. Shortcuts work without it. |
+| `Text` | `string?` | `null` | The markdown source. Binds two-way. |
+| `Tools` | [`RichTextTools`](/csharp/rich-text-tools) | `All` | Flags — which toolbar buttons to offer. None hides the toolbar and keeps the shortcuts. |
+| `WordCount` | `int` | `—` | Read-only. Words in the source, for a budget shown beside the editor. |
+
+### Methods
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `ClearDocument()` | `bool` | Clears the document without replacing the text binding. |
+| `FocusEditor()` | `bool` | Moves keyboard focus into the source editor when it is available. |
+| `HasTool(RichTextTools tool)` | `bool` | Whether a given tool is switched on, for the template to bind each button's visibility. |
+| `InsertLink(string? url = null)` | `void` | Turns the selection into a link, leaving the caret where the URL goes. |
+| `RefreshPreview()` | `void` | Rebuilds the preview immediately. |
+| `SetMode(RichTextEditorMode mode)` | `bool` | Changes mode and reports whether it changed. |
+| `ToggleBold()` | `void` | Applies bold to the selection, or removes it. |
+| `ToggleBulletList()` | `void` | Makes the lines the selection touches a bullet list, or removes it. |
+| `ToggleCode()` | `void` | Applies inline code to the selection, or removes it. |
+| `ToggleHeading()` | `void` | Makes the lines the selection touches a heading, or removes it. |
+| `ToggleItalic()` | `void` | Applies italic to the selection, or removes it. |
+| `ToggleNumberedList()` | `void` | Makes the lines the selection touches a numbered list, or removes it. |
+| `ToggleQuote()` | `void` | Makes the lines the selection touches a quote, or removes it. |
+| `ToggleStrikethrough()` | `void` | Applies strikethrough to the selection, or removes it. |
+
+### Events
+
+| Event | Arguments | Description |
+| --- | --- | --- |
+| `FormattingApplied` | `EventArgs` | Raised after a formatting command changes the source. |
+| `PreviewRebuilt` | `EventArgs` | Raised after the preview is rebuilt. |
+
+### Styling
+
+<!-- styling-reference-note -->
+
+This table is a styling reference, not a list of properties to set on the control. Use the component type in an Avalonia selector—for example, `kit|RichTextEditor`. Entries written as `RichTextEditor:state` are selector forms: append the pseudo-class to the type selector, such as `kit|RichTextEditor:state`. Entries beginning with `Kit` are theme resources; reference them with `{DynamicResource …}` in a setter. See the [Styling guide](/guide/styling) for complete examples.
+
+
+| Token or style target | Purpose |
+| --- | --- |
+| `RichTextEditor` | Apply styles to this control type. Replace its ControlTheme when the visual structure needs to change. |
+| `KitBorderThin` | Border Thin theme metric. |
+| `KitBrushDanger` | Danger brush from the active theme. |
+| `KitBrushDangerText` | Danger Text brush from the active theme. |
+| `KitBrushForeground` | Foreground brush from the active theme. |
+| `KitBrushForegroundMuted` | Foreground Muted brush from the active theme. |
+| `KitBrushForegroundSubtle` | Foreground Subtle brush from the active theme. |
+| `KitBrushOutline` | Outline brush from the active theme. |
+| `KitBrushSurfaceRaised` | Surface Raised brush from the active theme. |
+| `KitBrushSurfaceSunken` | Surface Sunken brush from the active theme. |
+| `KitEditorToolTheme` | ControlTheme resource used by this component. |
+| `KitFontSizeMd` | Font Size Md theme metric. |
+| `KitFontSizeSm` | Font Size Sm theme metric. |
+| `KitRadiusMd` | Radius Md theme metric. |
+| `KitTouchTargetMin` | Touch Target Min theme metric. |
+| `RichTextEditor:error` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:has-helper` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:has-label` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:mode-edit` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:mode-preview` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:mode-split` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:pointer` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:stacked` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:toolbar` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:touch` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:width-compact` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:width-expanded` | State selector maintained by the control; use it in styles to customize that state. |
+| `RichTextEditor:width-medium` | State selector maintained by the control; use it in styles to customize that state. |

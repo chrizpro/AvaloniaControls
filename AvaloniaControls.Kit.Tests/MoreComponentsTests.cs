@@ -18,7 +18,7 @@ namespace AvaloniaControls.Kit.Tests;
 
 /// <summary>
 /// Split button, menus, speed dial, breadcrumb, steps, timeline, tree, pick list and file upload:
-/// the behaviour each adds to what it derives from.
+/// the behavior each adds to what it derives from.
 /// </summary>
 public class MoreComponentsTests
 {
@@ -136,7 +136,7 @@ public class MoreComponentsTests
         var trigger = dial.GetVisualDescendants().OfType<Avalonia.Controls.Button>().First(b => b.Name == "PART_Trigger");
         Press(window, trigger);
         Assert.True(dial.IsOpen);
-        Assert.Contains(":labelled", photo.Classes);
+        Assert.Contains(":labeled", photo.Classes);
 
         Press(window, photo);
         Assert.Equal(1, chosen);
@@ -144,7 +144,7 @@ public class MoreComponentsTests
 
         dial.Direction = SpeedDialDirection.Left;
         Assert.Contains(":horizontal", dial.Classes);
-        Assert.DoesNotContain(":labelled", photo.Classes);
+        Assert.DoesNotContain(":labeled", photo.Classes);
     }
 
     [Theory]

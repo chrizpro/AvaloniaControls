@@ -7,10 +7,10 @@ namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>A descriptive tooltip surface, optionally installed through Avalonia's native tooltip service.</summary>
 [PseudoClasses(":arrow")]
-public class Tooltip : ContentControl
+public partial class Tooltip : ContentControl
 {
     /// <summary>Creates a tooltip surface without an arrow.</summary>
-    public Tooltip() => PseudoClasses.Set(":arrow", ShowArrow);
+    public Tooltip() { InitializeTooltipDepth(); PseudoClasses.Set(":arrow", ShowArrow); }
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
@@ -29,7 +29,7 @@ public class Tooltip : ContentControl
     public void AttachTo(Control target, int showDelay = 400, PlacementMode placement = PlacementMode.Top)
     {
         ArgumentNullException.ThrowIfNull(target);
-        ToolTip.SetTip(target, this);
+        InstallTarget(target, showDelay);
         ToolTip.SetShowDelay(target, Math.Max(0, showDelay));
         ToolTip.SetPlacement(target, placement);
     }
@@ -50,5 +50,6 @@ public class Tooltip : ContentControl
         return true;
     }
 }
+
 
 

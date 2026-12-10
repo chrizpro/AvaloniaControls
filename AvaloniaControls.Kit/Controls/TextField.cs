@@ -8,8 +8,9 @@ namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>A themed single-line text field with label, supporting text, validation and a clear affordance.</summary>
 [TemplatePart("PART_ClearButton", typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":field-outlined", ":field-filled", ":small", ":medium", ":large", ":error", ":has-label", ":has-helper", ":clearable", ":has-text")]
-public class TextField : TextBox
+[TemplatePart("PART_RevealButton", typeof(Avalonia.Controls.Button))]
+[PseudoClasses(":field-outlined", ":field-filled", ":field-flushed", ":small", ":medium", ":large", ":error", ":has-label", ":has-helper", ":clearable", ":has-text", ":password", ":revealed", ":reveal-button", ":show-count", ":over-limit")]
+public partial class TextField : TextBox
 {
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
     public static readonly StyledProperty<FieldVariant> VariantProperty = AvaloniaProperty.Register<TextField, FieldVariant>(nameof(Variant));
@@ -61,13 +62,18 @@ public class TextField : TextBox
         base.OnApplyTemplate(e);
         _clearButton = e.NameScope.Find<Avalonia.Controls.Button>("PART_ClearButton");
         if (_clearButton is not null) _clearButton.Click += ClearButtonClick;
+        ApplyPasswordTemplate(e);
     }
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
-        if (change.Property is var property && (property == VariantProperty || property == SizeProperty || property == LabelProperty || property == HelperTextProperty || property == ErrorTextProperty || property == IsClearableProperty || property == TextProperty)) UpdatePseudoClasses();
+        UpdateAdornments();
+        UpdatePasswordProperty(change);
+        UpdateCounterProperty(change);
+        UpdateMaskProperty(change);
+        if (change.Property is var property && (property == VariantProperty || property == SizeProperty || property == LabelProperty || property == HelperTextProperty || property == ErrorTextProperty || property == IsClearableProperty || property == IsReadOnlyProperty || property == TextProperty)) UpdatePseudoClasses();
     }
 
     /// <inheritdoc />
@@ -85,7 +91,7 @@ public class TextField : TextBox
     /// <summary>Clears the current text.</summary>
     public bool ClearText()
     {
-        if (string.IsNullOrEmpty(Text)) return false;
+        if (IsReadOnly || !IsEffectivelyEnabled || string.IsNullOrEmpty(Text)) return false;
         SetCurrentValue(TextProperty, string.Empty);
         OnTextCleared();
         return true;
@@ -117,13 +123,14 @@ public class TextField : TextBox
     {
         PseudoClasses.Set(":field-outlined", Variant == FieldVariant.Outlined);
         PseudoClasses.Set(":field-filled", Variant == FieldVariant.Filled);
+        PseudoClasses.Set(":field-flushed", Variant == FieldVariant.Flushed);
         PseudoClasses.Set(":small", Size == ControlSize.Small);
         PseudoClasses.Set(":medium", Size == ControlSize.Medium);
         PseudoClasses.Set(":large", Size == ControlSize.Large);
         PseudoClasses.Set(":error", !string.IsNullOrWhiteSpace(ErrorText));
         PseudoClasses.Set(":has-label", !string.IsNullOrWhiteSpace(Label));
         PseudoClasses.Set(":has-helper", !string.IsNullOrWhiteSpace(ErrorText) || !string.IsNullOrWhiteSpace(HelperText));
-        PseudoClasses.Set(":clearable", IsClearable && !string.IsNullOrEmpty(Text));
+        PseudoClasses.Set(":clearable", IsClearable && !IsReadOnly && !string.IsNullOrEmpty(Text));
         PseudoClasses.Set(":has-text", !string.IsNullOrEmpty(Text));
     }
 }

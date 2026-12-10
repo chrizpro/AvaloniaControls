@@ -1,9 +1,27 @@
-# KitAdaptive class
+# KitAdaptive Class
+
+Provides attached properties and helpers that configure inherited adaptive overrides without XAML, or
+report which values a control currently resolves.
 
 **Namespace:** `AvaloniaControls.Kit.Adaptive`  
-**Declaration:** `public static class KitAdaptive`
+**Assembly:** `AvaloniaControls.Kit`  
+**Inheritance:** [Object](https://learn.microsoft.com/dotnet/api/system.object?view=net-9.0) → [KitAdaptive](/csharp/kit-adaptive)
 
-Configure inherited adaptive overrides without XAML, or ask which values a control currently resolves.
+```csharp
+public static class KitAdaptive
+```
+
+## Remarks
+
+An override changes adaptive behavior, not the actual window size or your application's layout. Widths
+at a boundary belong to the smaller category.
+
+`CompactMaxWidth` and `MediumMaxWidth` are static. Configure them at application startup; changing them
+is not itself a notification that refreshes existing controls.
+
+`FormFactor` has the values `Compact`, `Medium` and `Expanded`. `InputMode` has `Pointer` and `Touch`.
+
+## Examples
 
 ```csharp
 using Avalonia.Controls;
@@ -21,20 +39,34 @@ KitAdaptive.SetFormFactor(root, null);
 KitAdaptive.SetInputMode(root, null);
 ```
 
-| Member | Meaning |
+## Fields
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `FormFactorProperty` | `AttachedProperty<FormFactor?>` | Identifies the `FormFactor` attached property. It is inherited by descendants. |
+| `InputModeProperty` | `AttachedProperty<InputMode?>` | Identifies the `InputMode` attached property. It is inherited by descendants. |
+
+## Properties
+
+| Name | Type | Description |
+| --- | --- | --- |
+| `CompactMaxWidth` | `double` | Gets or sets the widest window that counts as `Compact`. The default is 600. |
+| `MediumMaxWidth` | `double` | Gets or sets the widest window that counts as `Medium`. The default is 1024. |
+
+## Methods
+
+| Name | Description |
 | --- | --- |
-| `GetFormFactor` / `SetFormFactor` | Read or set the nullable, inherited width-category override on a `StyledElement`. |
-| `GetInputMode` / `SetInputMode` | Read or set the nullable, inherited input-mode override. |
-| `ResolveFormFactor` | Return the override, or classify the containing window's width; without a usable window, return `Expanded`. |
-| `ResolveInputMode` | Return the override, or the detected input mode for the containing window. |
-| `FromWidth(double)` | Classify a width using the configured breakpoints. |
+| `FromWidth(double)` | Classifies a width as a `FormFactor` using the configured breakpoints. |
+| `GetFormFactor(StyledElement)` | Gets the nullable width-category override on an element. |
+| `GetInputMode(StyledElement)` | Gets the nullable input-mode override on an element. |
+| `ResolveFormFactor(StyledElement)` | Returns the override, or classifies the containing window's width. Without a usable window, returns `Expanded`. |
+| `ResolveInputMode(StyledElement)` | Returns the override, or the input mode detected for the containing window. |
+| `SetFormFactor(StyledElement, FormFactor?)` | Sets the width-category override on an element. Pass `null` to return to automatic detection. |
+| `SetInputMode(StyledElement, InputMode?)` | Sets the input-mode override on an element. Pass `null` to return to automatic detection. |
 
-`FormFactor` has `Compact`, `Medium`, and `Expanded` values. `InputMode` has `Pointer` and `Touch`.
-The attached-property identifiers are `FormFactorProperty` and `InputModeProperty`.
+## See also
 
-`CompactMaxWidth` defaults to 600 and `MediumMaxWidth` to 1024. Widths at a boundary belong to
-the smaller category. Configure these static breakpoints at application startup; changing them is
-not itself a notification that refreshes existing controls.
-
-An override changes adaptive behavior, not the actual window size or your application's layout.
-See [Adaptive axis](/guide/adaptive) and [Touch-friendly layout](/recipes/touch-layout).
+- [Adaptive axis](/guide/adaptive)
+- [Touch-friendly layout](/recipes/touch-layout)
+- [Class index](/csharp/classes)

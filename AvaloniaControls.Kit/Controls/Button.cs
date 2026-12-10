@@ -21,7 +21,7 @@ namespace AvaloniaControls.Kit.Controls;
 /// behave exactly as consumers already expect.
 /// </remarks>
 [TemplatePart("PART_Ripple", typeof(RipplePresenter))]
-[PseudoClasses(":filled", ":tonal", ":outlined", ":text", ":danger", ":danger-outlined",
+[PseudoClasses(":loading-text", ":loading-right", ":filled", ":tonal", ":outlined", ":text", ":danger", ":danger-outlined",
     ":elev-0", ":elev-1", ":elev-2", ":elev-3", ":elev-4", ":no-animation", ":custom-loading",
     ":small", ":medium", ":large", ":loading", ":icon-only", ":has-icon", ":icon-right", ":pill", ":square",
     ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer")]
@@ -54,6 +54,18 @@ public class Button : Avalonia.Controls.Button
     /// <summary>Defines the <see cref="IsLoading"/> property.</summary>
     public static readonly StyledProperty<bool> IsLoadingProperty =
         AvaloniaProperty.Register<Button, bool>(nameof(IsLoading));
+
+    /// <summary>Defines the <see cref="LoadingText"/> property.</summary>
+    public static readonly StyledProperty<string?> LoadingTextProperty =
+        AvaloniaProperty.Register<Button, string?>(nameof(LoadingText));
+
+    /// <summary>Defines the <see cref="LoadingPlacement"/> property.</summary>
+    public static readonly StyledProperty<IconPlacement> LoadingPlacementProperty =
+        AvaloniaProperty.Register<Button, IconPlacement>(nameof(LoadingPlacement));
+
+    /// <summary>Defines the <see cref="LoadingProgress"/> property.</summary>
+    public static readonly StyledProperty<double?> LoadingProgressProperty =
+        AvaloniaProperty.Register<Button, double?>(nameof(LoadingProgress));
 
     /// <summary>Defines the <see cref="IsFullWidth"/> property.</summary>
     public static readonly StyledProperty<bool> IsFullWidthProperty =
@@ -143,6 +155,26 @@ public class Button : Avalonia.Controls.Button
         get => GetValue(IsLoadingProperty);
         set => SetValue(IsLoadingProperty, value);
     }
+
+    /// <summary>
+    /// How far along the work is, from 0 to 100, while <see cref="IsLoading"/> is on. Null, the default,
+    /// shows an indeterminate spinner; a number turns it into a ring that fills. For another look, such
+    /// as a bar, put a <see cref="Progress"/> in <c>LoadingContent</c>.
+    /// </summary>
+    public double? LoadingProgress
+    {
+        get => GetValue(LoadingProgressProperty);
+        set => SetValue(LoadingProgressProperty, value);
+    }
+
+    /// <summary>
+    /// Replaces the label while <see cref="IsLoading"/> is on, such as "Saving…", and keeps the spinner next to it.
+    /// Unset, the label stays.
+    /// </summary>
+    public string? LoadingText { get => GetValue(LoadingTextProperty); set => SetValue(LoadingTextProperty, value); }
+
+    /// <summary>Which side of the label the spinner is on while loading. The start, by default.</summary>
+    public IconPlacement LoadingPlacement { get => GetValue(LoadingPlacementProperty); set => SetValue(LoadingPlacementProperty, value); }
 
     /// <summary>Stretches the button across the width offered by its parent.</summary>
     public bool IsFullWidth
@@ -244,7 +276,8 @@ public class Button : Avalonia.Controls.Button
             change.Property == IconProperty ||
             change.Property == IconPlacementProperty ||
             change.Property == ContentProperty || change.Property == ElevationProperty ||
-            change.Property == IsAnimationEnabledProperty || change.Property == LoadingContentProperty)
+            change.Property == IsAnimationEnabledProperty || change.Property == LoadingContentProperty ||
+            change.Property == LoadingTextProperty || change.Property == LoadingPlacementProperty)
         {
             UpdatePseudoClasses();
         }
@@ -289,6 +322,8 @@ public class Button : Avalonia.Controls.Button
         PseudoClasses.Set(":square", Shape == ButtonShape.Square);
 
         PseudoClasses.Set(":loading", IsLoading);
+        PseudoClasses.Set(":loading-text", !string.IsNullOrEmpty(LoadingText));
+        PseudoClasses.Set(":loading-right", LoadingPlacement == IconPlacement.Right);
 
         var hasIcon = Icon is not null || IsLoading;
         var hasContent = Content is not null && Content is not string { Length: 0 };

@@ -57,16 +57,17 @@ The library covers the pieces of an application rather than one isolated control
 
 | Family | Start with |
 | --- | --- |
-| Actions and forms | [`Button`](/components/button), [`TextField`](/components/text-field), [`Dropdown`](/components/dropdown), [`Slider`](/components/slider), [`DateField`](/components/date-field), [`ColorPicker`](/components/color-picker) |
+| Actions and forms | [`Button`](/components/button), [`TextField`](/components/text-field), [`Dropdown`](/components/dropdown), [`Slider`](/components/slider), [`DateTimeField`](/components/date-time-field), [`TimeField`](/components/time-field), [`ColorPicker`](/components/color-picker) |
 | Data and content | [`DataGrid`](/components/data-grid), [`Card`](/components/card), [`SectionedList`](/components/sectioned-list), [`RichTextEditor`](/components/rich-text-editor) |
-| Navigation | [`NavigationStack`](/components/navigation-stack), [`NavigationDrawer`](/components/navigation-drawer), [`Tabs`](/components/tabs), [`Pager`](/components/pager) |
+| Navigation | [`NavigationStack`](/components/navigation-stack), [`NavigationDrawer`](/components/navigation-drawer), [`Tabs`](/components/tabs), [`Carousel`](/components/carousel) |
 | Mobile interaction | [`Sheet`](/components/sheet), [`ActionSheet`](/components/action-sheet), [`PullToRefresh`](/components/pull-to-refresh), [`SwipeActionRow`](/components/swipe-action-row) |
 | Feedback | [`Alert`](/components/alert), [`ToastHost`](/components/toast-host), progress and skeleton primitives |
 | Visualization | [`BarChart`](/components/bar-chart), [`LineChart`](/components/line-chart), [`PieChart`](/components/pie-chart), [`ScatterPlot`](/components/scatter-plot) |
 
 The [API design guide](/guide/api-design) explains how properties, methods, events, templates, and
 subclass hooks fit together. [Extending controls](/guide/extending-controls) shows the least invasive
-way to change appearance or behaviour.
+way to change appearance or behavior. [Styling](/guide/styling) shows how to use properties,
+style classes, scoped resources, and reusable control themes.
 
 ## A note on naming
 

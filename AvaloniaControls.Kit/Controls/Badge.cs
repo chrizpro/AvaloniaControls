@@ -5,7 +5,7 @@ using Avalonia.Controls.Metadata;
 
 namespace AvaloniaControls.Kit.Controls;
 
-/// <summary>Colour treatment of a <see cref="Badge"/>.</summary>
+/// <summary>Color treatment of a <see cref="Badge"/>.</summary>
 public enum BadgeVariant
 {
     /// <summary>Solid danger fill: unread counts and errors. The default.</summary>
@@ -29,7 +29,7 @@ public enum BadgeVariant
 /// Set <see cref="Count"/> for a number, which is capped at <see cref="MaxCount"/> and hides itself
 /// at zero; set <c>Content</c> for anything else; or set <see cref="IsDot"/> for a plain indicator.
 /// </remarks>
-[PseudoClasses(":dot", ":danger", ":primary", ":neutral", ":success", ":warning", ":hidden")]
+[PseudoClasses(":dot", ":danger", ":primary", ":neutral", ":success", ":warning", ":hidden", ":subtle", ":outline")]
 public class Badge : ContentControl
 {
     /// <summary>Defines the <see cref="IsInvisible"/> property.</summary>
@@ -44,6 +44,16 @@ public class Badge : ContentControl
 
     /// <summary>Defines the <see cref="IsDot"/> property.</summary>
     public static readonly StyledProperty<bool> IsDotProperty = AvaloniaProperty.Register<Badge, bool>(nameof(IsDot));
+
+    /// <summary>Defines the <see cref="Appearance"/> property.</summary>
+    public static readonly StyledProperty<Appearance> AppearanceProperty = AvaloniaProperty.Register<Badge, Appearance>(nameof(Appearance), Appearance.Solid);
+
+    /// <summary>
+    /// How the <see cref="Variant"/> color is used: <see cref="Appearance.Solid"/>, the default, fills the badge;
+    /// <see cref="Appearance.Subtle"/> tints it with the color in the text; and <see cref="Appearance.Outline"/> draws a border and the text.
+    /// A dot is always solid.
+    /// </summary>
+    public Appearance Appearance { get => GetValue(AppearanceProperty); set => SetValue(AppearanceProperty, value); }
 
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
     public static readonly StyledProperty<BadgeVariant> VariantProperty = AvaloniaProperty.Register<Badge, BadgeVariant>(nameof(Variant));
@@ -61,7 +71,7 @@ public class Badge : ContentControl
     /// <summary>Gets or sets whether this badge is rendered as a content-free status dot.</summary>
     public bool IsDot { get => GetValue(IsDotProperty); set => SetValue(IsDotProperty, value); }
 
-    /// <summary>Gets or sets the colour treatment. Defaults to <see cref="BadgeVariant.Danger"/>.</summary>
+    /// <summary>Gets or sets the color treatment. Defaults to <see cref="BadgeVariant.Danger"/>.</summary>
     public BadgeVariant Variant { get => GetValue(VariantProperty); set => SetValue(VariantProperty, value); }
 
     /// <summary>
@@ -92,7 +102,7 @@ public class Badge : ContentControl
         base.OnPropertyChanged(change);
 
         if (change.Property == IsDotProperty || change.Property == VariantProperty || change.Property == CountProperty ||
-            change.Property == MaxCountProperty || change.Property == ShowZeroProperty || change.Property == IsInvisibleProperty || change.Property == CountFormatterProperty)
+            change.Property == MaxCountProperty || change.Property == ShowZeroProperty || change.Property == IsInvisibleProperty || change.Property == CountFormatterProperty || change.Property == AppearanceProperty)
         {
             Sync();
         }
@@ -106,6 +116,8 @@ public class Badge : ContentControl
         }
 
         PseudoClasses.Set(":dot", IsDot);
+        PseudoClasses.Set(":subtle", Appearance == Appearance.Subtle && !IsDot);
+        PseudoClasses.Set(":outline", Appearance == Appearance.Outline && !IsDot);
         PseudoClasses.Set(":danger", Variant == BadgeVariant.Danger);
         PseudoClasses.Set(":primary", Variant == BadgeVariant.Primary);
         PseudoClasses.Set(":neutral", Variant == BadgeVariant.Neutral);

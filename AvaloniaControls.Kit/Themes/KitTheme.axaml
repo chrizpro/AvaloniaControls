@@ -40,6 +40,10 @@
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Collections.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/FileUpload.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Validation.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Compare.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/MeterGroup.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Splitter.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Calendar.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

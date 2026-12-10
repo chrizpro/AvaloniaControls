@@ -17,8 +17,7 @@ knows about the others, which is what lets you change one without touching the r
 
 ## Four answers to "when"
 
-The modes are the interaction modes from VeeValidate 3, because they are the best-known names for a
-real set of choices:
+There are four modes. Together they cover the real choices:
 
 - **Aggressive** — on every change.
 - **Lazy** — when a value is committed.

@@ -1,7 +1,11 @@
-# Page indicator
+# Page Indicator
 
-A row of dots showing the current position in a short sequence. It is built into [Pager](/components/pager)
+## Overview
+
+A row of dots showing the current position in a short sequence. It is built into [Carousel](/components/carousel)
 and can also be used on its own.
+
+## Examples
 
 ```xml
 <kit:PageIndicator Count="5" SelectedIndex="{Binding CurrentPage, Mode=TwoWay}" />
@@ -13,19 +17,45 @@ The whole dot row takes pointer presses, including the spaces between dots. Bind
 to the page currently shown. `CanSelectIndex` can reject a pointer or method request when some
 pages are locked.
 
+### More options
+
+The [Advanced controls guide](/guide/advanced-controls) covers the newer interaction, presentation and data options for this control, along with its known limits.
+
 ## API
 
-<Api :rows="[
-  { name: 'Count', type: 'int', default: '0', summary: 'Number of pages.' },
-  { name: 'SelectedIndex', type: 'int', default: '0', summary: 'Two-way current page index.' },
-  { name: 'DotSize / Spacing', type: 'double', default: '8 / 8', summary: 'Dot diameter and gap in pixels.' },
-  { name: 'CanSelectIndex', type: 'Func<int, bool>?', default: 'null', summary: 'Optional selection policy.' },
-]" />
+Component members and the commonly used inherited members are listed below. Standard Avalonia layout, focus, and input members remain available. A default of `—` indicates a computed or runtime value.
 
-<Api kind="methods" :rows="[
-  { name: 'SelectIndex(index)', type: 'bool', summary: 'Selects a valid, allowed index.' },
-]" />
+### Properties
 
-<Api kind="events" :rows="[
-  { name: 'SelectionCommitted', type: 'IndexSelectionChangedEventArgs', summary: 'Reports previous and new index after selection through the control.' },
-]" />
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CanSelectIndex` | `Func<int, bool>?` | `null` | Optional selection policy. |
+| `Count` | `int` | `0` | Number of pages. |
+| `DotSize` | `double` | `8` | Dot diameter and gap in pixels. |
+| `SelectedIndex` | `int` | `0` | Two-way current page index. |
+| `Spacing` | `double` | `8` | Dot diameter and gap in pixels. |
+
+### Methods
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `SelectIndex(int index)` | `bool` | Selects a valid, allowed index. |
+
+### Events
+
+| Event | Arguments | Description |
+| --- | --- | --- |
+| `SelectionCommitted` | [`IndexSelectionChangedEventArgs`](/csharp/index-selection-changed-event-args) | Reports previous and new index after selection through the control. |
+
+### Styling
+
+<!-- styling-reference-note -->
+
+This table is a styling reference, not a list of properties to set on the control. Use the component type in an Avalonia selector—for example, `kit|PageIndicator`. Entries written as `PageIndicator:state` are selector forms: append the pseudo-class to the type selector, such as `kit|PageIndicator:state`. Entries beginning with `Kit` are theme resources; reference them with `{DynamicResource …}` in a setter. See the [Styling guide](/guide/styling) for complete examples.
+
+
+Use the properties above for presentation options and [theme tokens](/guide/theming) for application-wide appearance.
+
+| Token or style target | Purpose |
+| --- | --- |
+| `PageIndicator` | Apply styles to this control type. Replace its ControlTheme when the visual structure needs to change. |

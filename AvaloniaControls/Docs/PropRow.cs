@@ -4,7 +4,7 @@ using Avalonia.Controls;
 namespace AvaloniaControls.Docs;
 
 /// <summary>
-/// One labelled row in a playground's options panel: a property name, an optional hint, and
+/// One labeled row in a playground's options panel: a property name, an optional hint, and
 /// whatever editor the page puts in the content slot.
 /// </summary>
 public class PropRow : ContentControl

@@ -5,7 +5,7 @@ where it appears, and how to style the control around it.
 
 ## What it says
 
-Each rule has default wording, shown in [the catalogue](/validation/rules#the-built-ins). To use
+Each rule has default wording, shown in [the catalog](/validation/rules#the-built-ins). To use
 your own, set `Message` on the rule. `{0}` in a message is the field's name.
 
 ```xml
@@ -28,7 +28,7 @@ your own, set `Message` on the rule. `{0}` in a message is the field's name.
 3. The control's `Name`.
 4. The words "This field".
 
-So most fields need nothing — a `TextField` labelled Email says *Email is required.* — and the
+So most fields need nothing — a `TextField` labeled Email says *Email is required.* — and the
 exceptions are the controls that have no label of their own. A check box needs one:
 
 ```xml
@@ -46,9 +46,9 @@ other control in the library.
 
 | Control | Where the message goes |
 | --- | --- |
-| `TextField`, `TextArea`, `PasswordField`, `SearchBar`, `NumericField` | `ErrorText`, beneath the field. |
+| `TextField`, `TextArea`, `SearchBar`, `NumericField` | `ErrorText`, beneath the field. |
 | `Dropdown`, `Slider`, `RichTextEditor` | `ErrorText`. |
-| `DateField`, `TimeField`, `ColorField` | `ErrorText`. |
+| `DateTimeField`, `TimeField`, `ColorField` | `ErrorText`. |
 | Anything else | The `invalid` class, and `Validation.Error`. Pair it with a `ValidationMessage`. |
 
 Beyond the text, every field exposes the message as `kit:Validation.Error`, and a form lists them in
@@ -108,10 +108,9 @@ that have no error slot of their own:
 
 | Control | What `invalid` does |
 | --- | --- |
-| `CheckBox` | Outlines the box in the danger colour while it is unchecked. |
+| `CheckBox` | Outlines the box in the danger color while it is unchecked. |
 | `Switch` | Outlines the track while it is off. |
-| `Stepper` | Outlines the whole control. |
-| `PinField` | Outlines each box. |
+| `OtpField` | Outlines each box. |
 | `FileUpload` | Turns the dashed outline of the drop zone red. |
 
 For anything else, or to change the look, select on it:
@@ -126,10 +125,10 @@ For anything else, or to change the look, select on it:
 </Style>
 ```
 
-Use the danger tokens rather than a colour, as the library does, so the style follows both theme
+Use the danger tokens rather than a color, as the library does, so the style follows both theme
 variants.
 
-<Figure src="/snapshots/fig-validation-controls-light.png" dark="/snapshots/fig-validation-controls-dark.png" alt="A dropdown, numeric field, date field, check box, PIN field and stepper, each showing a validation error in its own way" caption="Six controls, six places for a message. The check box uses a ValidationMessage." />
+<Figure src="/snapshots/fig-validation-controls-light.png" dark="/snapshots/fig-validation-controls-dark.png" alt="A dropdown, numeric field, date field, check box, OTP field and numeric field with step buttons, each showing a validation error in its own way" caption="Six controls, six places for a message. The check box uses a ValidationMessage." />
 
 ## The messages of a whole form
 

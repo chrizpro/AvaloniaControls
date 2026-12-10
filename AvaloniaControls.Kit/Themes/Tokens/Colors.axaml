@@ -1,5 +1,5 @@
 <!--
-    Semantic colour tokens. Every control theme in this library resolves its colours through
+    Semantic color tokens. Every control theme in this library resolves its colors through
     these keys and never through a literal or through the raw palette, which is what makes a
     consumer able to re-skin the whole library by overriding a handful of brushes.
 

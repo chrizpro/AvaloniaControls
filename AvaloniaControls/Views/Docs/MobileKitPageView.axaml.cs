@@ -13,6 +13,8 @@ public partial class MobileKitPageView : UserControl
     private static readonly string[] Projects = ["Atlas", "Borealis", "Cinder"];
     private int _undone;
 
+    private void OnSlideConfirmed(object? sender, EventArgs e) => (DataContext as MobileKitPageViewModel)?.RecordPayment();
+
     public MobileKitPageView()
     {
         AvaloniaXamlLoader.Load(this);
@@ -119,8 +121,8 @@ public partial class MobileKitPageView : UserControl
                 Header = name,
                 Items =
                 {
-                    new SettingsRow { Content = $"{name} settings", SupportingText = "Tap to change", Value = "On" },
-                    new SettingsRow { Content = "Sync", SupportingText = "Every 15 minutes", Value = "Auto" },
+                    new ListItem { Content = $"{name} settings", SupportingText = "Tap to change", Value = "On" },
+                    new ListItem { Content = "Sync", SupportingText = "Every 15 minutes", Value = "Auto" },
                 },
             });
         }

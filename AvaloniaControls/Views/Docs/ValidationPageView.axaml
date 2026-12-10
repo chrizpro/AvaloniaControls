@@ -28,8 +28,8 @@
             <kit:ValidationSummary/>
             <kit:TextField Label="Email" kit:Validation.Rule="required|email"/>
             <kit:TextField Name="Username" Label="Username" HelperText="Try ada, admin or grace: they are taken." kit:Validation.Rule="required|min:3|max:20"/>
-            <kit:PasswordField Name="Password" Label="Password" HelperText="At least 12 characters." kit:Validation.Rule="required|min:12"/>
-            <kit:PasswordField Label="Confirm password" kit:Validation.Rule="required|matches:Password"/>
+            <kit:TextField IsPassword="True" Name="Password" Label="Password" HelperText="At least 12 characters." kit:Validation.Rule="required|min:12"/>
+            <kit:TextField IsPassword="True" Label="Confirm password" kit:Validation.Rule="required|matches:Password"/>
             <kit:NumericField Label="Age" Maximum="130" Value="0" kit:Validation.Rule="range:16,130"/>
             <kit:Dropdown Label="Country" PlaceholderText="Choose one" ItemsSource="{Binding Countries}" kit:Validation.Rule="required"/>
             <StackPanel Spacing="4">

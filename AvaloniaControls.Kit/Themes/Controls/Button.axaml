@@ -58,7 +58,9 @@
                                                   VerticalAlignment="Center" />
                             </Panel>
 
-                            <prim:ProgressRing Name="PART_ProgressRing"
+                            <kit:Progress Variant="Circular" Name="PART_ProgressRing"
+                                          IsIndeterminate="{Binding $parent[kit:Button].LoadingProgress, Converter={x:Static ObjectConverters.IsNull}}"
+                                          Value="{Binding $parent[kit:Button].LoadingProgress, FallbackValue=0, TargetNullValue=0}"
                                           IsVisible="False"
                                           Diameter="{DynamicResource KitIconSizeMd}"
                                           Foreground="{TemplateBinding Foreground}" />
@@ -69,12 +71,24 @@
                                               Foreground="{TemplateBinding Foreground}"
                                               VerticalAlignment="Center" />
 
+                            <TextBlock Name="PART_LoadingText" IsVisible="False"
+                                       Text="{TemplateBinding LoadingText}"
+                                       Foreground="{TemplateBinding Foreground}"
+                                       VerticalAlignment="Center" />
+
                             <ContentPresenter Name="PART_ContentPresenter"
                                               Content="{TemplateBinding Content}"
                                               ContentTemplate="{TemplateBinding ContentTemplate}"
                                               Foreground="{TemplateBinding Foreground}"
                                               VerticalAlignment="Center"
                                               RecognizesAccessKey="True" />
+
+                            <kit:Progress Variant="Circular" Name="PART_ProgressRingRight"
+                                          IsIndeterminate="{Binding $parent[kit:Button].LoadingProgress, Converter={x:Static ObjectConverters.IsNull}}"
+                                          Value="{Binding $parent[kit:Button].LoadingProgress, FallbackValue=0, TargetNullValue=0}"
+                                          IsVisible="False"
+                                          Diameter="{DynamicResource KitIconSizeMd}"
+                                          Foreground="{TemplateBinding Foreground}" />
 
                             <Panel Name="PART_IconRight" IsVisible="False">
                                 <ContentPresenter Name="PART_IconRightPresenter"
@@ -103,7 +117,7 @@
         <Style Selector="^:small /template/ StackPanel#PART_Layout">
             <Setter Property="Spacing" Value="6" />
         </Style>
-        <Style Selector="^:small /template/ prim|ProgressRing#PART_ProgressRing">
+        <Style Selector="^:small /template/ kit|Progress#PART_ProgressRing">
             <Setter Property="Diameter" Value="{DynamicResource KitIconSizeSm}" />
         </Style>
 
@@ -118,7 +132,7 @@
             <Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" />
             <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusLg}" />
         </Style>
-        <Style Selector="^:large /template/ prim|ProgressRing#PART_ProgressRing">
+        <Style Selector="^:large /template/ kit|Progress#PART_ProgressRing">
             <Setter Property="Diameter" Value="{DynamicResource KitIconSizeLg}" />
         </Style>
 
@@ -148,10 +162,16 @@
         </Style>
 
         <!-- ======================= loading ======================= -->
-        <Style Selector="^:loading /template/ prim|ProgressRing#PART_ProgressRing">
+        <Style Selector="^:loading /template/ kit|Progress#PART_ProgressRing">
             <Setter Property="IsVisible" Value="True" />
         </Style>
-        <Style Selector="^:loading:custom-loading /template/ prim|ProgressRing#PART_ProgressRing">
+        <!-- LoadingText replaces the label. The spinner can sit after it instead of before. -->
+        <Style Selector="^:loading:loading-text /template/ ContentPresenter#PART_ContentPresenter"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:loading:loading-text /template/ TextBlock#PART_LoadingText"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:loading:loading-right /template/ kit|Progress#PART_ProgressRing"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:loading:loading-right /template/ kit|Progress#PART_ProgressRingRight"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:loading:custom-loading /template/ kit|Progress#PART_ProgressRingRight"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:loading:custom-loading /template/ kit|Progress#PART_ProgressRing">
             <Setter Property="IsVisible" Value="False" />
         </Style>
         <Style Selector="^:loading:custom-loading /template/ ContentPresenter#PART_LoadingContent">

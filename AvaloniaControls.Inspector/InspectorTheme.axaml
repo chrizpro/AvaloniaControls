@@ -1,0 +1,134 @@
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Styles.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.ThemeDictionaries>
+                <ResourceDictionary x:Key="Light">
+                    <SolidColorBrush x:Key="InspectorCanvas">#E5EAF2</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorSurface">#FFFFFF</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorSidebar">#F0F4FA</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorInset">#F4F6FA</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorRule">#DCE3ED</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorMuted">#4C5D74</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorPicker">#E3EEFC</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorPickerText">#174C91</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorRecording">#176650</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorPaused">#8A4F16</SolidColorBrush>
+                </ResourceDictionary>
+                <ResourceDictionary x:Key="Dark">
+                    <SolidColorBrush x:Key="InspectorCanvas">#161C28</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorSurface">#1D2635</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorSidebar">#222D3F</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorInset">#263245</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorRule">#38465B</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorMuted">#B2BFD2</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorPicker">#2A405D</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorPickerText">#C6E1FF</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorRecording">#83DBC0</SolidColorBrush>
+                    <SolidColorBrush x:Key="InspectorPaused">#F0B880</SolidColorBrush>
+                </ResourceDictionary>
+            </ResourceDictionary.ThemeDictionaries>
+        </ResourceDictionary>
+    </Styles.Resources>
+
+    <Style Selector="Border.inspector-canvas">
+        <Setter Property="Background" Value="{DynamicResource InspectorCanvas}" />
+    </Style>
+    <Style Selector="Border.inspector-toolbar, Border.inspector-panel">
+        <Setter Property="Background" Value="{DynamicResource InspectorSurface}" />
+    </Style>
+    <Style Selector="Border.inspector-toolbar, Border.inspector-table-header">
+        <Setter Property="BorderBrush" Value="{DynamicResource InspectorRule}" />
+        <Setter Property="BorderThickness" Value="0,0,0,1" />
+    </Style>
+    <Style Selector="Border.inspector-sidebar">
+        <Setter Property="Background" Value="{DynamicResource InspectorSidebar}" />
+    </Style>
+    <Style Selector="Border.inspector-editor, Border.inspector-footer, Border.inspector-table-header">
+        <Setter Property="Background" Value="{DynamicResource InspectorInset}" />
+    </Style>
+    <Style Selector="Border.inspector-editor, Border.inspector-footer">
+        <Setter Property="BorderBrush" Value="{DynamicResource InspectorRule}" />
+        <Setter Property="BorderThickness" Value="0,1,0,0" />
+    </Style>
+
+    <Style Selector="TextBlock.inspector-section-title">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.inspector-title, TextBlock.inspector-muted, TextBlock.inspector-tree-label, TextBlock.inspector-field, TextBlock.inspector-value, TextBlock.inspector-time">
+        <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style Selector="TextBlock.inspector-muted, TextBlock.inspector-column-label, TextBlock.inspector-time">
+        <Setter Property="Foreground" Value="{DynamicResource InspectorMuted}" />
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.inspector-column-label, TextBlock.inspector-field">
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="TextBlock.inspector-tree-label, TextBlock.inspector-field">
+        <Setter Property="FontSize" Value="13" />
+    </Style>
+    <Style Selector="TextBlock.inspector-value">
+        <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style Selector="TextBlock.inspector-recording">
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource InspectorRecording}" />
+    </Style>
+    <Style Selector="TextBlock.inspector-recording.paused">
+        <Setter Property="Foreground" Value="{DynamicResource InspectorPaused}" />
+    </Style>
+
+    <Style Selector="Expander.inspector-sources">
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="Expander.inspector-sources /template/ ToggleButton">
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="Padding" Value="10,4" />
+    </Style>
+
+    <Style Selector="TabControl.inspector-tabs">
+        <Setter Property="Margin" Value="16,0" />
+        <Setter Property="Padding" Value="0" />
+    </Style>
+    <Style Selector="TabControl.inspector-tabs TabItem">
+        <Setter Property="FontSize" Value="13" />
+        <Setter Property="Padding" Value="10,7" />
+        <Setter Property="MinHeight" Value="34" />
+    </Style>
+    <Style Selector="ListBox.inspector-list">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled" />
+    </Style>
+    <Style Selector="ListBox.inspector-list ListBoxItem">
+        <Setter Property="Padding" Value="10,3" />
+        <Setter Property="MinHeight" Value="26" />
+        <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    </Style>
+    <Style Selector="TreeViewItem">
+        <Setter Property="MinHeight" Value="26" />
+    </Style>
+    <Style Selector="Button.inspector-action, ToggleButton.inspector-action">
+        <Setter Property="Background" Value="{DynamicResource InspectorInset}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InspectorRule}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="5" />
+    </Style>
+    <Style Selector="ToggleButton.inspector-picker">
+        <Setter Property="Background" Value="{DynamicResource InspectorPicker}" />
+        <Setter Property="Foreground" Value="{DynamicResource InspectorPickerText}" />
+        <Setter Property="CornerRadius" Value="5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style Selector="GridSplitter.inspector-splitter">
+        <Setter Property="Background" Value="{DynamicResource InspectorCanvas}" />
+    </Style>
+    <Style Selector="GridSplitter.inspector-splitter:pointerover, GridSplitter.inspector-splitter:focus-visible">
+        <Setter Property="Background" Value="{DynamicResource SystemControlHighlightAccentBrush}" />
+    </Style>
+</Styles>

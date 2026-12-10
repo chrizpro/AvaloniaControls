@@ -1,8 +1,20 @@
 # Fields that depend on each other
 
-Most rules judge a field alone. Two kinds don't: a field that must equal another — a password and
-its confirmation — and a field whose rule reads another, like an end date that has to follow a
-start date. The first is built in; the second takes a few lines.
+Most rules judge a field alone. Some don't: a field that must equal another (a password and its
+confirmation), a field required only in some situation (a company name when the account is a
+business), or one that must be ordered against another (an end date after a start date). All three
+are built in, and any other can be written as a function that reads the other fields.
+
+| You want | Write |
+| --- | --- |
+| Equal to another field | `matches:Password` |
+| Required when another field has a value | `requiredif:Phone` |
+| Required when another field is a certain value | `requiredif:AccountType,Business` |
+| After, before, at least or at most another field | `after:Start`, `before:End`, `gte:Min`, `lte:Max` |
+| Anything else | `CustomRule.WithContext(...)` and `Validation.DependsOn` |
+
+Every one of them **watches the fields it reads**, so a message that stops being true goes away, and
+one that becomes true appears.
 
 ## A password and its confirmation
 
@@ -10,8 +22,8 @@ start date. The first is built in; the second takes a few lines.
 
 ```xml
 <StackPanel Spacing="12">
-    <kit:PasswordField x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
-    <kit:PasswordField Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+    <kit:TextField IsPassword="True" x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+    <kit:TextField IsPassword="True" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
 </StackPanel>
 ```
 
@@ -34,65 +46,99 @@ field you tab past isn't flagged.
 
 ### Finding the other control
 
-`Other` is a `Name` looked up in the XAML name scope of the control being validated, walking up
-through parent scopes — so it finds a control in the same user control or the same template. Both
-fields have to be in the same scope; a name in a different window or template is not found, and then
-the rule passes rather than failing against nothing.
+A rule that names another field finds it, in this order, by `Name`, `Validation.Name` or label, without
+regard to case: among the fields of the same `Form`, then any control in that form with that `Name`, then
+the XAML name scope of the field, walking up through parent scopes. The control read does not need rules of its
+own. If nothing is found, the rule passes rather than failing against nothing.
 
-## A field whose rule reads another
+## Required only sometimes
 
-A date that has to follow another is not a "matches": it needs a comparison of your own. Use a
-`CustomRule`, with the other control in the closure:
+`RequiredIfRule` makes a field required when another says so:
 
-```csharp
-Validation.AddRules(EndDate,
-    new RequiredRule(),
-    new CustomRule(
-        value => value is DateTimeOffset end && StartDate.SelectedDate is { } start && end >= start,
-        "{0} must be on or after the start date."));
+```xml
+<kit:Dropdown x:Name="AccountType" Label="Account type" />
+<kit:TextField Label="Company name"
+               kit:Validation.Rule="requiredif:AccountType,Business" />
 ```
 
-A custom rule only knows about its own field, so tell it when the other one changes:
+or as an element, which also accepts bound values:
 
-```csharp
-StartDate.SelectedDateChanged += (_, _) =>
-{
-    if (EndDate.SelectedDate is not null)
-        Validation.Validate(EndDate);
-};
+```xml
+<kit:TextField Label="Company name">
+    <kit:Validation.Rules>
+        <kit:RequiredIfRule Other="AccountType" OtherValue="Business" Message="Tell us the company name." />
+    </kit:Validation.Rules>
+</kit:TextField>
 ```
 
-The guard matters: without it, choosing a start date would put "End date is required" under a field
-the person has not reached yet.
+`OtherValue` is compared with the other field's value as text, without regard to case, so `Business`
+matches an enum member of that name and `true` matches a ticked box. Leave it out and the field is
+required whenever the other has any value. For a situation no value describes, set `Condition`:
 
-## A group where at least one must be filled
+```csharp
+new RequiredIfRule { Condition = c => c.GetValue("Country")?.ToString() == "US" && !c.IsFilled("Province") }
+```
 
-Require "a phone number or an email" with a rule on one field that reads the other:
+When the other field changes, the dependent field is checked again. It shows a message only if it
+already shows one or the form has been submitted; otherwise `IsValid` and `Validation.GetIsValid` just
+stay correct, quietly.
+
+## Ordered against another field
+
+`CompareRule` compares a field with another. `Operator` is one of `Equal`, `NotEqual`, `Greater`,
+`GreaterOrEqual`, `Less` and `LessOrEqual`, and describes *this* field: `Greater` means this field is greater
+than the other.
+
+```xml
+<kit:DateTimeField x:Name="StartDate" Label="Start" />
+<kit:DateTimeField Label="End" kit:Validation.Rule="required|after:StartDate" />
+```
+
+```csharp
+Validation.AddRules(MaxPrice, new CompareRule { Other = "MinPrice", Operator = ComparisonOperator.GreaterOrEqual });
+```
+
+The message says what is wrong in the field's own words: *End must be after Start.* for dates and times,
+*Max must be at least Min.* for numbers. It works with numbers, dates, times and text, and passes when
+either field is empty, so whether they may be is the job of `required`. Two values that cannot be ordered, such as a date and
+a number, pass instead of failing.
+
+## A rule that reads other fields
+
+For anything else, write the rule as a function of the whole context. `ValidationContext` can find and read
+other fields by name:
+
+```csharp
+Validation.AddRules(Parts,
+    CustomRule.WithContext(
+        c => decimal.TryParse(c.Value?.ToString(), out var parts)
+             && decimal.TryParse(c.GetValue("Total")?.ToString(), out var total)
+             && parts == total,
+        "{0} must add up to the total."));
+
+Validation.SetDependsOn(Parts, "Total");   // check Parts again when Total changes
+```
+
+| Member | Use |
+| --- | --- |
+| `context.GetValue("Name")` | The other field's value, or null. |
+| `context.IsFilled("Name")` | Whether it has been filled in. |
+| `context.FindField("Name")` | The other control. |
+
+`Validation.DependsOn` names the fields a function reads, separated by commas. The built-in rules need no
+such help, since they already know which field they name.
+
+### A group where at least one must be filled
 
 ```csharp
 Validation.AddRules(Phone,
-    new CustomRule(
-        value => !ValidationRule.IsEmpty(value) || !ValidationRule.IsEmpty(Email.Text),
+    CustomRule.WithContext(
+        c => !ValidationRule.IsEmpty(c.Value) || c.IsFilled("Email"),
         "Give a phone number or an email."));
+Validation.SetDependsOn(Phone, "Email");
 ```
 
-and re-check the phone field when the email changes, as above. `ValidationRule.IsEmpty` is public so
-your rule agrees with the built-in ones about what "filled in" means.
-
-## Fields that switch each other on
-
-When a field is only required in some situation — a company name when "I am buying for a company" is
-ticked — put the situation in the rule instead of adding and removing rules:
-
-```csharp
-Validation.AddRules(CompanyName,
-    new CustomRule(
-        value => IsCompany.IsChecked != true || !ValidationRule.IsEmpty(value),
-        "Tell us the company name."));
-```
-
-Rules stay put; their answer depends on the state. And untick the box, and call
-`Validation.Reset(CompanyName)`, so a message about a field that no longer applies goes away.
+`ValidationRule.IsEmpty` is public so your rule agrees with the built-in ones about what "filled in" means.
 
 ## Where the logic belongs
 

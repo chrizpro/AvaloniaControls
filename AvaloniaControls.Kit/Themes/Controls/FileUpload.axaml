@@ -62,7 +62,7 @@
                                                     <Style Selector="TextBlock.failed"><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
                                                 </TextBlock.Styles>
                                             </TextBlock>
-                                            <kit:LinearProgress Value="{Binding Progress}" IsVisible="{Binding IsUploading}" />
+                                            <kit:Progress Value="{Binding Progress}" IsVisible="{Binding IsUploading}" />
                                         </StackPanel>
                                         <Button Grid.Column="2"
                                                 Theme="{StaticResource KitFileRemoveButton}"

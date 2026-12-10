@@ -5,7 +5,7 @@ worth being precise about what it is, because the honest answer changes how you 
 
 The library is one assembly. It references only the core `Avalonia` package — no `Avalonia.Desktop`,
 no `Avalonia.Browser` — which is what lets the same binary load on every target without a
-platform-specific variant. The API surface is identical everywhere. What differs is behaviour at the
+platform-specific variant. The API surface is identical everywhere. What differs is behavior at the
 edges, and those differences are called out in a **Platform notes** section on each component page.
 
 ## Desktop

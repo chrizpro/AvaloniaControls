@@ -1,5 +1,5 @@
 <!--
-    Raw palette. These are the only place literal colours are allowed to exist.
+    Raw palette. These are the only place literal colors are allowed to exist.
     Nothing in a control template may reference these directly - templates use the
     semantic brushes in Colors.axaml, which map onto this palette per theme variant.
 -->
@@ -45,7 +45,7 @@
     <Color x:Key="KitDanger700">#FF942A2A</Color>
     <Color x:Key="KitDanger800">#FF6E2020</Color>
 
-    <!-- Support colours, used by status surfaces rather than by the three v1 controls. -->
+    <!-- Support colors, used by status surfaces rather than by the three v1 controls. -->
     <Color x:Key="KitSuccess100">#FFD9F2E6</Color>
     <Color x:Key="KitSuccess500">#FF2F9E6E</Color>
     <Color x:Key="KitSuccess300">#FF5CC496</Color>

@@ -11,12 +11,12 @@
                  HelperText="Shown to other members of your team."
                  ErrorText="{Binding DisplayNameError}" />
 
-  <kit:SettingsRow Content="Email notifications"
+  <kit:ListItem Content="Email notifications"
                    SupportingText="Receive updates about your projects.">
-    <kit:SettingsRow.ValueContent>
+    <kit:ListItem.ValueContent>
       <kit:Switch IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
-    </kit:SettingsRow.ValueContent>
-  </kit:SettingsRow>
+    </kit:ListItem.ValueContent>
+  </kit:ListItem>
 
   <kit:Button Content="Save changes" Command="{Binding SaveCommand}" />
   <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />

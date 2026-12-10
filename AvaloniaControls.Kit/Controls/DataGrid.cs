@@ -81,7 +81,7 @@ public sealed class DataGridRowEventArgs(object item) : EventArgs
 [TemplatePart("PART_PreviousPage", typeof(Avalonia.Controls.Button))]
 [TemplatePart("PART_NextPage", typeof(Avalonia.Controls.Button))]
 [PseudoClasses(":empty", ":loading", ":paged", ":no-header")]
-public class DataGrid : TemplatedControl
+public partial class DataGrid : TemplatedControl
 {
     /// <summary>Defines the <see cref="ItemsSource"/> property.</summary>
     public static readonly StyledProperty<IEnumerable?> ItemsSourceProperty =
@@ -180,6 +180,11 @@ public class DataGrid : TemplatedControl
     {
         _adaptive = new AdaptiveWatcher(this, SyncVisuals);
         Columns.CollectionChanged += OnColumnsCollectionChanged;
+        InitializeFeatures();
+        InitializeDataFeatures();
+        AddHandler(KeyDownEvent, HandleCellKeyDown, RoutingStrategies.Tunnel);
+        SelectedRowKeys.CollectionChanged += (_, _) => { if (!_refreshing && !_synchronizingKeys) RestoreKeySelection(); };
+        ExcludedRowKeys.CollectionChanged += (_, _) => { if (!_refreshing && !_synchronizingKeys) RestoreKeySelection(); };
         UpdatePseudoClasses();
     }
 
@@ -424,6 +429,7 @@ public class DataGrid : TemplatedControl
     /// </summary>
     public void Refresh()
     {
+        if (RequestRemotePage()) return;
         if (_refreshing)
         {
             return;
@@ -433,6 +439,7 @@ public class DataGrid : TemplatedControl
 
         try
         {
+            ObserveDataItems();
             var kept = _rows?.SelectedItems?.Cast<object>().ToList() ?? [];
 
             if (kept.Count == 0 && SelectedItem is { } pending)
@@ -440,16 +447,19 @@ public class DataGrid : TemplatedControl
                 kept.Add(pending);
             }
 
-            var rows = BuildRows();
-            ItemCount = rows.Count;
+            var rows = DataSource is not null ? (_serverPage?.Items.ToList() ?? []) : GroupRows(BuildRows());
+            _filteredRows = rows;
+            ItemCount = DataSource is not null ? _serverPage?.TotalCount ?? -1 : rows.Count;
 
             var size = PageSize;
-            PageCount = size > 0 ? Math.Max(1, (int)Math.Ceiling(rows.Count / (double)size)) : 1;
+            PageCount = size > 0 ? Math.Max(1, (int)Math.Ceiling((DataSource is not null ? _serverPage?.TotalCount ?? ((PageIndex + (_serverPage?.HasNextPage == true ? 2 : 1)) * size) : rows.Count) / (double)size)) : 1;
             var page = Math.Clamp(PageIndex, 0, PageCount - 1);
             SetCurrentValue(PageIndexProperty, page);
 
             var first = size > 0 ? page * size : 0;
-            _view = size > 0 ? rows.Skip(first).Take(size).ToList() : rows;
+            _view = DataSource is not null ? rows : size > 0 ? rows.Skip(first).Take(size).ToList() : rows;
+            UpdateGroupBoundaries();
+            ReconcileFeatures();
             PageSummary = rows.Count == 0
                 ? "0 of 0"
                 : $"{first + 1}–{first + _view.Count} of {rows.Count}";
@@ -458,12 +468,16 @@ public class DataGrid : TemplatedControl
             {
                 _rows.ItemsSource = _view;
                 RestoreSelection(kept);
+                RestoreKeySelection();
             }
 
+            if (DataSource is not null) PageSummary = $"{first + (rows.Count > 0 ? 1 : 0)}–{first + rows.Count} of {(_serverPage?.TotalCount is { } count ? count.ToString() : "many")}";
             if (_previous is not null) _previous.IsEnabled = page > 0;
             if (_next is not null) _next.IsEnabled = page < PageCount - 1;
 
+            UpdateSummaries();
             UpdatePseudoClasses();
+            NotifyFeatureState();
         }
         finally
         {
@@ -475,6 +489,7 @@ public class DataGrid : TemplatedControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        ApplyFeatureTemplate(e);
 
         if (_rows is not null)
         {
@@ -529,6 +544,8 @@ public class DataGrid : TemplatedControl
         base.OnAttachedToVisualTree(e);
         _adaptive.Attach();
         Observe(ItemsSource);
+        ObserveHeaderGroups();
+        ObserveDataDescriptors();
         Refresh();
     }
 
@@ -537,23 +554,37 @@ public class DataGrid : TemplatedControl
     {
         base.OnDetachedFromVisualTree(e);
         _adaptive.Detach();
+        _loadCancellation?.Cancel(); _saveCancellation?.Cancel(); ++_loadVersion; _requestedQuery = null;
 
         // The source usually outlives the grid. Holding its event while detached would keep the
         // grid alive for as long as the collection is.
         Observe(null);
+        DetachFeatures();
+        StopObservingDataDescriptors();
+        StopObservingDataItems();
     }
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        UpdateDepth(change);
+
+        if (change.Property == ShowGroupFootersProperty || change.Property == GroupHeaderTemplateProperty ||
+            change.Property == GroupFooterTemplateProperty || change.Property == SummaryTemplateProperty)
+            NotifyFeatureState();
+        if (change.Property == RowDetailsTemplateProperty || change.Property == CanUserEditProperty)
+        {
+            if (change.Property == CanUserEditProperty && !CanUserEdit) CancelEdit();
+            NotifyFeatureState();
+        }
 
         if (AdaptiveWatcher.IsAdaptiveProperty(change.Property))
         {
             _adaptive.Refresh();
         }
 
-        if (change.Property == ItemsSourceProperty)
+        if (change.Property == UseExternalSortingProperty || change.Property == UseExternalFilteringProperty || change.Property == ItemsSourceProperty)
         {
             Observe(ItemsSource);
             Refresh();
@@ -578,8 +609,10 @@ public class DataGrid : TemplatedControl
         else if (change.Property == SelectionModeProperty)
         {
             ApplySelectionMode();
+            UpdateSummaries();
+            NotifyFeatureState();
         }
-        else if (change.Property == SizeProperty || change.Property == IsStripedProperty ||
+        else if (change.Property == RowHeightSelectorProperty || change.Property == SizeProperty || change.Property == IsStripedProperty ||
                  change.Property == GridLinesProperty || change.Property == CanUserSortProperty ||
                  change.Property == CanUserMultiSortProperty ||
                  change.Property == CanUserResizeColumnsProperty)
@@ -622,6 +655,20 @@ public class DataGrid : TemplatedControl
 
         InvalidateMeasure();
         Refresh();
+    }
+
+    internal void OnColumnFilterChanged()
+    {
+        SetCurrentValue(PageIndexProperty, 0);
+        Refresh();
+    }
+
+    /// <summary>Clears global and column filters while preserving sorting and selection.</summary>
+    public void ClearFilters()
+    {
+        SetCurrentValue(FilterTextProperty, null);
+        SetCurrentValue(FilterProperty, null);
+        foreach (var column in Columns) column.ClearFilter();
     }
 
     /// <summary>
@@ -708,12 +755,12 @@ public class DataGrid : TemplatedControl
     {
         IEnumerable<object> query = ItemsSource?.OfType<object>() ?? [];
 
-        if (Filter is { } filter)
+        if (!UseExternalFiltering && Filter is { } filter)
         {
             query = query.Where(filter);
         }
 
-        if (!string.IsNullOrWhiteSpace(FilterText))
+        if (!UseExternalFiltering && !string.IsNullOrWhiteSpace(FilterText))
         {
             var terms = FilterText.Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
             var searchable = Columns.Where(c => c.IsSearchable && c.IsVisible).ToList();
@@ -725,9 +772,16 @@ public class DataGrid : TemplatedControl
             });
         }
 
+        foreach (var column in Columns.Where(c => !UseExternalFiltering && (c.Filter is not null || c.FilterCriteria is not null || !string.IsNullOrWhiteSpace(c.FilterText))))
+        {
+            var predicate = column.Filter;
+            var text = column.FilterText;
+            query = query.Where(item => (column.FilterCriteria?.Matches(column.GetCellValue(item)) ?? true) && (predicate is null || predicate(column.GetCellValue(item))) &&
+                (string.IsNullOrWhiteSpace(text) || column.GetCellText(item).Contains(text, StringComparison.CurrentCultureIgnoreCase)));
+        }
         var rows = query.ToList();
 
-        if (_sortDescriptions.Count > 0)
+        if (_sortDescriptions.Count > 0 && !UseExternalSorting)
         {
             IOrderedEnumerable<object>? ordered = null;
 
@@ -864,12 +918,16 @@ public class DataGrid : TemplatedControl
             return;
         }
 
+        RememberSelection(e);
         SetCurrentValue(SelectedItemProperty, _rows.SelectedItem);
         SelectionChanged?.Invoke(this, e);
+        UpdateSummaries();
+        NotifyFeatureState();
     }
 
     private void OnRowsDoubleTapped(object? sender, TappedEventArgs e)
     {
+        if (IsInteractiveSource(e.Source)) return;
         if ((e.Source as Visual)?.FindAncestorOfType<DataGridRow>(includeSelf: true) is { DataContext: { } item })
         {
             RowActivated?.Invoke(this, new DataGridRowEventArgs(item));
@@ -878,6 +936,12 @@ public class DataGrid : TemplatedControl
 
     private void OnRowsKeyDown(object? sender, KeyEventArgs e)
     {
+        if (e.Handled) return;
+        if (IsInteractiveSource(e.Source)) return;
+        if (e.Key == Key.F2 && _rows?.SelectedItem is { } selected && Columns.FirstOrDefault(c => c.IsVisible && !c.IsReadOnly && c.ValueSetter is not null) is { } column && BeginEdit(selected, column))
+        {
+            e.Handled = true; return;
+        }
         if (e.Key == Key.Enter && _rows?.SelectedItem is { } item)
         {
             RowActivated?.Invoke(this, new DataGridRowEventArgs(item));
@@ -921,7 +985,7 @@ public class DataGrid : TemplatedControl
 /// <see cref="Binding"/> in XAML or <see cref="ValueSelector"/> in code; sorting and quick search
 /// use that same value, so a column with a <see cref="CellTemplate"/> still sorts if it has one.
 /// </remarks>
-public class DataGridColumn : AvaloniaObject
+public partial class DataGridColumn : AvaloniaObject
 {
     /// <summary>Defines the <see cref="Header"/> property.</summary>
     public static readonly StyledProperty<object?> HeaderProperty =
@@ -980,6 +1044,16 @@ public class DataGridColumn : AvaloniaObject
         AvaloniaProperty.RegisterDirect<DataGridColumn, DataGridSortDirection>(nameof(SortDirection), o => o.SortDirection);
 
     private Avalonia.Data.IBinding? _binding;
+    /// <summary>Defines a column-specific substring filter.</summary>
+    public static readonly StyledProperty<string?> FilterTextProperty = AvaloniaProperty.Register<DataGridColumn, string?>(nameof(FilterText));
+    /// <summary>Defines a predicate receiving the cell value.</summary>
+    public static readonly StyledProperty<Func<object?, bool>?> FilterProperty = AvaloniaProperty.Register<DataGridColumn, Func<object?, bool>?>(nameof(Filter));
+    /// <summary>Case-insensitive substring filter on formatted cells, including hidden columns.</summary>
+    public string? FilterText { get => GetValue(FilterTextProperty); set => SetValue(FilterTextProperty, value); }
+    /// <summary>Cell-value predicate combined with all other filters. Call grid.Refresh when captured state changes.</summary>
+    public Func<object?, bool>? Filter { get => GetValue(FilterProperty); set => SetValue(FilterProperty, value); }
+    /// <summary>Clears this column's filters while preserving bindings.</summary>
+    public void ClearFilter() { SetCurrentValue(FilterTextProperty, null); SetCurrentValue(FilterProperty, null); SetCurrentValue(FilterCriteriaProperty, null); }
     private Func<object, object?>? _valueSelector;
     private ValueProbe? _probe;
     private double _actualWidth;
@@ -1184,7 +1258,11 @@ public class DataGridColumn : AvaloniaObject
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == WidthProperty || change.Property == FlexProperty ||
+        if (change.Property == FilterProperty || change.Property == FilterTextProperty || change.Property == FilterCriteriaProperty)
+        {
+            Owner?.OnColumnFilterChanged();
+        }
+        else if (change.Property == WidthProperty || change.Property == FlexProperty ||
             change.Property == MinWidthProperty || change.Property == MaxWidthProperty)
         {
             Owner?.InvalidateMeasure();
@@ -1192,6 +1270,8 @@ public class DataGridColumn : AvaloniaObject
         else if (change.Property != ActualWidthProperty && change.Property != SortDirectionProperty)
         {
             Owner?.OnColumnsChanged();
+            if (change.Property == FrozenPositionProperty || change.Property == IsVisibleProperty)
+                Owner?.NotifyColumnStateChanged();
         }
     }
 
@@ -1267,6 +1347,8 @@ public class DataGridRow : ListBoxItem
 
     internal void Sync(DataGrid? grid, int index)
     {
+        var height = DataContext is { } item ? grid?.RowHeightSelector?.Invoke(item) ?? double.NaN : double.NaN;
+        SetCurrentValue(HeightProperty, double.IsFinite(height) && height > 0 ? height : double.NaN);
         PseudoClasses.Set(":alt", grid is { IsStriped: true } && index % 2 == 1);
         PseudoClasses.Set(":lines", grid is { GridLines: not DataGridLines.None });
         PseudoClasses.Set(":small", grid?.Size == ControlSize.Small);
@@ -1292,7 +1374,7 @@ public abstract class DataGridCellsPanel : Panel
     /// <summary>Pushes grid-wide appearance to one child.</summary>
     protected abstract void SyncCell(Control cell, DataGrid grid, bool divided);
 
-    internal void Rebuild()
+    internal virtual void Rebuild()
     {
         Children.Clear();
         _columns.Clear();
@@ -1302,7 +1384,7 @@ public abstract class DataGridCellsPanel : Panel
             return;
         }
 
-        foreach (var column in Owner.Columns.Where(c => c.IsVisible))
+        foreach (var column in Owner.Columns.Where(c => c.IsVisible).OrderBy(c => c.FrozenPosition switch { DataGridFrozenPosition.Left => 0, DataGridFrozenPosition.Right => 2, _ => 1 }))
         {
             _columns.Add(column);
             Children.Add(CreateCell(column));
@@ -1312,7 +1394,7 @@ public abstract class DataGridCellsPanel : Panel
         InvalidateMeasure();
     }
 
-    internal void Sync()
+    internal virtual void Sync()
     {
         if (Owner is null)
         {
@@ -1360,15 +1442,50 @@ public abstract class DataGridCellsPanel : Panel
     /// <inheritdoc />
     protected override Size ArrangeOverride(Size finalSize)
     {
-        double x = 0;
-
+        var slots = GetColumnSlots(finalSize.Width, finalSize.Height);
         for (var i = 0; i < Children.Count; i++)
         {
-            Children[i].Arrange(new Rect(x, 0, _columns[i].ActualWidth, finalSize.Height));
-            x += _columns[i].ActualWidth;
+            ArrangeCell(Children[i], _columns[i], slots[_columns[i]]);
         }
-
         return finalSize;
+    }
+
+    /// <summary>The visible columns in left, scrolling, right display order.</summary>
+    protected IReadOnlyList<DataGridColumn> VisibleColumns => _columns;
+
+    /// <summary>Column rectangles in content coordinates, compensating frozen positions for scrolling.</summary>
+    protected IReadOnlyDictionary<DataGridColumn, Rect> GetColumnSlots(double width, double height)
+    {
+        var result = new Dictionary<DataGridColumn, Rect>();
+        double normal = 0, left = Owner?.HorizontalOffset ?? 0;
+        var right = left + (Owner?.HorizontalViewport ?? width) - _columns.Where(c => c.FrozenPosition == DataGridFrozenPosition.Right).Sum(c => c.ActualWidth);
+        foreach (var column in _columns)
+        {
+            var x = column.FrozenPosition switch { DataGridFrozenPosition.Left => left, DataGridFrozenPosition.Right => right, _ => normal };
+            result[column] = new Rect(x, 0, column.ActualWidth, height);
+            if (column.FrozenPosition == DataGridFrozenPosition.Left) left += column.ActualWidth;
+            if (column.FrozenPosition == DataGridFrozenPosition.Right) right += column.ActualWidth;
+            normal += column.ActualWidth;
+        }
+        return result;
+    }
+
+    /// <summary>Arranges and clips a cell to its frozen or scrolling region.</summary>
+    protected void ArrangeCell(Control child, DataGridColumn column, Rect rect)
+    {
+        var offset = Owner?.HorizontalOffset ?? 0;
+        var viewport = Owner?.HorizontalViewport ?? Bounds.Width;
+        var left = Math.Min(viewport, _columns.Where(c => c.FrozenPosition == DataGridFrozenPosition.Left).Sum(c => c.ActualWidth));
+        var right = Math.Min(Math.Max(0, viewport - left), _columns.Where(c => c.FrozenPosition == DataGridFrozenPosition.Right).Sum(c => c.ActualWidth));
+        var start = offset + (column.FrozenPosition == DataGridFrozenPosition.Left ? 0 : left);
+        var end = offset + viewport - (column.FrozenPosition == DataGridFrozenPosition.None ? right : 0);
+        if (column.FrozenPosition == DataGridFrozenPosition.Left) end = offset + left;
+        if (column.FrozenPosition == DataGridFrozenPosition.Right) start = offset + viewport - right;
+        var clipStart = Math.Clamp(start - rect.X, 0, rect.Width);
+        var clipEnd = Math.Clamp(end - rect.X, clipStart, rect.Width);
+        child.Clip = new Avalonia.Media.RectangleGeometry(new Rect(clipStart, 0, clipEnd - clipStart, rect.Height));
+        child.ZIndex = column.FrozenPosition == DataGridFrozenPosition.None ? 0 : 1;
+        child.Arrange(rect);
     }
 }
 
@@ -1383,7 +1500,7 @@ public sealed class DataGridCellsPresenter : DataGridCellsPanel
 }
 
 /// <summary>The header cells of a <see cref="DataGrid"/>.</summary>
-public sealed class DataGridHeadersPresenter : DataGridCellsPanel
+public sealed partial class DataGridHeadersPresenter : DataGridCellsPanel
 {
     /// <inheritdoc />
     protected override Control CreateCell(DataGridColumn column) => new DataGridColumnHeader(column);
@@ -1395,7 +1512,7 @@ public sealed class DataGridHeadersPresenter : DataGridCellsPanel
 
 /// <summary>One cell of a <see cref="DataGrid"/>.</summary>
 [PseudoClasses(":divided")]
-public class DataGridCell : ContentControl
+public partial class DataGridCell : ContentControl
 {
     /// <summary>Defines the <see cref="Value"/> property.</summary>
     public static readonly StyledProperty<object?> ValueProperty =
@@ -1413,7 +1530,12 @@ public class DataGridCell : ContentControl
         Column = column;
         HorizontalContentAlignment = column.Alignment;
 
-        if (column.CellTemplate is { } template)
+        Focusable = true;
+        if (column.IsRowExpander || column.SelectionControl != DataGridSelectionControl.None)
+        {
+            Content = new DataGridRowControl(column);
+        }
+        else if (column.CellTemplate is { } template)
         {
             ContentTemplate = template;
         }
@@ -1455,7 +1577,7 @@ public class DataGridCell : ContentControl
                 Value = DataContext is { } item ? selector(item) : null;
             }
 
-            if (_text is null)
+            if (_text is null && Content is not DataGridRowControl && _displayedEdit is null)
             {
                 Content = DataContext;
             }
@@ -1464,6 +1586,7 @@ public class DataGridCell : ContentControl
         {
             _text.Text = Column?.FormatValue(Value);
         }
+        if (change.Property == DataContextProperty) UpdateEditor();
     }
 }
 
@@ -1474,6 +1597,9 @@ public class DataGridColumnHeader : ContentControl
 {
     private Thumb? _grip;
     private bool _pressed;
+    private DataGrid? _selectionGrid;
+    private CheckBox? _selectAll;
+    private bool _updatingSelectAll;
 
     /// <summary>Creates a header that belongs to no column. Exists for the XAML previewer.</summary>
     public DataGridColumnHeader()
@@ -1484,6 +1610,7 @@ public class DataGridColumnHeader : ContentControl
     {
         Column = column;
         Content = column.Header;
+        ContentTemplate = column.HeaderTemplate;
         HorizontalContentAlignment = column.Alignment;
     }
 
@@ -1495,7 +1622,7 @@ public class DataGridColumnHeader : ContentControl
 
     internal void Sync(DataGrid grid, bool divided)
     {
-        var sortable = grid.CanUserSort && Column is { IsSortable: true };
+        var sortable = grid.CanUserSort && Column is { IsSortable: true, IsRowExpander: false, SelectionControl: DataGridSelectionControl.None };
         PseudoClasses.Set(":sortable", sortable);
         PseudoClasses.Set(":resizable", grid.CanUserResizeColumns && Column is { IsResizable: true });
         PseudoClasses.Set(":divided", divided);
@@ -1532,6 +1659,22 @@ public class DataGridColumnHeader : ContentControl
             Column.PropertyChanged += OnColumnPropertyChanged;
         }
 
+        if (Column?.SelectionControl == DataGridSelectionControl.CheckBox)
+        {
+            _selectionGrid = this.FindAncestorOfType<DataGrid>();
+            _selectAll = new CheckBox { IsThreeState = true };
+            Avalonia.Automation.AutomationProperties.SetName(_selectAll, "Select all rows on this page");
+            _selectAll.PropertyChanged += (_, change) =>
+            {
+                if (_updatingSelectAll || change.Property != ToggleButton.IsCheckedProperty || _selectionGrid is null) return;
+                if (_selectAll.IsChecked == true) _selectionGrid.SelectAllRows(); else _selectionGrid.ClearRowSelection();
+            };
+            Content = _selectAll;
+            ContentTemplate = null;
+            if (_selectionGrid is not null) _selectionGrid.FeatureStateChanged += SelectionStateChanged;
+            UpdateSelectAll();
+        }
+
         UpdateSortState();
     }
 
@@ -1544,6 +1687,8 @@ public class DataGridColumnHeader : ContentControl
         {
             Column.PropertyChanged -= OnColumnPropertyChanged;
         }
+        if (_selectionGrid is not null) _selectionGrid.FeatureStateChanged -= SelectionStateChanged;
+        _selectionGrid = null;
     }
 
     /// <inheritdoc />
@@ -1557,6 +1702,7 @@ public class DataGridColumnHeader : ContentControl
     protected override void OnPointerReleased(PointerReleasedEventArgs e)
     {
         base.OnPointerReleased(e);
+        if (Column is { SelectionControl: not DataGridSelectionControl.None } or { IsRowExpander: true }) { _pressed = false; return; }
 
         // A press that started on the resize grip never reaches here: the thumb handles it.
         if (_pressed && e.InitialPressMouseButton == MouseButton.Left &&
@@ -1586,6 +1732,20 @@ public class DataGridColumnHeader : ContentControl
         {
             this.FindAncestorOfType<DataGrid>()?.ToggleSort(Column, append);
         }
+    }
+
+    private void SelectionStateChanged(object? sender, EventArgs e) => UpdateSelectAll();
+    private void UpdateSelectAll()
+    {
+        if (_selectAll is null || _selectionGrid is null) return;
+        _updatingSelectAll = true;
+        try
+        {
+            var count = _selectionGrid.View.Count(_selectionGrid.IsRowSelected);
+            _selectAll.IsEnabled = _selectionGrid.View.Count > 0 && _selectionGrid.SelectionMode is DataGridSelectionMode.Multiple or DataGridSelectionMode.Toggle;
+            _selectAll.IsChecked = count == 0 ? false : count == _selectionGrid.View.Count ? true : null;
+        }
+        finally { _updatingSelectAll = false; }
     }
 
     private void OnGripDragDelta(object? sender, VectorEventArgs e)

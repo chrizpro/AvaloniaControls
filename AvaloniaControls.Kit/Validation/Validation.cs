@@ -11,7 +11,7 @@ using AvaloniaControls.Kit.Controls;
 namespace AvaloniaControls.Kit.Validation;
 
 /// <summary>When a field checks itself.</summary>
-/// <remarks>The names follow VeeValidate's interaction modes, which most people who have built a form will recognise.</remarks>
+/// <remarks>Chooses when a field checks itself: eagerly, on every change, on commit, or only when asked.</remarks>
 public enum ValidationMode
 {
     /// <summary>
@@ -93,6 +93,14 @@ public static class Validation
     public static readonly AttachedProperty<bool> IsDirtyProperty =
         AvaloniaProperty.RegisterAttached<Control, Control, bool>("IsDirty");
 
+    /// <summary>Defines the Validation.IsValid attached property: whether the field passes its synchronous rules right now, shown or not.</summary>
+    public static readonly AttachedProperty<bool> IsValidProperty =
+        AvaloniaProperty.RegisterAttached<Control, Control, bool>("IsValid", true);
+
+    /// <summary>Defines the Validation.DependsOn attached property: other fields this field's rules read.</summary>
+    public static readonly AttachedProperty<string?> DependsOnProperty =
+        AvaloniaProperty.RegisterAttached<Control, Control, string?>("DependsOn");
+
     private static readonly AttachedProperty<FieldValidator?> ValidatorProperty =
         AvaloniaProperty.RegisterAttached<Control, Control, FieldValidator?>("Validator");
 
@@ -158,6 +166,59 @@ public static class Validation
     /// <summary>Whether the field's value has changed.</summary>
     public static bool GetIsDirty(Control control) => control.GetValue(IsDirtyProperty);
 
+    /// <summary>
+    /// Whether the field passes its synchronous rules right now, without having shown anything. False for a required field
+    /// that is still empty, while <see cref="GetError"/> is still null: use it to enable a Submit button.
+    /// </summary>
+    public static bool GetIsValid(Control control) => control.GetValue(IsValidProperty);
+
+    /// <summary>Gets the other fields this field's rules read.</summary>
+    public static string? GetDependsOn(Control control) => control.GetValue(DependsOnProperty);
+
+    /// <summary>
+    /// Names the other fields that a rule written as a function reads, separated by commas, so this field is checked again
+    /// when one of them changes. The built-in rules that name another field need no help.
+    /// </summary>
+    public static void SetDependsOn(Control control, string? value) => control.SetValue(DependsOnProperty, value);
+
+    /// <summary>
+    /// Finds another field by name: in the same <see cref="Form"/>, matching its <c>Name</c>, <see cref="NameProperty"/> or label
+    /// without regard to case, or else any control of that <c>Name</c> in the same XAML name scope.
+    /// </summary>
+    public static Control? FindField(Control from, string name)
+    {
+        if (from.FindLogicalAncestorOfType<Form>() is { } form)
+        {
+            // A field the form knows, or any control in it by name: the one read may have no rules of its own.
+            if (form.GetField(name) is { } field)
+            {
+                return field;
+            }
+
+            if (form.GetLogicalDescendants().OfType<Control>().FirstOrDefault(c => string.Equals(c.Name, name, StringComparison.OrdinalIgnoreCase)) is { } named)
+            {
+                return named;
+            }
+        }
+
+        for (var element = (StyledElement?)from; element is not null; element = element.Parent)
+        {
+            if (NameScope.GetNameScope(element)?.Find<Control>(name) is { } found)
+            {
+                return found;
+            }
+        }
+
+        return null;
+    }
+
+    /// <summary>The name a field goes by in messages: its <see cref="NameProperty"/>, its label, or its <c>Name</c>.</summary>
+    public static string DisplayName(Control control) =>
+        GetName(control)
+        ?? (AvaloniaPropertyRegistry.Instance.FindRegistered(control, "Label") is { } label ? control.GetValue(label) as string : null)
+        ?? (string.IsNullOrEmpty(control.Name) ? null : control.Name)
+        ?? "This field";
+
     /// <summary>Adds rules to a field from code.</summary>
     public static T AddRules<T>(T control, params ValidationRule[] rules) where T : Control
     {
@@ -172,7 +233,7 @@ public static class Validation
     /// <summary>Checks a field's rules now, waiting for any asynchronous ones, and shows the result.</summary>
     public static Task<bool> ValidateAsync(Control control) => Ensure(control)?.RunAsync() ?? Task.FromResult(true);
 
-    /// <summary>Clears a field's message and forgets that it was touched or changed.</summary>
+    /// <summary>Clears a field's message and forgets that it was touched or changed. Its current value becomes the one it is compared with from now on.</summary>
     public static void Reset(Control control) => control.GetValue(ValidatorProperty)?.Reset();
 
     /// <summary>The value a field is judged on.</summary>
@@ -182,12 +243,18 @@ public static class Validation
     /// <summary>Which property holds a control's value: the override if set, otherwise the one its type is for.</summary>
     public static AvaloniaProperty? ResolveValueProperty(Control control) => GetValueProperty(control) ?? control switch
     {
+        Autocomplete => Autocomplete.SelectedItemProperty,
+        TreeSelect => TreeSelect.SelectedKeyProperty,
+        Controls.Slider { IsRange: true } => Controls.Slider.RangeProperty,
+        DateRangeField => DateRangeField.ValueProperty,
+        TimeRangeField => TimeRangeField.ValueProperty,
+        DateTimeRangeField => DateTimeRangeField.ValueProperty,
         NumericField => NumericField.ValueProperty,
         RichTextEditor => RichTextEditor.TextProperty,
         TextBox => TextBox.TextProperty,
         FileUpload => null,
         PickList => PickList.TargetItemsProperty,
-        DateField => DateField.SelectedDateProperty,
+        DateTimeField => DateTimeField.SelectedDateProperty,
         TimeField => TimeField.SelectedTimeProperty,
         ColorField => ColorField.ColorProperty,
         Rating => Rating.ValueProperty,
@@ -198,7 +265,16 @@ public static class Validation
     };
 
     internal static object? ReadFieldValue(Control control) =>
-        control is FileUpload upload ? upload.Files : ReadValue(control);
+        GetValueProperty(control) is not null ? ReadValue(control) : control switch
+        {
+            FileUpload upload => upload.Files,
+            DateRangeField { Value.Start: null, Value.End: null } => null,
+            TimeRangeField { Value.Start: null, Value.End: null } => null,
+            DateTimeRangeField { Value.Start: null, Value.End: null } => null,
+            Autocomplete { IsMultiple: true } select => select.SelectedItems,
+            TreeSelect { SelectionMode: not HierarchySelectionMode.Single } tree => tree.Model.SelectedKeys,
+            _ => ReadValue(control),
+        };
 
     internal static FieldValidator? GetValidator(Control control) => control.GetValue(ValidatorProperty);
 
@@ -234,6 +310,14 @@ internal sealed class FieldValidator
     private CancellationTokenSource? _pending;
     private Form? _form;
 
+    // What the field held when it joined its form, or was last reset: what "changed" is measured against.
+    private object? _baseline;
+    private object? _baselineValue;
+    private bool _hasBaseline;
+
+    // A message the application put on the field, such as one from a server. It stays until the value changes.
+    private string? _server;
+
     public FieldValidator(Control control)
     {
         _control = control;
@@ -259,6 +343,14 @@ internal sealed class FieldValidator
         {
             pickList.Moved += (_, _) => OnValueChanged();
         }
+        else if (control is Autocomplete select)
+        {
+            select.SelectedItems.CollectionChanged += (_, _) => { if (select.IsMultiple) OnValueChanged(); };
+        }
+        else if (control is TreeSelect tree)
+        {
+            tree.SelectionChanged += (_, _) => OnValueChanged();
+        }
 
         if (((ILogical)control).IsAttachedToLogicalTree)
         {
@@ -270,19 +362,25 @@ internal sealed class FieldValidator
 
     public string? Error => Validation.GetError(_control);
 
-    public string FieldName =>
-        Validation.GetName(_control)
-        ?? (AvaloniaPropertyRegistry.Instance.FindRegistered(_control, "Label") is { } label ? _control.GetValue(label) as string : null)
-        ?? (string.IsNullOrEmpty(_control.Name) ? null : _control.Name)
-        ?? "This field";
+    public string FieldName => Validation.DisplayName(_control);
+
+    // The message the synchronous rules have for the value as it is now, whether or not it is shown.
+    public string? SilentError { get; private set; }
 
     public bool Run(bool immediate, bool startAsync = true)
+    {
+        var result = RunCore(immediate, startAsync);
+        Refresh();
+        return result;
+    }
+
+    private bool RunCore(bool immediate, bool startAsync)
     {
         _pending?.Cancel();
 
         var context = new ValidationContext(Validation.ReadFieldValue(_control), _control, FieldName);
         var rules = Validation.GetRules(_control).ToList();
-        WatchDependencies(rules);
+        WatchDependencies();
 
         foreach (var rule in rules.Where(r => r is not AsyncValidationRule))
         {
@@ -294,7 +392,12 @@ internal sealed class FieldValidator
         }
 
         var asyncRules = rules.OfType<AsyncValidationRule>().ToList();
-        Show(null);
+        Show(_server);
+
+        if (_server is not null)
+        {
+            return false;
+        }
 
         if (startAsync && asyncRules.Count > 0)
         {
@@ -302,6 +405,103 @@ internal sealed class FieldValidator
         }
 
         return true;
+    }
+
+    // Checks the synchronous rules without showing anything, so a form can know whether it is valid before
+    // any field has been left.
+    public void Refresh()
+    {
+        var context = new ValidationContext(Validation.ReadFieldValue(_control), _control, FieldName);
+        SilentError = Validation.GetRules(_control).Where(r => r is not AsyncValidationRule).Select(r => r.Check(context)).FirstOrDefault(m => m is not null);
+        _control.SetValue(Validation.IsValidProperty, SilentError is null && Error is null);
+        WatchDependencies();
+        _form?.OnFieldValidityChanged();
+    }
+
+    public bool DependsOn(Control other) => GetDependencies().Contains(other);
+
+    public IEnumerable<Control> GetDependencies()
+    {
+        foreach (var rule in Validation.GetRules(_control).ToList())
+        {
+            foreach (var other in rule.GetDependencies(_control))
+            {
+                yield return other;
+            }
+        }
+
+        foreach (var name in (Validation.GetDependsOn(_control) ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        {
+            if (Validation.FindField(_control, name) is { } other)
+            {
+                yield return other;
+            }
+        }
+    }
+
+    // A field this one reads has changed. Say so only if this one is already saying something, or the form
+    // has been submitted; otherwise just keep its validity up to date.
+    public void OnDependencyChanged()
+    {
+        if (Error is not null || _form?.HasSubmitted == true)
+        {
+            Run(immediate: true);
+        }
+        else
+        {
+            Refresh();
+        }
+    }
+
+    public void SetServerError(string? message)
+    {
+        _server = string.IsNullOrEmpty(message) ? null : message;
+        Show(_server);
+        Refresh();
+    }
+
+    public bool HasServerError => _server is not null;
+
+    // The value as a form reports it: collections that are edited in place are copied, so that a later edit
+    // is a difference from this and not the same object.
+    private static object? Snapshot(object? value) =>
+        value is string || value is not System.Collections.IEnumerable sequence ? value : sequence.Cast<object?>().ToList();
+
+    private static bool SameValue(object? left, object? right) =>
+        left is not string && right is not string && left is System.Collections.IEnumerable a && right is System.Collections.IEnumerable b
+            ? a.Cast<object?>().SequenceEqual(b.Cast<object?>())
+            : Equals(left, right);
+
+    // Takes the value as it is now as the one a field is compared with.
+    private void Rebaseline()
+    {
+        _baseline = Snapshot(Validation.ReadFieldValue(_control));
+        _baselineValue = Validation.ReadValue(_control);
+        _hasBaseline = true;
+    }
+
+    // Puts the value back as it was at the baseline. Only a value held in a property can be put back; a
+    // collection that is edited in place (files, a pick list) is left as it is.
+    public void Restore()
+    {
+        if (_hasBaseline && Validation.ResolveValueProperty(_control) is { } property &&
+            _baselineValue is not (System.Collections.IEnumerable and not string))
+        {
+            _control.SetCurrentValue(property, _baselineValue);
+        }
+
+        Reset();
+    }
+
+    // Sets the value, and makes it the baseline: the way a form is filled from a loaded record.
+    public void SetValueAsBaseline(object? value)
+    {
+        if (Validation.ResolveValueProperty(_control) is { } property)
+        {
+            _control.SetCurrentValue(property, value);
+        }
+
+        Reset();
     }
 
     public async Task<bool> RunAsync()
@@ -320,10 +520,13 @@ internal sealed class FieldValidator
     public void Reset()
     {
         _pending?.Cancel();
+        _server = null;
+        Rebaseline();
         _control.SetValue(Validation.IsTouchedProperty, false);
         _control.SetValue(Validation.IsDirtyProperty, false);
         _control.SetValue(Validation.IsValidatingProperty, false);
         Show(null);
+        Refresh();
     }
 
     private async Task<bool> RunAsyncRules(ValidationContext context, List<AsyncValidationRule> rules, bool debounce)
@@ -368,19 +571,19 @@ internal sealed class FieldValidator
         }
     }
 
-    // A confirmation field has to hear about changes to the field it matches, which may have no
-    // rules of its own and so would never say anything.
-    private void WatchDependencies(List<ValidationRule> rules)
+    // A field that reads another (a confirmation field, a date after another) has to hear about changes to it,
+    // or it keeps a message that is no longer true. The other may have no rules and so never say anything itself.
+    private void WatchDependencies()
     {
-        foreach (var other in rules.OfType<MatchesRule>().Select(rule => rule.FindOther(_control)).OfType<Control>())
+        foreach (var other in GetDependencies())
         {
             if (_dependencies.Add(other))
             {
                 other.PropertyChanged += (_, e) =>
                 {
-                    if (e.Property == Validation.ResolveValueProperty(other) && (Error is not null || _form?.HasSubmitted == true))
+                    if (e.Property == Validation.ResolveValueProperty(other))
                     {
-                        Run(immediate: true);
+                        OnDependencyChanged();
                     }
                 };
             }
@@ -430,7 +633,14 @@ internal sealed class FieldValidator
 
     private void OnValueChanged()
     {
-        _control.SetValue(Validation.IsDirtyProperty, true);
+        _control.SetValue(Validation.IsDirtyProperty, !_hasBaseline || !SameValue(_baseline, Validation.ReadFieldValue(_control)));
+
+        // A message from the server was about the old value.
+        if (_server is not null)
+        {
+            _server = null;
+            Show(null);
+        }
 
         // A choice — a selection, a checked box, a slider let go — is committed as it is made; text
         // is committed when the field is left.
@@ -449,6 +659,10 @@ internal sealed class FieldValidator
         if (run)
         {
             Run(immediate: false);
+        }
+        else
+        {
+            Refresh();
         }
 
         _form?.OnFieldValueChanged(this);
@@ -510,7 +724,14 @@ internal sealed class FieldValidator
     {
         Leave();
         _form = _control.FindLogicalAncestorOfType<Form>();
+
+        if (!_hasBaseline)
+        {
+            Rebaseline();
+        }
+
         _form?.Register(this);
+        Refresh();
     }
 
     private void Leave()

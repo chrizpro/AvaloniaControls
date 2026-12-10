@@ -26,7 +26,9 @@ public partial class DocsFigures
             Example("Vertical", Chart(new BarChart { Values = Revenue })),
             Example("Horizontal", Chart(new BarChart { Values = Revenue, Orientation = ChartOrientation.Horizontal })),
             Example("Negative values", Chart(new BarChart { Values = Margin, Minimum = -10, Maximum = 20 })),
-            Example("Square, narrow bars, no grid", Chart(new BarChart { Values = Revenue, BarCornerRadius = 0, BarWidthRatio = 0.35, ShowGridLines = false }))));
+            Example("Square, narrow bars, no grid", Chart(new BarChart { Values = Revenue, BarCornerRadius = 0, BarWidthRatio = 0.35, ShowGridLines = false })),
+            Example("Grouped series", Chart(new BarChart { Series = { new() { Values = Margin }, new() { Values = [8, 9, -4, 12, -7, 6] } } })),
+            Example("Positive and negative stacks", Chart(new BarChart { Layout = BarChartLayout.Stacked, Series = { new() { Values = Margin }, new() { Values = [8, 9, -4, 12, -7, 6] } } }))));
 
         Figure("histogram", theme, 760, () => Columns(2,
             Example("Touching bins", Chart(new Histogram { Values = Distribution })),
@@ -34,11 +36,21 @@ public partial class DocsFigures
 
         Figure("line-chart", theme, 760, () => Columns(2,
             Example("With markers", Chart(new LineChart { Values = Trend })),
-            Example("A thin line, no markers", Chart(new LineChart { Values = Trend, ShowMarkers = false, StrokeThickness = 2 }))));
+            Example("Dashed line, diamond markers", Chart(new LineChart { Values = Trend, StrokeDashArray = [4, 2], MarkerShape = ChartMarkerShape.Diamond })),
+            Example("Step after", Chart(new LineChart { Values = Trend, Interpolation = ChartInterpolation.StepAfter })),
+            Example("Step center, square markers", Chart(new LineChart { Values = Trend, Interpolation = ChartInterpolation.StepCenter, MarkerShape = ChartMarkerShape.Square })),
+            Example("Missing observations", Chart(new LineChart { Values = [12, 18, double.NaN, 26, 31, double.NaN, 38, 44] })),
+            Example("Connect across gaps", Chart(new LineChart { Values = [12, 18, double.NaN, 26, 31, double.NaN, 38, 44], SpanGaps = true })),
+            Example("Two series, shared scale", Chart(new LineChart { Series = { new() { Values = Trend }, new() { Values = [28, 22, 35, 18, 27, 31, 26, 40] } } })),
+            Example("Unequal series lengths", Chart(new LineChart { Series = { new() { Values = Trend }, new() { Values = [28, 22, 35, 18] } } }))));
 
         Figure("area-chart", theme, 760, () => Columns(2,
             Example("Default", Chart(new AreaChart { Values = Trend })),
-            Example("Fixed scale, fewer grid lines", Chart(new AreaChart { Values = Revenue, Minimum = 0, Maximum = 100, GridLineCount = 3 }))));
+            Example("Step center", Chart(new AreaChart { Values = Trend, Interpolation = ChartInterpolation.StepCenter })),
+            Example("Fill to zero, positive and negative", Chart(new AreaChart { Values = Margin, Minimum = -10, Maximum = 20, Baseline = 0 })),
+            Example("Separate fills across gaps", Chart(new AreaChart { Values = [12, 18, double.NaN, 26, 31, double.NaN, 38, 44] })),
+            Example("Overlapping series", Chart(new AreaChart { Series = { new() { Values = Trend }, new() { Values = [28, 22, 35, 18, 27, 31, 26, 40] } } })),
+            Example("Stepped comparison", Chart(new AreaChart { Interpolation = ChartInterpolation.StepAfter, Series = { new() { Values = Trend }, new() { Values = [28, 22, 35, 18, 27, 31, 26, 40] } } }))));
 
         Figure("pie-chart", theme, 760, () => Columns(2,
             Example("Pie", Chart(new PieChart { Values = Share })),

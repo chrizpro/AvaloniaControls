@@ -12,9 +12,9 @@
                 </kit:Validation.Rules>
             </kit:TextField>
             <TextBlock Name="Checking" Text="Checking…" IsVisible="{Binding #Email.(kit:Validation.IsValidating)}" />
-            <kit:PasswordField Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
-            <kit:PasswordField Name="Confirm" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
-            <kit:TextField Name="Postcode" Label="Postcode" kit:Validation.Rule="pattern:\d{5}" kit:Validation.Mode="Aggressive" />
+            <kit:TextField IsPassword="True" Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+            <kit:TextField IsPassword="True" Name="Confirm" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+            <kit:TextField Name="zipCode" Label="ZIP code" kit:Validation.Rule="pattern:\d{5}" kit:Validation.Mode="Aggressive" />
             <kit:CheckBox Name="Terms" Content="I agree to the terms" kit:Validation.Rule="required" kit:Validation.Name="The terms" />
             <kit:ValidationMessage For="{Binding #Terms}" />
             <kit:ValidationSummary />

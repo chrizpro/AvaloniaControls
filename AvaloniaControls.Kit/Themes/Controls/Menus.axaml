@@ -319,7 +319,7 @@
                 </StackPanel>
             </ControlTemplate>
         </Setter>
-        <Style Selector="^:labelled /template/ Border#PART_Label"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:labeled /template/ Border#PART_Label"><Setter Property="IsVisible" Value="True" /></Style>
         <Style Selector="^:pointerover /template/ Border#PART_State"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
         <Style Selector="^:pressed /template/ Border#PART_State"><Setter Property="Background" Value="{DynamicResource KitBrushPressed}" /></Style>
         <Style Selector="^:focus-visible /template/ Border#PART_Round"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>

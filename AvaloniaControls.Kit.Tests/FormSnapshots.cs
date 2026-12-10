@@ -23,10 +23,10 @@ public class FormSnapshots
                     new TextField { Width = 280, Label = "Name", Text = "Ada Lovelace", HelperText = "Shown to your team." },
                     new TextField { Width = 280, Label = "Email", Text = "not-an-email", ErrorText = "Enter a valid email address." },
                     new TextArea { Width = 280, Label = "Notes", Text = "Deployment notes." },
-                    new PasswordField { Width = 280, Label = "Password", Text = "secret" },
+                    new TextField { IsPassword = true, Width = 280, Label = "Password", Text = "secret" },
                     new SearchBar { Width = 280, Text = "Query" },
                     new NumericField { Width = 180, Label = "Quantity", Value = 2, Minimum = 1, Maximum = 10 },
-                    new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 10, Children = { new Switch { IsChecked = true }, new SegmentedButton { Content = "Grid", IsChecked = true }, new SegmentedButton { Content = "List" } } },
+                    new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 10, Children = { new Switch { IsChecked = true }, new SegmentedControl { ItemsSource = new[] { "Grid", "List" }, SelectedIndex = 0, Width = 180 } } },
                 },
             });
     }

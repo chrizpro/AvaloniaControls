@@ -4,7 +4,12 @@
         <OutputType>Exe</OutputType>
         <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
         <Nullable>enable</Nullable>
-        <InvariantGlobalization>true</InvariantGlobalization>
+        <InvariantGlobalization>false</InvariantGlobalization>
+    </PropertyGroup>
+
+    <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+        <!-- The opt-in Inspector serializes diagnostic shapes from the running app. -->
+        <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
     </PropertyGroup>
 
     <ItemGroup>
@@ -13,5 +18,7 @@
 
     <ItemGroup>
         <ProjectReference Include="..\AvaloniaControls\AvaloniaControls.csproj"/>
+        <ProjectReference Include="../AvaloniaControls.Inspector/AvaloniaControls.Inspector.csproj" Condition="'$(Configuration)' == 'Debug'" />
+        <Compile Include="../AvaloniaControls.Desktop/PlaygroundInspectorContext.cs" Link="PlaygroundInspectorContext.cs" Condition="'$(Configuration)' == 'Debug'" />
     </ItemGroup>
 </Project>

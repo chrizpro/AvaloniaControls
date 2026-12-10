@@ -18,10 +18,12 @@ and read with the usual `Get…`/`Set…` pair.
   { name: 'Error', type: 'string?', default: 'null', summary: 'The current message, or null when the field is valid or has not been checked. Maintained by the library.' },
   { name: 'IsValidating', type: 'bool', default: 'false', summary: 'True while an asynchronous rule on the field is waiting. Maintained by the library.' },
   { name: 'IsTouched', type: 'bool', default: 'false', summary: 'True once the field has had focus and lost it. Maintained by the library.' },
-  { name: 'IsDirty', type: 'bool', default: 'false', summary: 'True once the value has changed. Maintained by the library.' },
+  { name: 'IsDirty', type: 'bool', default: 'false', summary: 'True while the value differs from the one the field started with. Maintained by the library.' },
+  { name: 'IsValid', type: 'bool', default: 'true', summary: 'Whether the field passes its synchronous rules right now, shown or not. Maintained by the library.' },
+  { name: 'DependsOn', type: 'string?', default: 'null', summary: 'Names, separated by commas, of other fields a function rule reads, so this field is checked again when one changes.' },
 ]" />
 
-The last four are written by the library. Read and bind to them; do not set them.
+Error, IsValidating, IsTouched, IsDirty and IsValid are written by the library. Read and bind to them; do not set them.
 
 The `invalid` style class is also maintained: it is present on a field exactly while `Error` is not
 null.
@@ -39,10 +41,14 @@ null.
   { name: 'GetError(control)', type: 'string?', summary: 'The current message.' },
   { name: 'GetIsValidating(control)', type: 'bool', summary: 'Whether an asynchronous rule is waiting.' },
   { name: 'GetIsTouched(control)', type: 'bool', summary: 'Whether the field has been left.' },
-  { name: 'GetIsDirty(control)', type: 'bool', summary: 'Whether the value has changed.' },
+  { name: 'GetIsDirty(control)', type: 'bool', summary: 'Whether the value differs from its starting value.' },
+  { name: 'GetIsValid(control)', type: 'bool', summary: 'Whether the synchronous rules pass right now, without anything having been shown.' },
+  { name: 'GetDependsOn(control) / SetDependsOn(control, names)', type: 'string? / void', summary: 'Reads or sets the other fields a function rule reads.' },
+  { name: 'FindField(control, name)', type: 'Control?', summary: 'Finds another field by Name, Validation.Name or label in the same Form, then by Name in the form, then in the XAML name scope.' },
+  { name: 'DisplayName(control)', type: 'string', summary: 'The name messages use for the control.' },
   { name: 'Validate(control)', type: 'bool', summary: 'Checks the synchronous rules now, whatever the mode, and shows the result. Asynchronous rules are started, without the debounce, and not awaited. Returns whether the synchronous rules pass; true for a control with no rules.' },
   { name: 'ValidateAsync(control)', type: 'Task<bool>', summary: 'As Validate, but waits for the asynchronous rules and returns whether all of them pass.' },
-  { name: 'Reset(control)', type: 'void', summary: 'Clears the message and forgets that the field was touched or changed. Cancels a check that is waiting.' },
+  { name: 'Reset(control)', type: 'void', summary: 'Clears the message and forgets that the field was touched or changed, and takes its current value as the starting value. Cancels a check that is waiting.' },
   { name: 'ReadValue(control)', type: 'object?', summary: 'The value the rules would be given: the resolved property, or null if the control type is not mapped.' },
   { name: 'ResolveValueProperty(control)', type: 'AvaloniaProperty?', summary: 'The property that holds the value: ValueProperty if set, otherwise the one the control type is for.' },
 ]" />
@@ -55,19 +61,19 @@ null.
 | --- | --- |
 | `NumericField` | `Value` |
 | `RichTextEditor` | `Text` |
-| `TextBox` and everything derived (`TextField`, `TextArea`, `PasswordField`, `SearchBar`, `PinField`) | `Text` |
+| `TextBox` and everything derived (`TextField`, `TextArea`, `SearchBar`, `OtpField`) | `Text` |
 | `FileUpload` | none: the list of files is read directly |
 | `PickList` | `TargetItems` |
-| `DateField` / `TimeField` / `ColorField` | `SelectedDate` / `SelectedTime` / `Color` |
+| `DateTimeField` / `TimeField` / `ColorField` | `SelectedDate` / `SelectedTime` / `Color` |
 | `Rating` | `Value` |
-| `ToggleButton` and everything derived (`CheckBox`, `Switch`, `Chip`, `SegmentedButton`) | `IsChecked` |
-| `RangeBase` and everything derived (`Slider`, `Stepper`, `Dial`) | `Value` |
+| `ToggleButton` and everything derived (`CheckBox`, `Switch`, `Chip`) | `IsChecked` |
+| `RangeBase` and everything derived (`Slider`, `Dial`) | `Value` |
 | `SelectingItemsControl` and everything derived (`Dropdown`, `SegmentedControl`, `Tabs`) | `SelectedItem` |
 | anything else | none: set `ValueProperty` |
 
 The table is checked top to bottom, so `NumericField` (a `TextBox`) is judged on `Value`, not `Text`.
 
-## Behaviours worth knowing
+## Behaviors worth knowing
 
 - **Setting `Rules` or `Rule` makes the control a field.** A control with neither is invisible to
   validation and to any `Form`.
@@ -77,7 +83,7 @@ The table is checked top to bottom, so `NumericField` (a `TextBox`) is judged on
 - **`Mode` is inherited**, so `SetMode(form, …)` covers every field inside the form. A field's own
   value wins over an inherited one.
 - **The message is written to the control `ErrorText`** when it has one (the text field family,
-  `Dropdown`, `Slider`, `RichTextEditor`, the date, time and colour fields), at a lower priority than
+  `Dropdown`, `Slider`, `RichTextEditor`, the date, time and color fields), at a lower priority than
   a value you set; otherwise to `DataValidationErrors`. See [Messages and styling](/validation/messages).
 
 ## Example

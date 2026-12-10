@@ -27,7 +27,7 @@
     <Style Selector="^:has-header /template/ ContentPresenter#PART_Header"><Setter Property="IsVisible" Value="True" /></Style>
   </ControlTheme>
 
-  <ControlTheme x:Key="{x:Type kit:ListRow}" TargetType="kit:ListRow">
+  <ControlTheme x:Key="{x:Type kit:ListItem}" TargetType="kit:ListItem">
     <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
     <Setter Property="MinHeight" Value="52" />
     <Setter Property="Padding" Value="14,10" />
@@ -45,8 +45,12 @@
                          Foreground="{DynamicResource KitBrushForegroundMuted}"
                          FontSize="{DynamicResource KitFontSizeSm}" IsVisible="False" />
             </StackPanel>
-            <ContentPresenter Name="PART_Trailing" Grid.Column="2" Content="{TemplateBinding TrailingContent}" ContentTemplate="{TemplateBinding TrailingContentTemplate}"
-                              VerticalAlignment="Center" IsVisible="False" />
+            <!-- The trailing edge shows one of three things: trailing content, custom value content, or the text value. -->
+            <Panel Grid.Column="2" VerticalAlignment="Center">
+              <TextBlock Name="PART_ValueText" Text="{TemplateBinding Value}" Foreground="{DynamicResource KitBrushForegroundMuted}" />
+              <ContentPresenter Name="PART_ValueContent" Content="{TemplateBinding ValueContent}" ContentTemplate="{TemplateBinding ValueContentTemplate}" IsVisible="False" />
+              <ContentPresenter Name="PART_Trailing" Content="{TemplateBinding TrailingContent}" ContentTemplate="{TemplateBinding TrailingContentTemplate}" IsVisible="False" />
+            </Panel>
           </Grid>
         </Border>
         <Border Name="PART_Divider" Grid.Row="1" Height="1" Margin="{TemplateBinding DividerInset}" Background="{DynamicResource KitBrushOutline}" IsVisible="False" />
@@ -60,6 +64,8 @@
     <Style Selector="^:has-leading /template/ ContentPresenter#PART_Leading, ^:has-trailing /template/ ContentPresenter#PART_Trailing, ^:has-supporting /template/ TextBlock#PART_Supporting, ^:divided /template/ Border#PART_Divider">
       <Setter Property="IsVisible" Value="True" />
     </Style>
+    <Style Selector="^:custom-value /template/ ContentPresenter#PART_ValueContent"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:custom-value /template/ TextBlock#PART_ValueText, ^:has-trailing /template/ TextBlock#PART_ValueText, ^:has-trailing /template/ ContentPresenter#PART_ValueContent"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="^:pointerover /template/ Border#PART_Root">
       <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
     </Style>

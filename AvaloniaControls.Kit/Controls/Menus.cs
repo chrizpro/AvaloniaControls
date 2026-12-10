@@ -219,7 +219,7 @@ public enum SpeedDialDirection
 /// </summary>
 [TemplatePart("PART_Trigger", typeof(Avalonia.Controls.Button))]
 [PseudoClasses(":open", ":up", ":down", ":left", ":right", ":horizontal")]
-public class SpeedDial : ItemsControl
+public partial class SpeedDial : ItemsControl
 {
     /// <summary>Defines the <see cref="IsOpen"/> property.</summary>
     public static readonly StyledProperty<bool> IsOpenProperty =
@@ -242,6 +242,7 @@ public class SpeedDial : ItemsControl
     /// <summary>Creates a <see cref="SpeedDial"/>.</summary>
     public SpeedDial()
     {
+        InitializeDialDepth();
         AddHandler(Avalonia.Controls.Button.ClickEvent, OnActionClick, RoutingStrategies.Bubble);
         Sync();
     }
@@ -302,6 +303,7 @@ public class SpeedDial : ItemsControl
     {
         base.OnApplyTemplate(e);
         _trigger = e.NameScope.Find<Avalonia.Controls.Button>("PART_Trigger");
+        UpdateDialIcon();
     }
 
     /// <inheritdoc />
@@ -309,6 +311,7 @@ public class SpeedDial : ItemsControl
     {
         base.OnKeyDown(e);
 
+        if (!e.Handled && MoveActionFocus(e)) { e.Handled = true; return; }
         if (e.Key == Key.Escape && IsOpen)
         {
             Close();
@@ -322,6 +325,7 @@ public class SpeedDial : ItemsControl
     {
         base.OnPropertyChanged(change);
 
+        if (change.Property == IconProperty || change.Property == OpenIconProperty || change.Property == IsOpenProperty) UpdateDialIcon();
         if (change.Property == IsOpenProperty || change.Property == DirectionProperty)
         {
             Sync();
@@ -357,7 +361,7 @@ public class SpeedDial : ItemsControl
 }
 
 /// <summary>One action of a <see cref="SpeedDial"/>: a small round button with a label beside it.</summary>
-[PseudoClasses(":labelled")]
+[PseudoClasses(":labeled")]
 public class SpeedDialAction : Avalonia.Controls.Button
 {
     /// <summary>Defines the <see cref="Icon"/> property.</summary>
@@ -377,5 +381,5 @@ public class SpeedDialAction : Avalonia.Controls.Button
     // A label beside each button reads well in a column; in a row the labels would collide, so the
     // content is left to be a tooltip.
     internal void Sync(SpeedDialDirection direction) =>
-        PseudoClasses.Set(":labelled", direction is SpeedDialDirection.Up or SpeedDialDirection.Down && Content is not null);
+        PseudoClasses.Set(":labeled", direction is SpeedDialDirection.Up or SpeedDialDirection.Down && Content is not null);
 }

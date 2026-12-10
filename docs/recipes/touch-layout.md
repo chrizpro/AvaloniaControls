@@ -14,12 +14,12 @@ wide tablet may still use touch.
 
     <kit:TextField Label="Display name" Text="{Binding DisplayName, Mode=TwoWay}" />
 
-    <kit:SettingsRow Content="Notifications"
+    <kit:ListItem Content="Notifications"
                      SupportingText="Updates about the projects you follow.">
-      <kit:SettingsRow.ValueContent>
+      <kit:ListItem.ValueContent>
         <kit:Switch IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
-      </kit:SettingsRow.ValueContent>
-    </kit:SettingsRow>
+      </kit:ListItem.ValueContent>
+    </kit:ListItem>
 
     <WrapPanel>
       <kit:Button Content="Cancel" Variant="Outlined" Margin="0,0,8,8" />
@@ -64,4 +64,4 @@ the focused field and primary action remain reachable by scrolling. Leave explan
 instead of putting essential instructions in a hover tooltip.
 
 Related: [Adaptive axis](/guide/adaptive), [Settings form](/recipes/settings-form),
-[Settings row](/components/settings-row).
+[List](/components/list#a-value-for-settings).

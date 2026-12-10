@@ -43,10 +43,10 @@ public class FeedbackSnapshots
                 {
                     new ListItem { LeadingContent = "●", Content = "Notifications", SupportingText = "Manage alerts and notification preferences.", TrailingContent = "›" },
                     new Divider(),
-                    new SettingsRow { Content = "Appearance", SupportingText = "Use your device preference.", Value = "System" },
+                    new ListItem { Content = "Appearance", SupportingText = "Use your device preference.", Value = "System" },
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { new TextBlock { Text = "Messages" }, new Badge { Content = "3" }, new Badge { IsDot = true } } },
-                    new LinearProgress { Value = 65 },
-                    new Snackbar { IsOpen = true, Content = "Message archived", ActionText = "Undo" },
+                    new Progress { Value = 65 },
+                    new Alert { Presentation = AlertPresentation.Snackbar, Content = "Message archived", ActionText = "Undo" },
                     new Tooltip { Content = "Helpful context", HorizontalAlignment = HorizontalAlignment.Left },
                 },
             });

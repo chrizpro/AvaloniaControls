@@ -63,7 +63,7 @@ public class ThirdDepthBatchTests
             Assert.True(Part<ContentPresenter>(alert, "PART_Action").IsVisible);
             alert.ShowIcon = false;
             Assert.False(Part<ContentPresenter>(alert, "PART_CustomIcon").IsVisible);
-            Assert.False(alert.IsDismissed);
+            Assert.True(alert.IsOpen);
         });
     }
 
@@ -84,9 +84,21 @@ public class ThirdDepthBatchTests
     }
 
     [AvaloniaFact]
+    public void A_single_choice_autocomplete_shows_the_label_of_an_assigned_item()
+    {
+        var field = new KControl.Autocomplete { ItemsSource = new[] { "Alex", "Morgan" } };
+
+        field.SelectedItem = "Morgan";
+        Assert.Equal("Morgan", field.QueryText);
+
+        field.SelectedItem = null;
+        Assert.Equal("", field.QueryText);
+    }
+
+    [AvaloniaFact]
     public void Linear_progress_formats_percentage_and_customizes_track()
     {
-        var progress = new KControl.LinearProgress { Value = 25, ValueFormat = "{0:0.0}% complete", TrackBrush = Brushes.Red, IsIndeterminate = true, IsAnimationEnabled = false };
+        var progress = new KControl.Progress { Value = 25, ValueFormat = "{0:0.0}% complete", TrackBrush = Brushes.Red, IsIndeterminate = true, IsAnimationEnabled = false };
         WithWindow(progress, () =>
         {
             Assert.Contains("complete", progress.ValueText);
@@ -101,11 +113,11 @@ public class ThirdDepthBatchTests
     [AvaloniaFact]
     public void Ring_determinate_arc_clamps_values_and_disables_rotation()
     {
-        var ring = new ProgressRing { IsIndeterminate = false, Value = 25 };
+        var ring = new KControl.Progress { Variant = KControl.ProgressVariant.Circular, IsIndeterminate = false, Value = 25 };
         WithWindow(ring, () =>
         {
             Assert.Equal(90, ring.SweepAngle);
-            Assert.Equal(90, Part<Avalonia.Controls.Shapes.Arc>(ring, "PART_Arc").SweepAngle);
+            Assert.Equal(90, Part<Avalonia.Controls.Shapes.Arc>(ring, "PART_ArcFill").SweepAngle);
             Assert.DoesNotContain(":spinning", ring.Classes);
             ring.Value = 200;
             Assert.Equal(100, ring.Value);
@@ -197,14 +209,14 @@ public class ThirdDepthBatchTests
             Assert.Same(LabelTemplate, Part<ContentPresenter>(item, "PART_Leading").ContentTemplate);
             Assert.Same(LabelTemplate, Part<ContentPresenter>(item, "PART_Trailing").ContentTemplate);
             item.IsDense = true;
-            Assert.Equal(44, item.MinHeight);
+            Assert.Equal(40, item.MinHeight);
         });
     }
 
     [AvaloniaFact]
     public void Settings_row_custom_value_and_trailing_content_replace_text()
     {
-        var row = new KControl.SettingsRow { Content = "Notifications", Value = "Enabled", ValueContent = "Custom", ValueContentTemplate = LabelTemplate, LeadingContent = "Icon" };
+        var row = new KControl.ListItem { Content = "Notifications", Value = "Enabled", ValueContent = "Custom", ValueContentTemplate = LabelTemplate, LeadingContent = "Icon" };
         WithWindow(row, () =>
         {
             Assert.True(Part<ContentPresenter>(row, "PART_ValueContent").IsVisible);

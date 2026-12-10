@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 // Compact member reference. Entries stay beside the explanatory prose so the docs can describe
 // intent rather than reproduce XML comments; `kind` gives properties, methods, commands and events
 // the vocabulary they actually use.
@@ -24,6 +25,14 @@ const headings = {
   events: ['Event', 'Arguments', '', 'Description'],
   members: ['Member', 'Type', 'Default', 'Description'],
 } as const
+
+// API reference rows should be scannable by name even when the prose keeps related
+// declarations together in the source document.
+const orderedRows = computed(() =>
+  props.kind === 'properties' || props.kind === 'methods'
+    ? [...props.rows].sort((left, right) => left.name.localeCompare(right.name, undefined, { sensitivity: 'base' }))
+    : props.rows,
+)
 </script>
 
 <template>
@@ -38,7 +47,7 @@ const headings = {
         </tr>
       </thead>
       <tbody>
-        <tr v-for="row in rows" :key="row.name">
+        <tr v-for="row in orderedRows" :key="row.name">
           <td><code class="kit-api__name">{{ row.name }}</code></td>
           <td><code class="kit-api__type">{{ row.type }}</code></td>
           <td v-if="headings[props.kind][2]"><code class="kit-api__default">{{ row.default ?? '—' }}</code></td>

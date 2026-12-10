@@ -19,23 +19,23 @@ The depth pass was about that gap. The result is written down as five layers.
 | --- | --- | --- |
 | **Properties** | what is the state? | `IsOpen`, `SelectedItem`, `Detent` |
 | **Methods** | do something now | `Sheet.Close()`, `Form.Reset()` |
-| **Events** | something happened, or may I? | a cancellable `Closing` before `Closed` |
+| **Events** | something happened, or may I? | a cancelable `Closing` before `Closed` |
 | **Templates** | what does it look like? | a control theme, named template parts |
-| **Hooks** | where may behaviour change? | a virtual method at the decision point |
+| **Hooks** | where may behavior change? | a virtual method at the decision point |
 
 The sentence that came out of it: *properties are nouns and adjectives, methods are verbs, events say
-what happened, templates say what is rendered, virtual methods define where behaviour may change.*
+what happened, templates say what is rendered, virtual methods define where behavior may change.*
 The longer version is the [API design](/guide/api-design) page.
 
 ## Why a method and not a property
 
-The recurring mistake is modelling an action as state. `IsOpen = true` is fine when something *binds*
+The recurring mistake is modeling an action as state. `IsOpen = true` is fine when something *binds*
 to it. It is the wrong tool when the caller wants to open the sheet and learn whether it opened,
 because a guard vetoed it. A method can return that; a property setter cannot. So `Open` and `Close`
 exist, return whether they happened, and the property follows.
 
-The same reasoning put cancellable events in front of the ones that report: a `Closing` that can be
-cancelled, then a `Closed` that cannot.
+The same reasoning put cancelable events in front of the ones that report: a `Closing` that can be
+canceled, then a `Closed` that cannot.
 
 ## Why some controls have no methods at all
 
@@ -47,7 +47,7 @@ better.
 
 The rule for adding a method is that the control **owns a semantic operation**: a sheet closes, a
 picker commits, a list loads more, a range steps. If it doesn't, the property section is the API, and
-that is stated on the page rather than apologised for.
+that is stated on the page rather than apologized for.
 
 ## Hooks, sparingly
 

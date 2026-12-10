@@ -52,6 +52,36 @@ public class DataGridTests
     private static string[] Names(KitDataGrid grid) => grid.View.Cast<Person>().Select(p => p.Name).ToArray();
 
     [AvaloniaFact]
+    public void Column_filters_combine_with_global_filters_and_survive_hiding()
+    {
+        var (grid, window) = Show();
+        grid.Columns[2].FilterText = "oslo";
+        grid.Columns[1].Filter = value => value is int age && age >= 40;
+        Assert.Equal(["Mara"], Names(grid));
+        grid.Columns[2].IsVisible = false;
+        Assert.Equal(["Mara"], Names(grid));
+        grid.FilterText = "Zofia";
+        Assert.Empty(grid.View);
+        grid.ClearFilters(); Assert.Equal(5, grid.ItemCount);
+        Assert.Null(grid.Columns[1].Filter); Assert.Null(grid.Columns[2].FilterText);
+        window.Close();
+    }
+
+    [AvaloniaFact]
+    public void Column_filters_reset_paging_and_clearing_preserves_sort()
+    {
+        var (grid, window) = Show();
+        grid.PageSize = 1; grid.PageIndex = 3;
+        grid.Sort(grid.Columns[1], DataGridSortDirection.Descending);
+        grid.Columns[2].FilterText = "Lisbon";
+        Assert.Equal(0, grid.PageIndex); Assert.Equal(2, grid.ItemCount);
+        Assert.Equal(["Callum"], Names(grid));
+        grid.ClearFilters(); Assert.Equal(5, grid.ItemCount);
+        Assert.Same(grid.Columns[1], grid.SortColumn);
+        window.Close();
+    }
+
+    [AvaloniaFact]
     public void Rows_keep_source_order_until_sorted()
     {
         var (grid, _) = Show();
@@ -413,7 +443,7 @@ public class DataGridTests
         Assert.Equal(["Mara", "Oslo"], Texts());
     }
 
-    [Fact]
+    [AvaloniaFact]
     public void Format_accepts_a_specifier_or_a_composite_string()
     {
         var column = new DataGridColumn { Format = "N1" };

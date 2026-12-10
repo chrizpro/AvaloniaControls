@@ -11,7 +11,7 @@ using Xunit;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>Behaviour of the sheet, including the drag that dismisses it.</summary>
+/// <summary>Behavior of the sheet, including the drag that dismisses it.</summary>
 public class SheetTests
 {
     [AvaloniaFact]

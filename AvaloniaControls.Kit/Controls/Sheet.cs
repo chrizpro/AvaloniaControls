@@ -81,7 +81,7 @@ public sealed class SheetClosedEventArgs(SheetCloseReason reason) : EventArgs
 [TemplatePart("PART_Panel", typeof(Border))]
 [TemplatePart("PART_Handle", typeof(Control))]
 [PseudoClasses(":open", ":dragging", ":has-title", ":detent-content", ":detent-half", ":detent-large")]
-public class Sheet : ContentControl
+public partial class Sheet : ContentControl
 {
     /// <summary>Defines the <see cref="IsOpen"/> property.</summary>
     public static readonly StyledProperty<bool> IsOpenProperty =
@@ -218,6 +218,7 @@ public class Sheet : ContentControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        _focusSurface = e.NameScope.Find<Control>("PART_Panel");
 
         _panel = e.NameScope.Find<Border>("PART_Panel");
 
@@ -285,6 +286,7 @@ public class Sheet : ContentControl
         if (open)
         {
             IsVisible = true;
+            BeginModalFocus();
             _restingOffset = 0;
             SetPanelOffset(0, animate: false);
 
@@ -300,7 +302,7 @@ public class Sheet : ContentControl
                     }
 
                     PseudoClasses.Set(":open", true);
-                    Focus();
+                    // ModalFocus chooses the configured target after layout.
 
                     if (!_reportedOpen)
                     {
@@ -313,6 +315,7 @@ public class Sheet : ContentControl
             return;
         }
 
+        EndModalFocus();
         PseudoClasses.Set(":open", false);
         PseudoClasses.Set(":dragging", false);
         SetPanelOffset(0, animate: false);

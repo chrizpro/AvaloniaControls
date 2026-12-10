@@ -16,11 +16,11 @@ public class FieldSnapshots
     {
         Capture(theme, "text-field", new TextField { Label = "Name", Text = "Ada Lovelace", HelperText = "Shown to your team", IsClearable = true });
         Capture(theme, "text-area", new TextArea { Label = "Release notes", Text = "Notify me when the deployment is complete." });
-        Capture(theme, "password-field", new PasswordField { Label = "Password", Text = "not-a-real-password" });
+        Capture(theme, "password-field", new TextField { IsPassword = true, Label = "Password", Text = "not-a-real-password" });
         Capture(theme, "search-bar", new SearchBar { Watermark = "Search projects", Text = "Avalonia" });
         Capture(theme, "numeric-field", new NumericField { Label = "Quantity", Value = 2, Minimum = 1, Maximum = 10 });
         Capture(theme, "switch", new Switch { Content = "Notifications", IsChecked = true });
-        Capture(theme, "segmented-button", new SegmentedButton { Content = "Grid", IsChecked = true });
+        Capture(theme, "segmented-control-field", new SegmentedControl { ItemsSource = new[] { "Grid", "List" }, SelectedIndex = 0, Width = 180 });
     }
 
     private static void Capture(string theme, string name, Control control) => SnapshotHarness.Capture(

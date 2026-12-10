@@ -1,5 +1,8 @@
 # Validation
 
+Part of [Extensions](/extensions/). Currently included in `AvaloniaControls.Kit`; separate NuGet packaging is planned.
+
+
 Rules you attach to any form control, a choice of when they run, and a `Form` that checks them all
 before it submits. It is deliberately small — no schema language, no plugin system — but it covers
 what most forms need: required fields, lengths, formats, ranges, a password and its confirmation, a
@@ -10,8 +13,8 @@ check that has to ask a server, and a summary of what is wrong.
     <StackPanel Spacing="14">
         <kit:ValidationSummary />
         <kit:TextField Label="Email" kit:Validation.Rule="required|email" />
-        <kit:PasswordField x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
-        <kit:PasswordField Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
+        <kit:TextField IsPassword="True" x:Name="Password" Label="Password" kit:Validation.Rule="required|min:12" />
+        <kit:TextField IsPassword="True" Label="Confirm password" kit:Validation.Rule="required|matches:Password" />
         <kit:CheckBox x:Name="Terms" Content="I agree to the terms" kit:Validation.Rule="required" />
         <kit:ValidationMessage For="{Binding #Terms}" />
         <kit:Button Content="Create account" Command="{Binding $parent[kit:Form].SubmitCommand}" />
@@ -52,7 +55,6 @@ control the library has never heard of by naming the property to read.
 
 <SectionCards :items="[
   { tag: 'Start', title: 'Getting started', text: 'One validated field, then a form, in four small steps.', link: '/validation/getting-started' },
-  { tag: 'Start', title: 'Coming from VeeValidate', text: 'The names you know, and what they are called here.', link: '/validation/veevalidate' },
   { tag: 'Concept', title: 'Rules', text: 'Every built-in rule, its short form, its wording, and a picture of it failing.', link: '/validation/rules' },
   { tag: 'Concept', title: 'Interaction modes', text: 'Eager, Aggressive, Lazy and Passive — when a field speaks up, and why Eager is the default.', link: '/validation/modes' },
   { tag: 'Concept', title: 'Messages and styling', text: 'Where a message appears, how fields are named, and how to style an invalid control.', link: '/validation/messages' },

@@ -64,6 +64,10 @@ const size = computed(() => {
 // A device frame keeps its own pixel size and is scaled down to fit the column. Scaling the frame
 // rather than resizing it is deliberate: the app inside still lays out at 390 CSS pixels, so what
 // you see is a phone rendered small, not a phone-shaped desktop window.
+// Properties, preview and code now stack, so a frame needs room for all three. A page's own height
+// is a minimum for a simple control, never less than this.
+const frameHeight = computed(() => Math.max(props.height, 700))
+
 const scale = computed(() => {
   if (!isDeviceFrame.value || !available.value) return 1
   return Math.min(1, available.value / (size.value.width + 24))
@@ -193,7 +197,7 @@ onUnmounted(() => {
       </button>
 
       <!-- Running on desktop: the app fills the column. -->
-      <div v-else-if="!isDeviceFrame" class="kit-example__fluid" :style="{ height: `${height}px` }">
+      <div v-else-if="!isDeviceFrame" class="kit-example__fluid" :style="{ height: `${frameHeight}px` }">
         <iframe :src="src" :title="`${example} example`" loading="lazy" />
       </div>
 

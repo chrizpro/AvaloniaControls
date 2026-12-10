@@ -10,11 +10,11 @@ change one rule without taking ownership of the whole control.
   <div class="kit-api-path__item" role="listitem"><strong>Methods</strong><span>immediate actions</span></div>
   <div class="kit-api-path__item" role="listitem"><strong>Events</strong><span>observable lifecycle</span></div>
   <div class="kit-api-path__item" role="listitem"><strong>Templates</strong><span>replaceable presentation</span></div>
-  <div class="kit-api-path__item" role="listitem"><strong>Hooks</strong><span>specialized behaviour</span></div>
+  <div class="kit-api-path__item" role="listitem"><strong>Hooks</strong><span>specialized behavior</span></div>
 </div>
 
 <p class="kit-principle">Properties are nouns and adjectives. Methods are verbs. Events say what
-happened. Templates say what is rendered. Virtual methods define where behaviour may change.</p>
+happened. Templates say what is rendered. Virtual methods define where behavior may change.</p>
 
 This is a direction for the library as well as a description of its strongest controls today. Not
 every control exposes every layer yet. A small value object may need only properties; a grid or
@@ -60,7 +60,7 @@ public void Open() => SetCurrentValue(IsOpenProperty, true);
 
 Setting `IsOpen`, calling `Open()`, pressing a template button, and executing a command should all
 enter the same internal state machine. They must not have subtly different focus, animation, or
-event behaviour.
+event behavior.
 
 ### When a method belongs
 
@@ -153,19 +153,19 @@ This keeps the API natural in XAML, code, compiled bindings, and AOT builds.
 
 ## Base classes model real families
 
-A public base class earns its place when derived controls share a semantic identity and a behavioural
+A public base class earns its place when derived controls share a semantic identity and a behavioral
 lifecycle—not merely a few property declarations.
 
 `PickerField`, for example, gives date and time fields the same supporting-text lifecycle. A future
 overlay base could coordinate opening, closing, focus, and dismissal for dialogs, sheets, and
-drawers. Those are behavioural families.
+drawers. Those are behavioral families.
 
 Cross-cutting features use composition when inheritance would discard a valuable framework base.
 `TextField`, `Dropdown`, and `Slider` cannot all inherit a common field class while also remaining a
 `TextBox`, `ComboBox`, and `Slider`. Shared Avalonia properties, an interface, and an internal helper
 can give them one field contract without fighting single inheritance.
 
-## Behaviour is replaceable at the decision point
+## Behavior is replaceable at the decision point
 
 An override should operate on the smallest semantic decision that remains coherent across mouse,
 keyboard, touch, automation, and programmatic use.
@@ -185,7 +185,7 @@ routes.
 
 ## Appearance remains lookless
 
-Control behaviour lives in C#. Default visual structure lives in a `ControlTheme`. Visual states are
+Control behavior lives in C#. Default visual structure lives in a `ControlTheme`. Visual states are
 published as pseudo-classes, and the smallest necessary set of named template parts connects the
 two.
 
@@ -198,7 +198,7 @@ Required parts are kept few because every required part constrains a replacement
 API depth does not mean every control receives an `Open`, `Close`, or `Commit` method. `Badge`,
 `Avatar`, `Divider`, `Tooltip`, `TopAppBar`, and `EmptyState` describe content or appearance; their
 useful extension surface is properties, content slots, themes, templates, and pseudo-classes.
-Likewise `CheckBox`, `RadioButton`, `Switch`, and `SegmentedButton` deliberately retain Avalonia's
+Likewise `CheckBox`, `RadioButton` and `Switch` deliberately retain Avalonia's
 native toggle, command, automation, and routed-event contracts instead of wrapping them in a second
 parallel lifecycle.
 
@@ -212,5 +212,5 @@ Kit controls are native Avalonia controls. Bindable state is expressed through A
 immediate actions through methods; bindable user actions through commands; and observable or
 interceptable lifecycle through events. Controls are visually lookless and expose content regions,
 data templates, control themes, documented template parts, and pseudo-classes. Public base classes
-model genuine behavioural families, while optional capabilities are composed through templates,
+model genuine behavioral families, while optional capabilities are composed through templates,
 delegates, and strategy interfaces.

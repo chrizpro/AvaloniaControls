@@ -1,6 +1,7 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:docs="using:AvaloniaControls.Docs"
              xmlns:vm="clr-namespace:AvaloniaControls.ViewModels.Docs"
              x:Class="AvaloniaControls.Views.Docs.MorePageView"
              x:DataType="vm:MorePageViewModel">
@@ -39,20 +40,20 @@
           </kit:Accordion>
           <CheckBox Content="Allow multiple open panels" IsChecked="{Binding AllowMultiple}" />
           <TextBlock Text="Panel spacing" /><Slider Minimum="0" Maximum="24" Value="{Binding AccordionSpacing}" />
-          <TextBlock Text="Expanded index (-1 closes all)" /><kit:Stepper Minimum="-1" Maximum="2" Value="{Binding ExpandedIndex}" />
+          <TextBlock Text="Expanded index (-1 closes all)" /><kit:NumericField ShowStepButtons="True" IsTextEditable="False" Minimum="-1" Maximum="2" Value="{Binding ExpandedIndex}" />
         </StackPanel>
       </Border>
 
-      <Border Classes="surface" Width="420" IsVisible="{Binding ShowExpansionPanel}">
+      <Border Classes="surface" Width="420" IsVisible="{Binding ShowAccordionItem}">
         <StackPanel Spacing="12">
-        <kit:ExpansionPanel Header="Advanced settings" Subtitle="Optional controls" IsExpanded="{Binding PanelIsExpanded}"
+        <kit:AccordionItem Header="Advanced settings" Subtitle="Optional controls" IsExpanded="{Binding PanelIsExpanded}"
                             IsHeaderEnabled="{Binding PanelHeaderEnabled}" ShowDivider="{Binding PanelShowDivider}"
                             ShowExpandIcon="{Binding PanelShowIndicator}" HeaderPadding="{Binding PanelHeaderPadding}" ContentPadding="{Binding PanelContentPadding}">
           <StackPanel Spacing="10">
             <kit:Switch Content="Use compact spacing" />
             <kit:Switch Content="Show helper text" IsChecked="True" />
           </StackPanel>
-        </kit:ExpansionPanel>
+        </kit:AccordionItem>
         <CheckBox Content="Header enabled" IsChecked="{Binding PanelHeaderEnabled}" />
         <CheckBox Content="Show divider" IsChecked="{Binding PanelShowDivider}" />
         <CheckBox Content="Show indicator" IsChecked="{Binding PanelShowIndicator}" />
@@ -69,9 +70,9 @@
       <Border Classes="surface" Width="400" IsVisible="{Binding ShowList}">
         <StackPanel Spacing="12">
         <kit:List Height="240" Header="Recent documents" IsDense="{Binding ListDense}" DisableGutters="{Binding ListDisableGutters}" ShowDividers="{Binding ListShowDividers}">
-          <kit:ListRow LeadingContent="◉" SupportingText="Ada Lovelace" TrailingContent="Today">Design review</kit:ListRow>
-          <kit:ListRow LeadingContent="▤" SupportingText="Grace Hopper" TrailingContent="Yesterday">Release notes</kit:ListRow>
-          <kit:ListRow LeadingContent="✎" SupportingText="Alan Turing" TrailingContent="Monday">Project brief</kit:ListRow>
+          <kit:ListItem LeadingContent="◉" SupportingText="Ada Lovelace" TrailingContent="Today">Design review</kit:ListItem>
+          <kit:ListItem LeadingContent="▤" SupportingText="Grace Hopper" TrailingContent="Yesterday">Release notes</kit:ListItem>
+          <kit:ListItem LeadingContent="✎" SupportingText="Alan Turing" TrailingContent="Monday">Project brief</kit:ListItem>
         </kit:List>
         <CheckBox Content="Dense rows" IsChecked="{Binding ListDense}" />
         <CheckBox Content="Remove horizontal gutters" IsChecked="{Binding ListDisableGutters}" />
@@ -87,26 +88,6 @@
         </StackPanel>
       </Border>
 
-      <Border Classes="surface" Width="300" IsVisible="{Binding ShowProgressRing}">
-        <StackPanel Orientation="Horizontal" Spacing="18" VerticalAlignment="Center">
-          <kit:ProgressRing Diameter="24" StrokeThickness="3" />
-          <kit:ProgressRing Diameter="40" StrokeThickness="4" />
-          <kit:ProgressRing Diameter="56" StrokeThickness="5" ShowTrack="False" />
-        </StackPanel>
-      </Border>
-
-      <Border Classes="surface" Width="420" IsVisible="{Binding ShowSparkline}">
-        <StackPanel Spacing="16">
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
-            <StackPanel Spacing="3"><TextBlock Text="Weekly orders" FontWeight="SemiBold"/><TextBlock Text="44 orders" FontSize="24"/></StackPanel>
-            <kit:Sparkline Grid.Column="1" Values="{Binding WeeklyOrders}" Width="150" Height="48" />
-          </Grid>
-          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="20">
-            <StackPanel Spacing="3"><TextBlock Text="Revenue" FontWeight="SemiBold"/><TextBlock Text="$34k" FontSize="24"/></StackPanel>
-            <kit:Sparkline Grid.Column="1" Values="{Binding WeeklyRevenue}" Kind="Bar" Width="150" Height="48" />
-          </Grid>
-        </StackPanel>
-      </Border>
 
       <Border Classes="surface" IsVisible="{Binding ShowSplitButton}">
         <StackPanel Orientation="Horizontal" Spacing="16">
@@ -195,6 +176,27 @@
             <kit:Button Name="WizardBack" Content="Back" Variant="Text"/>
             <kit:Button Name="WizardNext" Content="Continue"/>
           </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="620" IsVisible="{Binding ShowTimelineStepper}">
+        <StackPanel Spacing="20">
+          <kit:Timeline Mode="Stepper"
+                        Orientation="{Binding StepHorizontal, Converter={x:Static docs:DocsConverters.HorizontalWhenTrue}}"
+                        CurrentIndex="{Binding StepCurrent, Mode=TwoWay}"
+                        IsInteractive="{Binding StepInteractive}"
+                        ItemSpacing="14">
+            <kit:TimelineItem Header="Cart">Review your items.</kit:TimelineItem>
+            <kit:TimelineItem Header="Shipping">Where should it go?</kit:TimelineItem>
+            <kit:TimelineItem Header="Payment">Card or invoice.</kit:TimelineItem>
+            <kit:TimelineItem Header="Confirm">One last look.</kit:TimelineItem>
+          </kit:Timeline>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <kit:Button Content="Back" Variant="Outlined" Command="{Binding StepBackCommand}" />
+            <kit:Button Content="Next" Command="{Binding StepNextCommand}" />
+          </StackPanel>
+          <CheckBox Content="Across the page" IsChecked="{Binding StepHorizontal}" />
+          <CheckBox Content="Press a step to go to it" IsChecked="{Binding StepInteractive}" />
         </StackPanel>
       </Border>
 

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using AvaloniaControls.Docs;
 using AvaloniaControls.Kit.Controls;
 using CommunityToolkit.Mvvm.ComponentModel;
 
@@ -14,7 +15,7 @@ public partial class DataGridPageViewModel : ViewModelBase
     private static readonly string[] Customers =
     [
         "Northwind Traders", "Alder & Finch", "Brightwater Co.", "Cobalt Labs", "Dunmore Freight", "Ember Studio",
-        "Fjord Outfitters", "Greyfield Foods", "Harbour Print", "Ionic Works", "Juniper Health", "Kestrel Air",
+        "Fjord Outfitters", "Grayfield Foods", "Harbor Print", "Ionic Works", "Juniper Health", "Kestrel Air",
     ];
 
     private static readonly string[] Regions = ["Nordics", "Iberia", "Benelux", "Alpine"];
@@ -54,19 +55,59 @@ public partial class DataGridPageViewModel : ViewModelBase
     public DataGridLines[] LineOptions { get; } = Enum.GetValues<DataGridLines>();
     public DataGridSelectionMode[] SelectionModes { get; } = Enum.GetValues<DataGridSelectionMode>();
 
-    [ObservableProperty] private string? _filterText;
-    [ObservableProperty] private ControlSize _size = ControlSize.Medium;
-    [ObservableProperty] private bool _isStriped;
-    [ObservableProperty] private DataGridLines _gridLines = DataGridLines.Horizontal;
-    [ObservableProperty] private bool _canUserSort = true;
-    [ObservableProperty] private bool _canUserResizeColumns = true;
-    [ObservableProperty] private bool _showRegion = true;
-    [ObservableProperty] private bool _showHeader = true;
-    [ObservableProperty] private DataGridSelectionMode _selectionMode;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private string? _filterText;
+    [ObservableProperty] private string? _regionFilter;
+    [ObservableProperty] private double _minimumTotal;
+    [ObservableProperty] private bool _onlyPaid;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private ControlSize _size = ControlSize.Medium;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private bool _isStriped;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private DataGridLines _gridLines = DataGridLines.Horizontal;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private bool _canUserSort = true;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private bool _canUserResizeColumns = true;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private bool _showRegion = true;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private bool _showHeader = true;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private DataGridSelectionMode _selectionMode;
     [ObservableProperty] [NotifyPropertyChangedFor(nameof(SelectedText))] private object? _selected;
     [ObservableProperty] private string _activatedText = "Double-click a row, or press Enter on it.";
-    [ObservableProperty] private int _pageSize;
-    [ObservableProperty] private bool _isLoading;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private int _pageSize;
+    [ObservableProperty] [NotifyPropertyChangedFor(nameof(Xaml))] private bool _isLoading;
+
+    /// <summary>The markup for the grid as currently configured, shown under the preview.</summary>
+    public string Xaml
+    {
+        get
+        {
+            var grid = new XamlSnippet("kit:DataGrid")
+                .Attr("ItemsSource", "{Binding Orders}")
+                .Attr("SelectionMode", SelectionMode, DataGridSelectionMode.Single)
+                .Attr("Size", Size, ControlSize.Medium)
+                .Flag("IsStriped", IsStriped)
+                .Attr("GridLines", GridLines, DataGridLines.Horizontal)
+                .Attr("ShowHeader", ShowHeader, true)
+                .Attr("CanUserSort", CanUserSort, true)
+                .Attr("CanUserResizeColumns", CanUserResizeColumns, true)
+                .Attr("PageSize", PageSize, 0)
+                .Flag("IsLoading", IsLoading)
+                .Attr("FilterText", FilterText);
+
+            var columns = new List<string>
+            {
+                "<kit:DataGridColumn Header=\"Order\" Binding=\"{Binding Id}\" Width=\"88\" />",
+                "<kit:DataGridColumn Header=\"Customer\" Binding=\"{Binding Customer}\" Flex=\"2\" />",
+            };
+
+            if (ShowRegion)
+            {
+                columns.Add("<kit:DataGridColumn Header=\"Region\" Binding=\"{Binding Region}\" />");
+            }
+
+            columns.Add("<kit:DataGridColumn Header=\"Placed\" Binding=\"{Binding Placed}\" Format=\"d MMM yyyy\" />");
+            columns.Add("<kit:DataGridColumn Header=\"Total\" Binding=\"{Binding Total}\" Format=\"N2\" Alignment=\"Right\" />");
+            columns.Add("<kit:DataGridColumn Header=\"Status\" Binding=\"{Binding Status}\" />");
+
+            return grid.Child(columns.ToArray()).ToString();
+        }
+    }
 
     public string SelectedText => Selected is OrderRow order ? $"{order.Id} · {order.Customer}" : "Nothing selected";
 

@@ -336,8 +336,8 @@ public class ValidationTests
     [AvaloniaFact]
     public void A_confirmation_is_rechecked_when_the_field_it_matches_changes()
     {
-        var password = new PasswordField { Name = "Password", Label = "Password" };
-        var confirm = new PasswordField { Label = "Confirm password" };
+        var password = new TextField { IsPassword = true, Name = "Password", Label = "Password" };
+        var confirm = new TextField { IsPassword = true, Label = "Confirm password" };
         V.SetRule(confirm, "matches:Password");
         var scope = new NameScope();
         scope.Register("Password", password);
@@ -430,7 +430,7 @@ public class ValidationTests
 
         var form = Find<Form>("SignUp");
         var email = Find<TextField>("Email");
-        var postcode = Find<TextField>("Postcode");
+        var zipCode = Find<TextField>("zipCode");
         var terms = Find<KitCheckBox>("Terms");
 
         // An attached property can be bound to like any other: nothing is waiting, so nothing shows.
@@ -439,8 +439,8 @@ public class ValidationTests
         Assert.Equal(5, form.Fields.Count);
         Assert.Equal(2, V.GetRules(email).Count);
 
-        postcode.Text = "12";
-        Assert.Equal("Postcode is not in the expected format.", postcode.ErrorText);
+        zipCode.Text = "12";
+        Assert.Equal("ZIP code is not in the expected format.", zipCode.ErrorText);
 
         Find<Avalonia.Controls.Button>("Submit").Command!.Execute(null);
         await Task.Yield();
@@ -452,9 +452,9 @@ public class ValidationTests
         email.Text = "nope";
         Assert.Equal("That is not an email address.", email.ErrorText);
 
-        Find<PasswordField>("Password").Text = "correct horse battery";
-        Find<PasswordField>("Confirm").Text = "correct horse battery";
-        Assert.Null(Find<PasswordField>("Confirm").ErrorText);
+        Find<TextField>("Password").Text = "correct horse battery";
+        Find<TextField>("Confirm").Text = "correct horse battery";
+        Assert.Null(Find<TextField>("Confirm").ErrorText);
         Assert.Contains("invalid", terms.Classes);
     }
 

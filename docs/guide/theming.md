@@ -1,6 +1,9 @@
 # Theming
 
-No control template in this library contains a literal colour. Every value a control draws resolves
+For practical examples of applying these tokens, sharing styles, and customizing individual
+controls, start with the [Styling guide](/guide/styling).
+
+No control template in this library contains a literal color. Every value a control draws resolves
 through a named token, which means restyling the whole set is a matter of redefining a handful of
 resources rather than forking a template.
 
@@ -38,7 +41,7 @@ the library's own resource dictionaries. Toggle the site theme and watch them ch
   { name: 'kit-brush-primary-hover', desc: 'Hover step' },
   { name: 'kit-brush-primary-pressed', desc: 'Pressed step' },
   { name: 'kit-brush-primary-subtle', desc: 'Tonal fills, selected rows' },
-  { name: 'kit-brush-primary-text', desc: 'Accent-coloured text and outlines' },
+  { name: 'kit-brush-primary-text', desc: 'Accent-colored text and outlines' },
   { name: 'kit-brush-danger', desc: 'Destructive fills' },
   { name: 'kit-brush-danger-subtle', desc: 'Destructive tints' },
   { name: 'kit-brush-danger-text', desc: 'Error messages' },
@@ -102,13 +105,13 @@ resolve tokens dynamically, the change applies everywhere at once.
 ```
 
 ::: warning Two tokens, not one
-`KitBrushPrimary` is a *fill* and `KitBrushPrimaryText` is a *text and outline* colour. They differ
+`KitBrushPrimary` is a *fill* and `KitBrushPrimaryText` is a *text and outline* color. They differ
 because a hue readable as text on a page background is usually too light to carry white label text,
 and the reverse. Override both, and check the contrast of each in its own role.
 :::
 
 ## Where the site's palette comes from
 
-The colours on this page are not transcribed from the AXAML. A test resolves every token through
+The colors on this page are not transcribed from the AXAML. A test resolves every token through
 the live theme — the same lookup a running control uses — and writes them out as CSS custom
 properties. The site's palette is a projection of the library's, so the two cannot drift.

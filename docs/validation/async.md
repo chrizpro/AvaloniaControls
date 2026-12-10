@@ -1,6 +1,6 @@
 # Asynchronous and server rules
 
-Some checks cannot be answered on the spot: is this username taken, does this postcode exist, is
+Some checks cannot be answered on the spot: is this username taken, does this ZIP code exist, is
 this discount code valid. An asynchronous rule asks, and the field waits.
 
 ```csharp
@@ -22,12 +22,12 @@ Validation.AddRules(UsernameField,
   still before the check runs, so typing a name sends one request, not one per letter. Set it to
   `TimeSpan.Zero` to run at once.
 - **It cancels what is stale.** A newer value cancels the check still waiting on an older one, and
-  the token you are given is cancelled — pass it to your request.
+  the token you are given is canceled — pass it to your request.
 - **It reports that it is waiting.** `kit:Validation.IsValidating` is true while a check is out.
 - **A submit waits for it.** `SubmitCommand` does not run your command until every asynchronous rule
   has answered.
 
-A check that is cancelled, or that throws `OperationCanceledException`, writes nothing. A check that
+A check that is canceled, or that throws `OperationCanceledException`, writes nothing. A check that
 is overtaken by a newer value never writes its answer, so a slow response to an old value cannot
 overwrite the message for the current one.
 
@@ -38,7 +38,7 @@ overwrite the message for the current one.
 ```xml
 <kit:TextField x:Name="Username" Label="Username" kit:Validation.Rule="required|min:3" />
 <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding #Username.(kit:Validation.IsValidating)}">
-    <kit:ProgressRing Diameter="14" />
+    <kit:Progress Variant="Circular" IsIndeterminate="True" Diameter="14" />
     <TextBlock Text="Checking whether it is free…" />
 </StackPanel>
 ```
@@ -87,13 +87,25 @@ partial void OnEmailChanged(string value) => EmailError = null;
 Binding `ErrorText` to a property that is usually null is safe: while it is empty the rules' own
 messages show through.
 
+### Or let the form put it back
+
+If the form has the fields, the server's answer can go on them by name, without an `ErrorText` property
+per field:
+
+```csharp
+form.SetErrors(result.FieldErrors);      // { "Email": "That address is already registered." }
+```
+
+It behaves as described above: it shows where the field's own messages show, counts against `IsValid`, and goes
+when the person edits the field, with no handler to write. See [Forms](/validation/forms#server-errors).
+
 ## Choosing between a rule and a result
 
 | It is… | Use |
 | --- | --- |
 | Quick, local, a property of the value — a format, a length | A synchronous rule |
 | Something only a server knows, and cheap to ask repeatedly — is the name taken | An asynchronous rule |
-| Something only the act of submitting can find out | A result: set `ErrorText` afterwards |
+| Something only the act of submitting can find out | A result: `Form.SetErrors`, or set `ErrorText`, afterwards |
 | Rate-limited, billable or slow | A result, not a rule: do not ask on every pause in typing |
 
 ## See also

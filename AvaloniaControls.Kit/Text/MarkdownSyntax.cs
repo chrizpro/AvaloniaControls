@@ -11,7 +11,7 @@ public readonly record struct MarkdownEdit(string Text, int SelectionStart, int 
 /// <remarks>
 /// <para>
 /// Pure string work, deliberately kept away from the control. Every formatting command in the editor
-/// is one call into here, so the behaviour that is easy to get wrong — toggling a marker back off,
+/// is one call into here, so the behavior that is easy to get wrong — toggling a marker back off,
 /// expanding an empty selection to the word under the caret, prefixing several lines at once — can
 /// be tested without a UI.
 /// </para>

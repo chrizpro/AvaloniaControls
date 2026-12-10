@@ -5,7 +5,7 @@
 
     <Styles.Resources>
         <!-- The site's own tokens sit on top of the library's, so the documentation is itself an
-             example of building against the token layer rather than against hard-coded colours. -->
+             example of building against the token layer rather than against hard-coded colors. -->
         <FontFamily x:Key="DocsCodeFont">Cascadia Code,Cascadia Mono,Consolas,JetBrains Mono,Menlo,DejaVu Sans Mono,monospace</FontFamily>
 
         <ControlTheme x:Key="{x:Type docs:PropRow}" TargetType="docs:PropRow">
@@ -60,6 +60,43 @@
             </Style>
         </ControlTheme>
 
+        <!-- The code box under every example: a label, the code, and a button that copies it. -->
+        <ControlTheme x:Key="{x:Type docs:CodePanel}" TargetType="docs:CodePanel">
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border BorderBrush="{DynamicResource KitBrushOutline}" BorderThickness="0,1,0,0">
+                        <Grid RowDefinitions="Auto,Auto">
+                            <Grid ColumnDefinitions="*,Auto" Margin="20,10,12,0">
+                                <TextBlock Text="{TemplateBinding Title}"
+                                           VerticalAlignment="Center"
+                                           FontSize="10"
+                                           FontWeight="Bold"
+                                           Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                                <Button Name="PART_CopyButton"
+                                        Grid.Column="1"
+                                        Theme="{StaticResource DocsCopyButtonTheme}" />
+                            </Grid>
+                            <!-- Wraps rather than scrolls: a scroll viewer here kept the height of the
+                                 first text it measured, so a snippet that changed later was cut off. -->
+                            <SelectableTextBlock Grid.Row="1"
+                                                 Margin="20,6,20,16"
+                                                 Text="{TemplateBinding Code}"
+                                                 TextWrapping="Wrap"
+                                                 FontFamily="{StaticResource DocsCodeFont}"
+                                                 FontSize="12.5"
+                                                 Foreground="{DynamicResource KitBrushForeground}" />
+                        </Grid>
+                    </Border>
+                </ControlTemplate>
+            </Setter>
+            <Style Selector="^:copied /template/ Button#PART_CopyButton">
+                <Setter Property="Content" Value="Copied" />
+                <Setter Property="Foreground" Value="{DynamicResource KitBrushSuccess}" />
+            </Style>
+        </ControlTheme>
+
+        <!-- The preview, the controls that drive it, and the code. Where the controls sit is chosen in
+             code from the room: beside the preview, above it, or after it on a phone. -->
         <ControlTheme x:Key="{x:Type docs:Playground}" TargetType="docs:Playground">
             <Setter Property="Template">
                 <ControlTemplate>
@@ -82,80 +119,90 @@
                                 BorderThickness="1"
                                 CornerRadius="{DynamicResource KitRadiusLg}"
                                 ClipToBounds="True">
-                            <Grid Name="PART_Split" ColumnDefinitions="*,Auto,300" RowDefinitions="Auto,Auto">
+                            <Grid Name="PART_Layout" RowDefinitions="Auto,Auto,Auto">
+                                <Border Name="PART_OptionsHost"
+                                        Grid.Row="0"
+                                        Padding="20,14,20,4"
+                                        BorderBrush="{DynamicResource KitBrushOutline}"
+                                        BorderThickness="0,0,0,1"
+                                        IsVisible="{TemplateBinding Options, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                    <StackPanel Spacing="12">
+                                        <Grid ColumnDefinitions="*,Auto">
+                                            <TextBlock Text="PROPERTIES"
+                                                       VerticalAlignment="Center"
+                                                       FontSize="10"
+                                                       FontWeight="Bold"
+                                                       Foreground="{DynamicResource KitBrushForegroundSubtle}" />
+                                            <Button Name="PART_OptionsToggle"
+                                                    Grid.Column="1"
+                                                    Theme="{StaticResource DocsCopyButtonTheme}"
+                                                    Content="Hide" />
+                                        </Grid>
+                                        <ContentPresenter Name="PART_OptionsBody"
+                                                          Content="{TemplateBinding Options}"
+                                                          HorizontalContentAlignment="Stretch" />
+                                    </StackPanel>
+                                </Border>
 
                                 <Border Name="PART_PreviewHost"
-                                        Grid.Row="0" Grid.Column="0"
-                                        MinHeight="200"
+                                        Grid.Row="1"
+                                        MinHeight="140"
                                         Padding="28"
                                         Background="{DynamicResource KitBrushSurfaceSunken}">
-                                    <ContentPresenter Content="{TemplateBinding Preview}"
+                                    <ContentPresenter Name="PART_PreviewPresenter"
+                                                      Content="{TemplateBinding Preview}"
                                                       HorizontalAlignment="Center"
                                                       VerticalAlignment="Center" />
                                 </Border>
 
-                                <Border Name="PART_Divider"
-                                        Grid.Row="0" Grid.Column="1"
-                                        Width="1"
-                                        Background="{DynamicResource KitBrushOutline}" />
-
-                                <ScrollViewer Name="PART_OptionsHost"
-                                              Grid.Row="0" Grid.Column="2"
-                                              MaxHeight="380"
-                                              VerticalScrollBarVisibility="Auto"
-                                              HorizontalScrollBarVisibility="Disabled">
-                                    <StackPanel Margin="20" Spacing="16">
-                                        <TextBlock Text="PROPERTIES"
-                                                   FontSize="10"
-                                                   FontWeight="Bold"
-                                                   Foreground="{DynamicResource KitBrushForegroundSubtle}" />
-                                        <ContentPresenter Content="{TemplateBinding Options}"
-                                                          HorizontalContentAlignment="Stretch" />
-                                    </StackPanel>
-                                </ScrollViewer>
-
-                                <Border Name="PART_Code"
-                                        Grid.Row="1" Grid.Column="0" Grid.ColumnSpan="3"
-                                        BorderBrush="{DynamicResource KitBrushOutline}"
-                                        BorderThickness="0,1,0,0"
-                                        Background="{DynamicResource KitBrushSurfaceRaised}">
-                                    <Grid ColumnDefinitions="*,Auto">
-                                        <ScrollViewer Grid.Column="0"
-                                                      HorizontalScrollBarVisibility="Auto"
-                                                      VerticalScrollBarVisibility="Disabled"
-                                                      Padding="20,16">
-                                            <SelectableTextBlock Text="{TemplateBinding Xaml}"
-                                                                 FontFamily="{StaticResource DocsCodeFont}"
-                                                                 FontSize="12.5"
-                                                                 Foreground="{DynamicResource KitBrushForeground}" />
-                                        </ScrollViewer>
-
-                                        <Button Name="PART_CopyButton"
-                                                Grid.Column="1"
-                                                Margin="8,12,12,12"
-                                                VerticalAlignment="Top"
-                                                Theme="{StaticResource DocsCopyButtonTheme}" />
-                                    </Grid>
-                                </Border>
+                                <docs:CodePanel Name="PART_Code"
+                                                Grid.Row="2"
+                                                Code="{TemplateBinding Xaml}"
+                                                IsVisible="{TemplateBinding Xaml, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
                             </Grid>
                         </Border>
                     </StackPanel>
                 </ControlTemplate>
             </Setter>
 
-            <!-- Stacked, the preview sits above the editors rather than beside them, so 200px of
-                 minimum height for a single button pushes the properties off the bottom of an
-                 embedded example. -->
-            <Style Selector="^:narrow /template/ Border#PART_PreviewHost">
-                <Setter Property="MinHeight" Value="110" />
-                <Setter Property="Padding" Value="20" />
+            <Style Selector="^:stretch /template/ ContentPresenter#PART_PreviewPresenter">
+                <Setter Property="HorizontalAlignment" Value="Stretch" />
+                <Setter Property="HorizontalContentAlignment" Value="Stretch" />
             </Style>
 
-            <Style Selector="^:copied /template/ Button#PART_CopyButton">
-                <Setter Property="Content" Value="Copied" />
-                <Setter Property="Foreground" Value="{DynamicResource KitBrushSuccess}" />
+            <!-- Beside the preview: the controls are a column with a rule on its left edge. -->
+            <Style Selector="^:side /template/ Border#PART_OptionsHost">
+                <Setter Property="BorderThickness" Value="1,0,0,0" />
+                <Setter Property="Padding" Value="20,14,20,18" />
+            </Style>
+            <Style Selector="^:side /template/ Button#PART_OptionsToggle">
+                <Setter Property="IsVisible" Value="False" />
+            </Style>
+            <Style Selector="^:side /template/ Border#PART_PreviewHost">
+                <Setter Property="MinHeight" Value="260" />
+            </Style>
+
+            <!-- On a phone the preview is first, so the controls go under it. -->
+            <Style Selector="^:stacked /template/ Border#PART_OptionsHost">
+                <Setter Property="BorderThickness" Value="0,1,0,0" />
+            </Style>
+            <Style Selector="^:stacked /template/ Border#PART_PreviewHost">
+                <Setter Property="Padding" Value="18" />
+            </Style>
+
+            <Style Selector="^:options-collapsed /template/ ContentPresenter#PART_OptionsBody">
+                <Setter Property="IsVisible" Value="False" />
             </Style>
         </ControlTheme>
     </Styles.Resources>
+
+    <!-- The property editors wrap across the top instead of running down a column. -->
+    <Style Selector="WrapPanel.docs-options > docs|PropRow">
+        <Setter Property="Width" Value="145" />
+        <Setter Property="Margin" Value="0,0,16,14" />
+    </Style>
+    <Style Selector="WrapPanel.docs-options > :is(Control):not(docs|PropRow)">
+        <Setter Property="Margin" Value="0,0,16,14" />
+    </Style>
 
 </Styles>

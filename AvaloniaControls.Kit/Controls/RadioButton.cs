@@ -6,12 +6,26 @@ using AvaloniaControls.Kit.Adaptive;
 namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>A themed radio button that retains Avalonia's standard group selection behavior.</summary>
-[PseudoClasses(":small", ":medium", ":large", ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer")]
-public class RadioButton : Avalonia.Controls.RadioButton
+[PseudoClasses(":subtle", ":outline", ":small", ":medium", ":large", ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer")]
+public partial class RadioButton : Avalonia.Controls.RadioButton
 {
     /// <summary>Defines the <see cref="Size"/> property.</summary>
     public static readonly StyledProperty<ControlSize> SizeProperty =
         AvaloniaProperty.Register<RadioButton, ControlSize>(nameof(Size), ControlSize.Medium);
+
+    /// <summary>Defines the <see cref="Appearance"/> property.</summary>
+    public static readonly StyledProperty<Appearance> AppearanceProperty =
+        AvaloniaProperty.Register<RadioButton, Appearance>(nameof(Appearance), Appearance.Solid);
+
+    /// <summary>
+    /// How the checked state is drawn: <see cref="Appearance.Solid"/> fills the box, <see cref="Appearance.Subtle"/> tints it,
+    /// and <see cref="Appearance.Outline"/> colors only the border and the mark.
+    /// </summary>
+    public Appearance Appearance
+    {
+        get => GetValue(AppearanceProperty);
+        set => SetValue(AppearanceProperty, value);
+    }
 
     /// <summary>Size of the indicator and label. Defaults to <see cref="ControlSize.Medium"/>.</summary>
     public ControlSize Size
@@ -57,7 +71,7 @@ public class RadioButton : Avalonia.Controls.RadioButton
             _adaptive.Refresh();
         }
 
-        if (change.Property == SizeProperty)
+        if (change.Property == SizeProperty || change.Property == AppearanceProperty)
         {
             UpdatePseudoClasses();
         }
@@ -70,6 +84,8 @@ public class RadioButton : Avalonia.Controls.RadioButton
         PseudoClasses.Set(":width-expanded", _adaptive.FormFactor == FormFactor.Expanded);
         PseudoClasses.Set(":touch", _adaptive.IsTouch);
         PseudoClasses.Set(":pointer", !_adaptive.IsTouch);
+        PseudoClasses.Set(":subtle", Appearance == Appearance.Subtle);
+        PseudoClasses.Set(":outline", Appearance == Appearance.Outline);
         PseudoClasses.Set(":small", Size == ControlSize.Small);
         PseudoClasses.Set(":medium", Size == ControlSize.Medium);
         PseudoClasses.Set(":large", Size == ControlSize.Large);

@@ -88,15 +88,22 @@
         </kit:Tabs>
       </Border>
 
-      <!-- Pager -->
-      <Border Classes="phone" IsVisible="{Binding ShowPager}">
-        <kit:Pager Margin="0,0,0,12">
+      <!-- Carousel -->
+      <Border Classes="phone" IsVisible="{Binding ShowCarousel}">
+        <StackPanel>
+        <kit:Carousel Margin="0,0,0,12" Height="360" IsLooping="True"
+                      ShowArrows="{Binding CarouselArrows}" AutoPlay="{Binding CarouselAutoPlay}" AutoPlayInterval="0:0:3">
           <kit:EmptyState Icon="✦" Title="Plan the week" Description="Drop tasks onto days and see what fits."/>
           <kit:EmptyState Icon="✉" Title="Stay in the loop" Description="Mentions and reviews arrive in one inbox."/>
           <kit:EmptyState Icon="✓" Title="Ship it" Description="Swipe between these pages, or press a dot.">
             <kit:Button Content="Get started"/>
           </kit:EmptyState>
-        </kit:Pager>
+        </kit:Carousel>
+        <StackPanel Margin="16,0" Spacing="8">
+          <CheckBox Content="Previous and next arrows" IsChecked="{Binding CarouselArrows}"/>
+          <CheckBox Content="Move automatically every 3 seconds" IsChecked="{Binding CarouselAutoPlay}"/>
+        </StackPanel>
+        </StackPanel>
       </Border>
 
       <!-- ActionSheet -->
@@ -176,27 +183,55 @@
         <StackPanel Spacing="12">
           <kit:SegmentedControl ItemsSource="{Binding Ranges}" SelectedItem="{Binding Range}"/>
           <TextBlock Classes="muted" Text="{Binding Range, StringFormat='Showing: {0}'}"/>
+          <TextBlock Text="Several at once" FontWeight="SemiBold"/>
+          <kit:SegmentedControl Variant="Outlined" SelectionMode="Multiple, Toggle" HorizontalAlignment="Left">
+            <kit:SegmentedControlItem Content="B" FontWeight="Bold" IsSelected="True"/>
+            <kit:SegmentedControlItem Content="I" FontStyle="Italic" IsSelected="True"/>
+            <kit:SegmentedControlItem Content="U"/>
+          </kit:SegmentedControl>
+          <TextBlock Text="Sizes" FontWeight="SemiBold"/>
+          <kit:SegmentedControl Size="Small" ItemsSource="{Binding Ranges}" SelectedIndex="0"/>
+          <kit:SegmentedControl Size="Large" ItemsSource="{Binding Ranges}" SelectedIndex="1"/>
         </StackPanel>
       </Border>
 
-      <!-- Stepper -->
-      <Border Classes="phone form" IsVisible="{Binding ShowStepper}">
-        <StackPanel Spacing="12">
+      <!-- SlideToConfirm -->
+      <Border Classes="phone form" IsVisible="{Binding ShowSlideToConfirm}">
+        <StackPanel Spacing="16">
+          <TextBlock Text="Order total: $48.20" FontWeight="SemiBold"/>
+          <kit:SlideToConfirm Content="Slide to pay" ConfirmedContent="Paid"
+                              HoldDuration="{Binding SlideHold}"
+                              Confirmed="OnSlideConfirmed"/>
+          <TextBlock Classes="muted" Text="{Binding SlideStatus}"/>
+          <kit:SlideToConfirm Size="Small" Content="Small, no hold" HoldDuration="0:0:0" AutoReset="True"/>
+          <kit:SlideToConfirm Size="Large" Content="Large, read-only" IsReadOnly="True"/>
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Drag the circle to the end and keep it there for a moment. Let go sooner and it springs back. From the keyboard, press Enter."/>
+        </StackPanel>
+      </Border>
+
+      <!-- NumericField with step buttons -->
+      <Border Classes="phone form" IsVisible="{Binding ShowNumericStepper}">
+        <StackPanel Spacing="16">
           <Grid ColumnDefinitions="*,Auto">
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="Guests" FontWeight="SemiBold"/>
               <TextBlock Classes="muted" Text="Between 1 and 8"/>
             </StackPanel>
-            <kit:Stepper Grid.Column="1" Minimum="1" Maximum="8" Value="{Binding Guests}"/>
+            <kit:NumericField Grid.Column="1" Width="150" ShowStepButtons="True" IsTextEditable="False"
+                              Minimum="1" Maximum="8" Value="{Binding Guests}"/>
           </Grid>
+          <kit:NumericField Label="Quantity" ShowStepButtons="True" Minimum="0" Maximum="20" Step="0.5"
+                            FormatString="0.0" Value="{Binding Quantity}"
+                            HelperText="Type a number, or use the buttons for half steps."/>
         </StackPanel>
       </Border>
 
-      <!-- PinField -->
-      <Border Classes="phone form" IsVisible="{Binding ShowPinField}">
+      <!-- OtpField -->
+      <Border Classes="phone form" IsVisible="{Binding ShowOtpField}">
         <StackPanel Spacing="12">
           <TextBlock Text="Enter the code we sent you" FontWeight="SemiBold"/>
-          <kit:PinField Length="6" Text="{Binding Code}" IsMasked="{Binding IsCodeMasked}"/>
+          <kit:OtpField Length="6" Text="{Binding Code}" IsMasked="{Binding IsCodeMasked}"/>
           <Grid ColumnDefinitions="*,Auto">
             <TextBlock Text="Mask the digits" VerticalAlignment="Center"/>
             <kit:Switch Grid.Column="1" IsChecked="{Binding IsCodeMasked}"/>
@@ -204,12 +239,30 @@
         </StackPanel>
       </Border>
 
-      <!-- DateField / TimeField -->
+      <!-- DateTimeField -->
       <Border Classes="phone form" IsVisible="{Binding ShowDateField}">
         <StackPanel Spacing="16">
-          <kit:DateField Label="Due date" HelperText="Opens day, month and year wheels." SelectedDate="{Binding Due}"/>
-          <kit:TimeField Label="Reminder" MinuteIncrement="5" SelectedTime="{Binding Reminder}"/>
-          <kit:DateField Label="Start date" ErrorText="Choose a start date."/>
+          <kit:DateTimeField Label="Due date" HelperText="Weekdays in 2026. Weekends are unavailable."
+                             SelectedDate="{Binding Due}" UseCalendar="{Binding DatesUseCalendar}"
+                             MinDate="{Binding EarliestDate}" MaxDate="{Binding LatestDate}"
+                             IsDateUnavailable="{Binding WeekendUnavailable}" IsClearable="True"
+                             IncludeTime="{Binding DatesIncludeTime}" MinuteIncrement="5"
+                             IsReadOnly="{Binding DatesReadOnly}"/>
+          <CheckBox Content="Include the time" IsChecked="{Binding DatesIncludeTime}"/>
+          <CheckBox Content="Read-only" IsChecked="{Binding DatesReadOnly}"/>
+          <CheckBox Content="Calendar instead of wheels" IsChecked="{Binding DatesUseCalendar}"/>
+          <kit:DateTimeField Label="Start date" ErrorText="Choose a start date."/>
+        </StackPanel>
+      </Border>
+
+      <!-- TimeField -->
+      <Border Classes="phone form" IsVisible="{Binding ShowTimeField}">
+        <StackPanel Spacing="16">
+          <kit:TimeField Label="Reminder" MinuteIncrement="5" SelectedTime="{Binding Reminder}"
+                         MinTime="09:00:00" MaxTime="17:00:00" IsClearable="True"
+                         HelperText="Between 9 a.m. and 5 p.m." IsReadOnly="{Binding DatesReadOnly}"/>
+          <kit:TimeField Label="Departure" Is24Hour="True" SelectedTime="17:45:00"/>
+          <CheckBox Content="Read-only" IsChecked="{Binding DatesReadOnly}"/>
         </StackPanel>
       </Border>
 

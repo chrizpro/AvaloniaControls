@@ -17,12 +17,20 @@ import SectionCards from './components/SectionCards.vue'
 import BlogIndex from './components/BlogIndex.vue'
 import LatestPosts from './components/LatestPosts.vue'
 import PostHeader from './components/PostHeader.vue'
+import ComponentNav from './components/ComponentNav.vue'
+import HomeShowcase from './components/HomeShowcase.vue'
+import AppearanceSettings from './components/AppearanceSettings.vue'
+import './site.css'
 
 export default {
   extends: DefaultTheme,
 
-  // The post header goes above a page's own heading; it draws nothing unless the page is a blog post.
-  Layout: () => h(DefaultTheme.Layout, null, { 'doc-before': () => h(PostHeader) }),
+  // Keep VitePress's routing, search, and docs layout; extend its public layout slots.
+  Layout: () => h(DefaultTheme.Layout, null, {
+    'doc-before': () => [h(ComponentNav), h(PostHeader)],
+    'home-hero-before': () => h(HomeShowcase),
+    'nav-bar-content-after': () => h(AppearanceSettings),
+  }),
 
   enhanceApp({ app }) {
     app.component('Example', Example)

@@ -11,16 +11,16 @@ using AvaloniaControls.Kit.Adaptive;
 namespace AvaloniaControls.Kit.Controls;
 
 /// <summary>
-/// Chooses a colour three ways at once: a saturation and brightness square with a hue strip, a hex
+/// Chooses a color three ways at once: a saturation and brightness square with a hue strip, a hex
 /// field, and a palette of swatches. All of them edit the one <see cref="Color"/>.
 /// </summary>
 /// <remarks>
-/// Avalonia's own colour picker ships in a separate package. This library references only the core
+/// Avalonia's own color picker ships in a separate package. This library references only the core
 /// one, so this is built from the core's <see cref="HsvColor"/> and nothing else.
 /// </remarks>
 [TemplatePart("PART_Hex", typeof(TextBox))]
 [TemplatePart("PART_Palette", typeof(ColorPalette))]
-public class ColorPicker : TemplatedControl
+public partial class ColorPicker : TemplatedControl
 {
     /// <summary>Defines the <see cref="Color"/> property.</summary>
     public static readonly StyledProperty<Color> ColorProperty =
@@ -86,56 +86,60 @@ public class ColorPicker : TemplatedControl
     private bool _syncing;
 
     /// <summary>Creates a <see cref="ColorPicker"/>.</summary>
-    public ColorPicker() => FromColor(writeHex: true);
+    public ColorPicker()
+    {
+        ReadOnlyInput.Install(this, () => IsReadOnly);
+        FromColor(writeHex: true);
+    }
 
     /// <summary>Raised when <see cref="Color"/> changes, whichever part of the picker changed it.</summary>
     public event EventHandler? ColorChanged;
     /// <summary>Raised after an imperative color request commits.</summary>
     public event EventHandler? ColorCommitted;
 
-    /// <summary>The chosen colour. Binds two-way.</summary>
+    /// <summary>The chosen color. Binds two-way.</summary>
     public Color Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Hue of the colour, in degrees from 0 to 360.</summary>
+    /// <summary>Hue of the color, in degrees from 0 to 360.</summary>
     public double Hue
     {
         get => GetValue(HueProperty);
         set => SetValue(HueProperty, value);
     }
 
-    /// <summary>Saturation of the colour, from 0 to 1.</summary>
+    /// <summary>Saturation of the color, from 0 to 1.</summary>
     public double Saturation
     {
         get => GetValue(SaturationProperty);
         set => SetValue(SaturationProperty, value);
     }
 
-    /// <summary>Brightness of the colour (the V of HSV), from 0 to 1.</summary>
+    /// <summary>Brightness of the color (the V of HSV), from 0 to 1.</summary>
     public double Brightness
     {
         get => GetValue(BrightnessProperty);
         set => SetValue(BrightnessProperty, value);
     }
 
-    /// <summary>Opacity of the colour, from 0 to 1. Stays at 1 unless <see cref="IsAlphaEnabled"/>.</summary>
+    /// <summary>Opacity of the color, from 0 to 1. Stays at 1 unless <see cref="IsAlphaEnabled"/>.</summary>
     public double Alpha
     {
         get => GetValue(AlphaProperty);
         set => SetValue(AlphaProperty, value);
     }
 
-    /// <summary>The colour as <c>#RRGGBB</c>, or <c>#AARRGGBB</c> when alpha is enabled. Editing it edits the colour.</summary>
+    /// <summary>The color as <c>#RRGGBB</c>, or <c>#AARRGGBB</c> when alpha is enabled. Editing it edits the color.</summary>
     public string? HexText
     {
         get => GetValue(HexTextProperty);
         set => SetValue(HexTextProperty, value);
     }
 
-    /// <summary>Adds an opacity strip, and keeps the alpha channel of the colour.</summary>
+    /// <summary>Adds an opacity strip, and keeps the alpha channel of the color.</summary>
     public bool IsAlphaEnabled
     {
         get => GetValue(IsAlphaEnabledProperty);
@@ -170,14 +174,14 @@ public class ColorPicker : TemplatedControl
         set => SetValue(PaletteProperty, value);
     }
 
-    /// <summary>A brush of the current colour, for the preview.</summary>
+    /// <summary>A brush of the current color, for the preview.</summary>
     public IBrush PreviewBrush
     {
         get => _previewBrush;
         private set => SetAndRaise(PreviewBrushProperty, ref _previewBrush, value);
     }
 
-    /// <summary>The current colour at full opacity: what the opacity strip fades from.</summary>
+    /// <summary>The current color at full opacity: what the opacity strip fades from.</summary>
     public Color OpaqueColor
     {
         get => _opaqueColor;
@@ -194,7 +198,7 @@ public class ColorPicker : TemplatedControl
     /// <summary>Requests a color while preserving the binding.</summary>
     public bool SetColor(Color color)
     {
-        if (color == Color || CanSelectColor?.Invoke(color) == false) return false;
+        if (IsReadOnly || !IsEffectivelyEnabled || color == Color || CanSelectColor?.Invoke(color) == false) return false;
         SetCurrentValue(ColorProperty, color);
         OnColorCommitted();
         return true;
@@ -223,6 +227,7 @@ public class ColorPicker : TemplatedControl
         if (_hex is not null)
         {
             _hex.Text = HexText;
+            _hex.IsReadOnly = IsReadOnly;
             _hex.PropertyChanged += OnHexBoxChanged;
         }
 
@@ -237,6 +242,8 @@ public class ColorPicker : TemplatedControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+
+        if (change.Property == IsReadOnlyProperty && _hex is not null) _hex.SetCurrentValue(TextBox.IsReadOnlyProperty, IsReadOnly);
 
         if (_syncing)
         {
@@ -258,7 +265,7 @@ public class ColorPicker : TemplatedControl
         }
         else if (change.Property == IsAlphaEnabledProperty)
         {
-            // Turning alpha off makes the colour opaque; either way the hex gains or loses two digits.
+            // Turning alpha off makes the color opaque; either way the hex gains or loses two digits.
             if (!IsAlphaEnabled && Color.A != 255)
             {
                 SetCurrentValue(ColorProperty, Color.FromRgb(Color.R, Color.G, Color.B));
@@ -270,7 +277,7 @@ public class ColorPicker : TemplatedControl
         }
     }
 
-    /// <summary>Formats a colour the way <see cref="HexText"/> does.</summary>
+    /// <summary>Formats a color the way <see cref="HexText"/> does.</summary>
     public static string ToHex(Color color, bool withAlpha) => withAlpha
         ? $"#{color.A:X2}{color.R:X2}{color.G:X2}{color.B:X2}"
         : $"#{color.R:X2}{color.G:X2}{color.B:X2}";
@@ -284,7 +291,7 @@ public class ColorPicker : TemplatedControl
         return digits.Length is 3 or 6 or 8 && digits.All(Uri.IsHexDigit) && Color.TryParse("#" + digits, out color);
     }
 
-    // The colour was set from outside, by a swatch, or by the hex field: take the square and the
+    // The color was set from outside, by a swatch, or by the hex field: take the square and the
     // strips to it.
     private void FromColor(bool writeHex)
     {
@@ -300,8 +307,8 @@ public class ColorPicker : TemplatedControl
                 SetCurrentValue(ColorProperty, color);
             }
 
-            // If the square already describes this colour, it is left alone. Converting back from RGB
-            // would lose the hue of a grey and the saturation of black, and the thumb would jump.
+            // If the square already describes this color, it is left alone. Converting back from RGB
+            // would lose the hue of a gray and the saturation of black, and the thumb would jump.
             if (Compose() != color)
             {
                 var hsv = color.ToHsv();
@@ -326,7 +333,7 @@ public class ColorPicker : TemplatedControl
         ColorChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // The square or a strip moved: the colour follows.
+    // The square or a strip moved: the color follows.
     private void FromComponents()
     {
         var color = Compose();
@@ -345,7 +352,7 @@ public class ColorPicker : TemplatedControl
         ColorChanged?.Invoke(this, EventArgs.Empty);
     }
 
-    // Half-typed hex is not a colour yet and is simply waited on. When it does parse, the text is
+    // Half-typed hex is not a color yet and is simply waited on. When it does parse, the text is
     // left as typed: rewriting "#abc" to "#AABBCC" under the caret would fight the person typing.
     private void FromHex()
     {
@@ -388,7 +395,9 @@ public class ColorPicker : TemplatedControl
     {
         if (e.Property == TextBox.TextProperty && !_syncing && _hex is not null && _hex.Text != HexText)
         {
-            SetCurrentValue(HexTextProperty, _hex.Text);
+            if (IsReadOnly || !IsEffectivelyEnabled) _hex.SetCurrentValue(TextBox.TextProperty, HexText);
+            else if (!TryParseHex(_hex.Text, out var parsed) || CanSelectColor?.Invoke(parsed) != false)
+                SetCurrentValue(HexTextProperty, _hex.Text);
         }
     }
 
@@ -396,12 +405,12 @@ public class ColorPicker : TemplatedControl
     {
         if (!_syncing && _palette?.SelectedColor is { } color && color != Color)
         {
-            SetCurrentValue(ColorProperty, color);
+            SetColor(color);
         }
     }
 }
 
-/// <summary>A field that shows a colour and its hex value, and opens a <see cref="ColorPicker"/> to change it.</summary>
+/// <summary>A field that shows a color and its hex value, and opens a <see cref="ColorPicker"/> to change it.</summary>
 /// <remarks>
 /// The picker opens in a popup under the field, or in a sheet when the window is compact — the same
 /// switch <see cref="Dropdown"/> makes, for the same reason.
@@ -409,7 +418,7 @@ public class ColorPicker : TemplatedControl
 [TemplatePart("PART_Button", typeof(Avalonia.Controls.Button))]
 [TemplatePart("PART_Popup", typeof(Popup))]
 [TemplatePart("PART_Picker", typeof(ColorPicker))]
-public class ColorField : PickerField
+public partial class ColorField : PickerField
 {
     /// <summary>Defines the <see cref="Color"/> property.</summary>
     public static readonly StyledProperty<Color> ColorProperty =
@@ -444,16 +453,19 @@ public class ColorField : PickerField
     private bool _knownOpen;
 
     /// <summary>Creates a <see cref="ColorField"/>.</summary>
-    public ColorField() => Publish();
+    public ColorField()
+    {
+        Publish();
+    }
 
-    /// <summary>The chosen colour. Binds two-way.</summary>
+    /// <summary>The chosen color. Binds two-way.</summary>
     public Color Color
     {
         get => GetValue(ColorProperty);
         set => SetValue(ColorProperty, value);
     }
 
-    /// <summary>Offers an opacity strip, and keeps the alpha channel of the colour.</summary>
+    /// <summary>Offers an opacity strip, and keeps the alpha channel of the color.</summary>
     public bool IsAlphaEnabled
     {
         get => GetValue(IsAlphaEnabledProperty);
@@ -474,14 +486,14 @@ public class ColorField : PickerField
         set => SetValue(IsOpenProperty, value);
     }
 
-    /// <summary>A brush of the current colour, for the swatch in the field.</summary>
+    /// <summary>A brush of the current color, for the swatch in the field.</summary>
     public IBrush PreviewBrush
     {
         get => _previewBrush;
         private set => SetAndRaise(PreviewBrushProperty, ref _previewBrush, value);
     }
 
-    /// <summary>The current colour as the field writes it.</summary>
+    /// <summary>The current color as the field writes it.</summary>
     public string HexText
     {
         get => _hexText;
@@ -497,13 +509,13 @@ public class ColorField : PickerField
     public event EventHandler? Closed;
 
     /// <summary>Opens the adaptive picker presentation.</summary>
-    public bool Open() { if (IsOpen) return true; SetCurrentValue(IsOpenProperty, true); return IsOpen; }
+    public bool Open() { if (IsReadOnly || !IsEffectivelyEnabled) return false; if (IsOpen) return true; SetCurrentValue(IsOpenProperty, true); return IsOpen; }
 
     /// <summary>Closes the picker presentation.</summary>
     public bool Close() { if (!IsOpen) return false; SetCurrentValue(IsOpenProperty, false); return !IsOpen; }
 
     /// <summary>Clears the selected color to transparent.</summary>
-    public void ClearColor() => SetCurrentValue(ColorProperty, Colors.Transparent);
+    public void ClearColor() { if (!IsReadOnly && IsEffectivelyEnabled) SetCurrentValue(ColorProperty, Colors.Transparent); }
 
     /// <summary>Raises <see cref="Opened"/>.</summary>
     protected virtual void OnOpened() => Opened?.Invoke(this, EventArgs.Empty);
@@ -530,6 +542,7 @@ public class ColorField : PickerField
         }
 
         if (_picker is not null) _picker.ColorChanged += OnPickerColorChanged;
+        ApplyColorSessionTemplate(e);
     }
 
     /// <inheritdoc />
@@ -537,18 +550,23 @@ public class ColorField : PickerField
     {
         base.OnPropertyChanged(change);
 
+        if (change.Property == RequireConfirmationProperty || change.Property == KitPreferences.StringsProperty) UpdateColorSessionAppearance();
         if (change.Property == ColorProperty || change.Property == IsAlphaEnabledProperty)
         {
             Publish();
         }
+        else if (change.Property == IsReadOnlyProperty && IsReadOnly) Close();
         else if (change.Property == IsOpenProperty)
         {
+            if (IsOpen && (IsReadOnly || !IsEffectivelyEnabled)) { SetCurrentValue(IsOpenProperty, false); return; }
             if (IsOpen)
             {
+                BeginColorSession();
                 PresentPicker();
             }
             else
             {
+                EndColorSession();
                 HidePicker();
             }
 
@@ -556,16 +574,13 @@ public class ColorField : PickerField
         }
     }
 
-    private void OnButtonClick(object? sender, RoutedEventArgs e) => SetCurrentValue(IsOpenProperty, !IsOpen);
+    private void OnButtonClick(object? sender, RoutedEventArgs e) { if (IsOpen) Close(); else Open(); }
 
     private void OnPopupClosed(object? sender, EventArgs e) => SetCurrentValue(IsOpenProperty, false);
 
     private void OnPickerColorChanged(object? sender, EventArgs e)
     {
-        if (sender is ColorPicker picker && picker.Color != Color)
-        {
-            SetCurrentValue(ColorProperty, picker.Color);
-        }
+        if (!_syncingFieldPicker && sender is ColorPicker picker && picker.Color != DraftColor) PreviewColor(picker.Color, InputChangeSource.Pointer);
     }
 
     private void PresentPicker()
@@ -581,7 +596,14 @@ public class ColorField : PickerField
             };
             picker.ColorChanged += OnPickerColorChanged;
 
-            var sheet = new Sheet { Title = Label ?? "Colour", Content = picker };
+            var sheetContent = new StackPanel(); sheetContent.Children.Add(picker);
+            if (RequireConfirmation)
+            {
+                var actions = new StackPanel { Orientation = Avalonia.Layout.Orientation.Horizontal, Spacing = 8, Margin = new Thickness(16) };
+                var accept = new Button { Content = KitPreferences.GetStrings(this).Apply }; var cancel = new Button { Content = KitPreferences.GetStrings(this).Cancel };
+                accept.Click += ColorAcceptClick; cancel.Click += ColorCancelClick; actions.Children.Add(accept); actions.Children.Add(cancel); sheetContent.Children.Add(actions);
+            }
+            var sheet = new Sheet { Title = Label ?? "Color", Content = sheetContent };
             sheet.Closed += (_, _) =>
             {
                 _sheet = null;
@@ -601,7 +623,8 @@ public class ColorField : PickerField
         {
             _picker.IsAlphaEnabled = IsAlphaEnabled;
             _picker.Palette = Palette;
-            _picker.Color = Color;
+            _syncingFieldPicker = true;
+            try { _picker.Color = Color; } finally { _syncingFieldPicker = false; }
         }
 
         if (_popup is not null)
@@ -628,12 +651,13 @@ public class ColorField : PickerField
 
         if (_picker is not null && _picker.Color != color)
         {
-            _picker.Color = color;
+            _syncingFieldPicker = true;
+            try { _picker.Color = color; } finally { _syncingFieldPicker = false; }
         }
     }
 }
 
-/// <summary>A wrapping grid of colour swatches, one of which can be selected.</summary>
+/// <summary>A wrapping grid of color swatches, one of which can be selected.</summary>
 /// <remarks>Derives from <see cref="ListBox"/>; the items are <see cref="Color"/> values.</remarks>
 public class ColorPalette : ListBox
 {
@@ -644,7 +668,7 @@ public class ColorPalette : ListBox
     /// <summary>Creates a <see cref="ColorPalette"/> offering <see cref="DefaultColors"/>.</summary>
     public ColorPalette() => ItemsSource = DefaultColors;
 
-    /// <summary>Sixteen colours that cover the wheel, plus black, grey and white.</summary>
+    /// <summary>Sixteen colors that cover the wheel, plus black, gray and white.</summary>
     public static IReadOnlyList<Color> DefaultColors { get; } =
     [
         Color.FromRgb(0xE5, 0x39, 0x35), Color.FromRgb(0xD8, 0x1B, 0x60), Color.FromRgb(0x8E, 0x24, 0xAA),
@@ -655,7 +679,7 @@ public class ColorPalette : ListBox
         Color.FromRgb(0xFF, 0xFF, 0xFF),
     ];
 
-    /// <summary>The selected swatch, or null when the current colour is not one of them. Binds two-way.</summary>
+    /// <summary>The selected swatch, or null when the current color is not one of them. Binds two-way.</summary>
     public Color? SelectedColor
     {
         get => GetValue(SelectedColorProperty);
@@ -694,7 +718,7 @@ public class ColorPalette : ListBox
         }
         else if (change.Property == SelectedColorProperty)
         {
-            // A colour that is not among the swatches selects nothing, rather than the nearest one.
+            // A color that is not among the swatches selects nothing, rather than the nearest one.
             var match = SelectedColor is { } color && Items.OfType<Color>().Contains(color) ? (object)color : null;
 
             if (!Equals(SelectedItem, match))
@@ -718,7 +742,7 @@ public class ColorSwatch : ListBoxItem
 
     private IBrush _fill = Brushes.Transparent;
 
-    /// <summary>The colour this swatch offers.</summary>
+    /// <summary>The color this swatch offers.</summary>
     public Color Color
     {
         get => GetValue(ColorProperty);
@@ -817,7 +841,7 @@ public class ColorSpectrum : Control
         var center = new Point(Saturation * rect.Width, (1 - Brightness) * rect.Height);
         var current = new HsvColor(1, Hue, Saturation, Brightness).ToRgb();
 
-        // A dark ring outside a white one, so the thumb reads on every colour it can be over.
+        // A dark ring outside a white one, so the thumb reads on every color it can be over.
         context.DrawEllipse(null, new Pen(new ImmutableSolidColorBrush(Color.FromArgb(90, 0, 0, 0)), 1), center, Thumb + 1.5, Thumb + 1.5);
         context.DrawEllipse(new ImmutableSolidColorBrush(current), new Pen(Brushes.White, 3), center, Thumb, Thumb);
     }
@@ -902,10 +926,10 @@ public class ColorSpectrum : Control
 /// <summary>What a <see cref="ColorTrack"/> draws along its length.</summary>
 public enum ColorTrackKind
 {
-    /// <summary>The colour wheel, red to red.</summary>
+    /// <summary>The color wheel, red to red.</summary>
     Hue,
 
-    /// <summary>One colour, from transparent to opaque over a chequerboard.</summary>
+    /// <summary>One color, from transparent to opaque over a chequerboard.</summary>
     Alpha,
 }
 
@@ -965,7 +989,7 @@ public class ColorTrack : Control
         set => SetValue(MaximumProperty, value);
     }
 
-    /// <summary>The colour an opacity strip fades in.</summary>
+    /// <summary>The color an opacity strip fades in.</summary>
     public Color Color
     {
         get => GetValue(ColorProperty);
@@ -1078,7 +1102,7 @@ public class ColorTrack : Control
 
     private void MoveTo(double x)
     {
-        // The thumb travels between the rounded ends, so its centre never leaves the strip.
+        // The thumb travels between the rounded ends, so its center never leaves the strip.
         var travel = Bounds.Width - Bounds.Height;
 
         if (travel > 0)

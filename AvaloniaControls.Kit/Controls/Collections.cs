@@ -12,10 +12,10 @@ using Avalonia.Metadata;
 
 namespace AvaloniaControls.Kit.Controls;
 
-/// <summary>Colour of a <see cref="TimelineItem"/>'s marker.</summary>
+/// <summary>Color of a <see cref="TimelineItem"/>'s marker.</summary>
 public enum TimelineVariant
 {
-    /// <summary>The primary colour. The default.</summary>
+    /// <summary>The primary color. The default.</summary>
     Primary,
 
     /// <summary>A quiet outline, for routine entries.</summary>
@@ -38,7 +38,7 @@ public enum TimelineVariant
 /// Items are <see cref="TimelineItem"/>s, or data with an <c>ItemTemplate</c>. The line stops at
 /// the last entry, and the time column appears only when some entry has a time.
 /// </remarks>
-public class Timeline : ItemsControl
+public partial class Timeline : ItemsControl
 {
     /// <summary>Defines the <see cref="ItemSpacing"/> property.</summary>
     public static readonly StyledProperty<double> ItemSpacingProperty = AvaloniaProperty.Register<Timeline, double>(nameof(ItemSpacing), 26d, inherits: true, coerce: (_, value) => double.IsFinite(value) ? Math.Max(0, value) : 0);
@@ -82,6 +82,8 @@ public class Timeline : ItemsControl
 
         // Prepared before its index is registered, so it is given the index it was prepared with.
         (container as TimelineItem)?.Sync(index == ItemCount - 1, HasTimes(), TimeWidth);
+        (container as TimelineItem)?.SyncPosition(index, Alignment);
+        (container as TimelineItem)?.SyncStep(index, CurrentIndex, this);
     }
 
     /// <inheritdoc />
@@ -99,8 +101,9 @@ public class Timeline : ItemsControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        UpdateStepperProperty(change);
 
-        if (change.Property == TimeWidthProperty || change.Property == ItemsSourceProperty)
+        if (change.Property == AlignmentProperty || change.Property == TimeWidthProperty || change.Property == ItemsSourceProperty)
         {
             SyncAll();
         }
@@ -117,6 +120,8 @@ public class Timeline : ItemsControl
             if (index >= 0)
             {
                 entry.Sync(index == ItemCount - 1, timed, TimeWidth);
+                entry.SyncPosition(index, Alignment);
+                entry.SyncStep(index, CurrentIndex, this);
             }
         }
     }
@@ -124,7 +129,7 @@ public class Timeline : ItemsControl
 
 /// <summary>One entry of a <see cref="Timeline"/>: a marker on the line, a title, a time and the detail under them.</summary>
 [PseudoClasses(":last", ":timed", ":has-header", ":primary", ":neutral", ":success", ":warning", ":danger", ":has-marker")]
-public class TimelineItem : ContentControl
+public partial class TimelineItem : ContentControl
 {
     /// <summary>Defines the <see cref="ItemSpacing"/> property.</summary>
     public static readonly StyledProperty<double> ItemSpacingProperty = Timeline.ItemSpacingProperty.AddOwner<TimelineItem>();
@@ -186,7 +191,7 @@ public class TimelineItem : ContentControl
         set => SetValue(MarkerProperty, value);
     }
 
-    /// <summary>The marker's colour.</summary>
+    /// <summary>The marker's color.</summary>
     public TimelineVariant Variant
     {
         get => GetValue(VariantProperty);
@@ -207,10 +212,16 @@ public class TimelineItem : ContentControl
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        if (change.Property == OppositeContentProperty) UpdateOpposite();
+        if (change.Property == ItemSpacingProperty) RefreshBodyMargin();
 
         if (change.Property == HeaderProperty || change.Property == VariantProperty || change.Property == MarkerProperty)
         {
             SyncState();
+        }
+        else if (change.Property == HasErrorProperty)
+        {
+            (Parent as Timeline ?? this.FindLogicalAncestorOfType<Timeline>())?.SyncAll();
         }
         else if (change.Property == TimeProperty)
         {
@@ -275,7 +286,7 @@ public class Tree : TreeView
 
 /// <summary>One node of a <see cref="Tree"/>.</summary>
 [PseudoClasses(":has-icon")]
-public class TreeNode : TreeViewItem
+public partial class TreeNode : TreeViewItem
 {
     /// <summary>Defines the <see cref="Icon"/> property.</summary>
     public static readonly StyledProperty<object?> IconProperty =
@@ -319,6 +330,7 @@ public class TreeNode : TreeViewItem
     {
         base.OnPropertyChanged(change);
 
+        UpdateTreeDepth(change);
         if (change.Property == LevelProperty)
         {
             Indent = new Thickness(Level * IndentPerLevel, 0, 0, 0);
@@ -371,7 +383,7 @@ public sealed class PickListMovedEventArgs(IReadOnlyList<object> items, PickList
 [TemplatePart("PART_MoveUp", typeof(Avalonia.Controls.Button))]
 [TemplatePart("PART_MoveDown", typeof(Avalonia.Controls.Button))]
 [PseudoClasses(":reorderable")]
-public class PickList : TemplatedControl
+public partial class PickList : TemplatedControl
 {
     /// <summary>Defines the <see cref="SourceItems"/> property.</summary>
     public static readonly StyledProperty<IList?> SourceItemsProperty =
@@ -450,14 +462,14 @@ public class PickList : TemplatedControl
     /// <summary>Moves the selected available items to the end of the chosen list.</summary>
     public bool MoveToTarget() => Move(_source?.SelectedItems?.Cast<object>().ToList() ?? [], SourceItems, TargetItems, PickListDirection.ToTarget);
 
-    /// <summary>Moves every available item to the chosen list.</summary>
-    public bool MoveAllToTarget() => Move(SourceItems?.Cast<object>().ToList() ?? [], SourceItems, TargetItems, PickListDirection.ToTarget);
+    /// <summary>Moves every visible available item to the chosen list.</summary>
+    public bool MoveAllToTarget() => Move(SourceView.ToList(), SourceItems, TargetItems, PickListDirection.ToTarget);
 
     /// <summary>Moves the selected chosen items back to the available list.</summary>
     public bool MoveToSource() => Move(_target?.SelectedItems?.Cast<object>().ToList() ?? [], TargetItems, SourceItems, PickListDirection.ToSource);
 
-    /// <summary>Moves every chosen item back to the available list.</summary>
-    public bool MoveAllToSource() => Move(TargetItems?.Cast<object>().ToList() ?? [], TargetItems, SourceItems, PickListDirection.ToSource);
+    /// <summary>Moves every visible chosen item back to the available list.</summary>
+    public bool MoveAllToSource() => Move(TargetView.ToList(), TargetItems, SourceItems, PickListDirection.ToSource);
 
     /// <summary>Moves specific items from one list to the other, whichever they are in.</summary>
     public bool MoveItems(IEnumerable<object> items, PickListDirection direction) => direction switch
@@ -485,8 +497,8 @@ public class PickList : TemplatedControl
 
         _buttons.Clear();
 
-        if (_source is not null) _source.DoubleTapped -= OnSourceDoubleTapped;
-        if (_target is not null) _target.DoubleTapped -= OnTargetDoubleTapped;
+        if (_source is not null) { _source.DoubleTapped -= OnSourceDoubleTapped; _source.SelectionChanged -= ListsSelectionChanged; }
+        if (_target is not null) { _target.DoubleTapped -= OnTargetDoubleTapped; _target.SelectionChanged -= ListsSelectionChanged; }
 
         _source = e.NameScope.Find<ListBox>("PART_Source");
         _target = e.NameScope.Find<ListBox>("PART_Target");
@@ -494,13 +506,13 @@ public class PickList : TemplatedControl
         if (_source is not null)
         {
             _source.DoubleTapped += OnSourceDoubleTapped;
-            _source.SelectionChanged += (_, _) => SyncButtons();
+            _source.SelectionChanged += ListsSelectionChanged;
         }
 
         if (_target is not null)
         {
             _target.DoubleTapped += OnTargetDoubleTapped;
-            _target.SelectionChanged += (_, _) => SyncButtons();
+            _target.SelectionChanged += ListsSelectionChanged;
         }
 
         foreach (var name in new[] { "PART_MoveToTarget", "PART_MoveAllToTarget", "PART_MoveToSource", "PART_MoveAllToSource", "PART_MoveUp", "PART_MoveDown" })
@@ -512,19 +524,19 @@ public class PickList : TemplatedControl
             }
         }
 
-        SyncButtons();
+        ApplyFilterTemplate(e); SyncButtons();
     }
 
     /// <inheritdoc />
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
-        base.OnPropertyChanged(change);
+        base.OnPropertyChanged(change); FilterPropertyChanged(change);
 
         if (change.Property == SourceItemsProperty || change.Property == TargetItemsProperty)
         {
             if (change.OldValue is INotifyCollectionChanged old) old.CollectionChanged -= OnListChanged;
             if (change.NewValue is INotifyCollectionChanged now) now.CollectionChanged += OnListChanged;
-            SyncButtons();
+            RefreshFilters(); SyncButtons();
         }
         else if (change.Property == CanReorderProperty)
         {
@@ -535,7 +547,8 @@ public class PickList : TemplatedControl
     /// <summary>Creates a <see cref="PickList"/>.</summary>
     public PickList() => PseudoClasses.Set(":reorderable", true);
 
-    private void OnListChanged(object? sender, NotifyCollectionChangedEventArgs e) => SyncButtons();
+    private void OnListChanged(object? sender, NotifyCollectionChangedEventArgs e) { RefreshFilters(); SyncButtons(); }
+    private void ListsSelectionChanged(object? sender, SelectionChangedEventArgs e) { SyncButtons(); UpdateFilterCounts(); }
 
     private void OnButtonClick(object? sender, RoutedEventArgs e)
     {
@@ -566,11 +579,13 @@ public class PickList : TemplatedControl
 
         foreach (var item in items)
         {
+            if (!from.Contains(item)) continue;
             from.Remove(item);
             to.Add(item);
         }
 
         // The moved items stay selected where they landed, so a mistaken move is one press to undo.
+        RefreshFilters();
         var landed = direction == PickListDirection.ToTarget ? _target : _source;
         landed?.SelectedItems?.Clear();
 
@@ -608,6 +623,8 @@ public class PickList : TemplatedControl
             list.Insert(index + step, item);
         }
 
+        RefreshFilters();
+
         _target?.SelectedItems?.Clear();
 
         foreach (var item in selected)
@@ -637,10 +654,11 @@ public class PickList : TemplatedControl
         var last = targetSelected > 0 && TargetItems is { } u && _target!.SelectedItems!.Cast<object>().Any(i => u.IndexOf(i) == targetCount - 1);
 
         Enable("PART_MoveToTarget", sourceSelected > 0);
-        Enable("PART_MoveAllToTarget", (SourceItems?.Count ?? 0) > 0);
+        Enable("PART_MoveAllToTarget", SourceView.Length > 0);
         Enable("PART_MoveToSource", targetSelected > 0);
-        Enable("PART_MoveAllToSource", targetCount > 0);
+        Enable("PART_MoveAllToSource", TargetView.Length > 0);
         Enable("PART_MoveUp", targetSelected > 0 && !first);
         Enable("PART_MoveDown", targetSelected > 0 && !last);
     }
 }
+

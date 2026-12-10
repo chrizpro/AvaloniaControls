@@ -17,7 +17,7 @@ namespace AvaloniaControls.Kit.Controls;
 /// <summary>
 /// A surface that groups related content. Beyond the usual content slot it offers a header with
 /// title/subtitle/icon, a media slot, a footer, an action strip, three surface variants with an
-/// elevation ramp, optional click and selection behaviour, an expandable region, and loading,
+/// elevation ramp, optional click and selection behavior, an expandable region, and loading,
 /// busy and empty states.
 /// </summary>
 /// <remarks>
@@ -26,7 +26,7 @@ namespace AvaloniaControls.Kit.Controls;
 /// </remarks>
 [TemplatePart("PART_ExpandHost", typeof(Border))]
 [TemplatePart("PART_ExpandToggle", typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":elevated", ":outlined", ":filled",
+[PseudoClasses(":small", ":large", ":elevated", ":outlined", ":filled",
     ":elev-0", ":elev-1", ":elev-2", ":elev-3", ":elev-4",
     ":clickable", ":selectable", ":selected",
     ":expandable", ":expanded",
@@ -41,6 +41,13 @@ public class Card : ContentControl
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
     public static readonly StyledProperty<CardVariant> VariantProperty =
         AvaloniaProperty.Register<Card, CardVariant>(nameof(Variant));
+
+    /// <summary>Defines the <see cref="Size"/> property.</summary>
+    public static readonly StyledProperty<ControlSize> SizeProperty =
+        AvaloniaProperty.Register<Card, ControlSize>(nameof(Size), ControlSize.Medium);
+
+    /// <summary>How much room there is inside the card: tight for a dense list of cards, roomy for a hero. Medium is the default.</summary>
+    public ControlSize Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
     /// <summary>Defines the <see cref="Elevation"/> property.</summary>
     public static readonly StyledProperty<int> ElevationProperty =
@@ -587,7 +594,8 @@ public class Card : ContentControl
             change.Property == MediaProperty ||
             change.Property == FooterProperty ||
             change.Property == ActionsProperty ||
-            change.Property == ContentProperty)
+            change.Property == ContentProperty ||
+            change.Property == SizeProperty)
         {
             UpdatePseudoClasses();
         }
@@ -724,6 +732,8 @@ public class Card : ContentControl
 
         PseudoClasses.Set(":touch", _adaptive.IsTouch);
         PseudoClasses.Set(":pointer", !_adaptive.IsTouch);
+        PseudoClasses.Set(":small", Size == ControlSize.Small);
+        PseudoClasses.Set(":large", Size == ControlSize.Large);
         PseudoClasses.Set(":elevated", Variant == CardVariant.Elevated);
         PseudoClasses.Set(":outlined", Variant == CardVariant.Outlined);
         PseudoClasses.Set(":filled", Variant == CardVariant.Filled);

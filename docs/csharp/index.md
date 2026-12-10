@@ -10,14 +10,18 @@ construct, call, bind, or override in code?**
 ## Start here
 
 - [Code-first setup](/csharp/code-first): register `KitTheme`, construct a view, and connect a binding.
+- [Class index](/csharp/classes): every public type grouped by namespace, including the helpers and base classes for building custom controls.
 
 ## Control classes
+
+Every public control class has a reference page, listed by namespace in the [Class index](/csharp/classes);
+most of `AvaloniaControls.Kit.Controls` is in the [Controls namespace](/csharp/namespaces/controls).
 
 - [Button](/csharp/button): construction, properties, commands, activation, templates, and inheritance.
 - [Dialog](/csharp/dialog): create an in-tree dialog, control its lifecycle, and apply dismissal policies.
 
-This is an initial set of focused class references, not yet a reference for every control. Other
-controls also work in C#; their component pages describe the available members.
+The other pages follow the same layout: definition, remarks, examples, constructors, fields, properties,
+methods, events, and inherited members. Only some carry a hand-written example.
 
 ## Public supporting types
 

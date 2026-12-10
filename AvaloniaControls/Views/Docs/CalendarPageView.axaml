@@ -1,0 +1,37 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.CalendarPageView" x:DataType="vm:CalendarPageViewModel">
+  <Design.DataContext><vm:CalendarPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <StackPanel Spacing="12">
+        <kit:Calendar x:Name="Cal"
+                      SelectionMode="{Binding SelectionMode}"
+                      SelectedDate="{Binding SelectedDate, Mode=TwoWay}"
+                      RangeStart="{Binding RangeStart, Mode=TwoWay}"
+                      RangeEnd="{Binding RangeEnd, Mode=TwoWay}"
+                      ShowWeekNumbers="{Binding ShowWeekNumbers}"
+                      ShowOutsideDays="{Binding ShowOutsideDays}"
+                      ShowTodayButton="{Binding ShowTodayButton}"
+                      FirstDayOfWeek="{Binding FirstDay}"
+                      Minimum="{Binding Minimum}"
+                      DateFilter="{Binding Filter}"
+                      Size="{Binding Size}"
+                      IsReadOnly="{Binding IsReadOnly}"
+                      IsEnabled="{Binding IsEnabled}" />
+        <TextBlock Text="{Binding Summary}" Opacity="0.7" TextWrapping="Wrap" MaxWidth="340" />
+      </StackPanel>
+    </docs:Playground.Preview>
+    <docs:Playground.Options><StackPanel Spacing="16">
+      <docs:PropRow Label="SelectionMode"><ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding SelectionMode}" /></docs:PropRow>
+      <docs:PropRow Label="ShowWeekNumbers"><CheckBox IsChecked="{Binding ShowWeekNumbers}" Content="ISO week numbers" /></docs:PropRow>
+      <docs:PropRow Label="ShowOutsideDays"><CheckBox IsChecked="{Binding ShowOutsideDays}" Content="Days of the neighboring months" /></docs:PropRow>
+      <docs:PropRow Label="ShowTodayButton"><CheckBox IsChecked="{Binding ShowTodayButton}" Content="Today button" /></docs:PropRow>
+      <docs:PropRow Label="Markers"><CheckBox IsChecked="{Binding ShowMarkers}" Content="Dots under busy days" /></docs:PropRow>
+      <docs:PropRow Label="FirstDayOfWeek"><CheckBox IsChecked="{Binding MondayFirst}" Content="Weeks start on Monday" /></docs:PropRow>
+      <docs:PropRow Label="Minimum"><CheckBox IsChecked="{Binding FutureOnly}" Content="Today onward" /></docs:PropRow>
+      <docs:PropRow Label="DateFilter"><CheckBox IsChecked="{Binding WeekdaysOnly}" Content="Weekdays only" /></docs:PropRow>
+      <docs:PropRow Label="Size"><ComboBox ItemsSource="{Binding Sizes}" SelectedItem="{Binding Size}" /></docs:PropRow>
+      <docs:PropRow Label="IsReadOnly"><CheckBox IsChecked="{Binding IsReadOnly}" Content="Display only" /></docs:PropRow>
+      <docs:PropRow Label="IsEnabled"><CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" /></docs:PropRow>
+    </StackPanel></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>

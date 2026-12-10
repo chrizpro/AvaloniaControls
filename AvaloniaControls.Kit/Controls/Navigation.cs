@@ -158,6 +158,7 @@ public class NavigationStack : TemplatedControl
     {
         if (_pages.Count <= 1)
         {
+            ReportNavigation(NavigationOperation.Pop, "At root", CurrentPage);
             return false;
         }
 
@@ -168,7 +169,11 @@ public class NavigationStack : TemplatedControl
     /// <summary>Removes every page above the root.</summary>
     public bool PopToRoot()
     {
-        if (_pages.Count <= 1) return false;
+        if (_pages.Count <= 1)
+        {
+            ReportNavigation(NavigationOperation.PopToRoot, "At root", CurrentPage);
+            return false;
+        }
         return TryNavigate(NavigationOperation.PopToRoot, _pages[0],
             () => _pages.RemoveRange(1, _pages.Count - 1), reversed: true);
     }
@@ -253,6 +258,7 @@ public class NavigationStack : TemplatedControl
 
             var from = CurrentPage;
             Update(reversed: true);
+            ReportNavigation(NavigationOperation.Reset, "Completed", CurrentPage);
             OnNavigated(new NavigationStackEventArgs(NavigationOperation.Reset, from, CurrentPage, previousDepth));
         }
     }
@@ -270,14 +276,34 @@ public class NavigationStack : TemplatedControl
     private bool TryNavigate(NavigationOperation operation, object? target, Action mutate, bool reversed)
     {
         var args = new NavigationStackEventArgs(operation, CurrentPage, target, Depth);
-        if (NavigationGuard?.Invoke(args) == false) return false;
+        if (NavigationGuard?.Invoke(args) == false)
+        {
+            ReportNavigation(operation, "Rejected by guard", target);
+            return false;
+        }
         OnNavigating(args);
-        if (args.Cancel) return false;
+        if (args.Cancel)
+        {
+            ReportNavigation(operation, "Canceled", target);
+            return false;
+        }
         mutate();
         Update(reversed);
+        ReportNavigation(operation, "Completed", target);
         OnNavigated(args);
         return true;
     }
+
+    private void ReportNavigation(NavigationOperation operation, string outcome, object? requested) =>
+        NavigationDiagnostics.Report(Name ?? nameof(NavigationStack), operation.ToString(), outcome,
+            PageLabel(requested), PageLabel(CurrentPage), this, Depth);
+
+    private static string? PageLabel(object? page) => page switch
+    {
+        string route => route,
+        Control { Name: { Length: > 0 } name } control => $"{control.GetType().Name} #{name}",
+        _ => page?.GetType().Name
+    };
 
     private void Update(bool reversed)
     {
@@ -298,7 +324,7 @@ public class NavigationStack : TemplatedControl
 [TemplatePart("PART_Scrim", typeof(Border))]
 [TemplatePart("PART_Drawer", typeof(Border))]
 [PseudoClasses(":open")]
-public class NavigationDrawer : ContentControl
+public partial class NavigationDrawer : ContentControl
 {
     /// <summary>Defines the <see cref="Drawer"/> property.</summary>
     public static readonly StyledProperty<object?> DrawerProperty =
@@ -329,6 +355,7 @@ public class NavigationDrawer : ContentControl
     /// <summary>Creates a drawer with commands that follow its open state.</summary>
     public NavigationDrawer()
     {
+        InitializeDrawerDepth();
         _openCommand = new DelegateCommand(() => Open(), () => !IsOpen);
         _closeCommand = new DelegateCommand(() => Close(), () => IsOpen);
     }
@@ -408,7 +435,11 @@ public class NavigationDrawer : ContentControl
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        _focusSurface = e.NameScope.Find<Control>("PART_Drawer");
         _drawer = e.NameScope.Find<Border>("PART_Drawer");
+        _pageSurface = e.NameScope.Find<Control>("PART_ContentPresenter");
+        _scrimSurface = e.NameScope.Find<Border>("PART_Scrim");
+        _drawerContent = e.NameScope.Find<Avalonia.Controls.Presenters.ContentPresenter>("PART_DrawerContent");
 
         if (e.NameScope.Find<Border>("PART_Scrim") is { } scrim)
         {
@@ -443,7 +474,7 @@ public class NavigationDrawer : ContentControl
     {
         base.OnPropertyChanged(change);
 
-        if (change.Property == IsOpenProperty || change.Property == DrawerWidthProperty)
+        if (change.Property == IsOpenProperty || change.Property == DrawerWidthProperty || change.Property == PlacementProperty || change.Property == ModeProperty || change.Property == DrawerHeightProperty || change.Property == RailSizeProperty || change.Property == RailContentProperty || change.Property == BoundsProperty || change.Property == DrawerProperty)
         {
             if (change.Property == IsOpenProperty && !ApproveOpenState()) return;
             ApplyOpenState();
@@ -469,6 +500,7 @@ public class NavigationDrawer : ContentControl
         }
 
         _knownOpen = IsOpen;
+        if (IsOpen) BeginModalFocus(); else EndModalFocus();
         if (IsOpen) OnOpened(); else OnClosed();
         return true;
     }
@@ -477,13 +509,7 @@ public class NavigationDrawer : ContentControl
     {
         PseudoClasses.Set(":open", IsOpen);
 
-        // The closed position depends on the width, which a style setter cannot compute. The extra
-        // 32px carries the panel's shadow off the edge with it.
-        if (_drawer is not null)
-        {
-            var offset = IsOpen ? 0 : -(DrawerWidth + 32);
-            _drawer.RenderTransform = TransformOperations.Parse($"translateX({offset.ToString(System.Globalization.CultureInfo.InvariantCulture)}px)");
-        }
+        UpdateDrawerLayout();
     }
 }
 
@@ -497,20 +523,48 @@ public sealed class IndexSelectionChangedEventArgs(int previousIndex, int index)
 }
 
 /// <summary>A strip of tabs above the content of whichever is selected. Swipe the content to move between them.</summary>
-public class Tabs : TabControl
+[PseudoClasses(":pills", ":enclosed")]
+public partial class Tabs : TabControl
 {
     /// <summary>Defines the <see cref="CanSelectIndex"/> property.</summary>
     public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty =
         AvaloniaProperty.Register<Tabs, Func<int, bool>?>(nameof(CanSelectIndex));
 
+    /// <summary>Defines the <see cref="Variant"/> property.</summary>
+    public static readonly StyledProperty<TabsVariant> VariantProperty =
+        AvaloniaProperty.Register<Tabs, TabsVariant>(nameof(Variant), inherits: true);
+
+    /// <summary>Where the strip is, handed down to each tab so it can draw its bar or pill on the right side.</summary>
+    internal static readonly StyledProperty<Avalonia.Controls.Dock> StripPlacementProperty =
+        AvaloniaProperty.Register<Tabs, Avalonia.Controls.Dock>("StripPlacement", Avalonia.Controls.Dock.Top, inherits: true);
+
+    private static readonly IDisposable PlacementHook =
+        TabStripPlacementProperty.Changed.AddClassHandler<Tabs>((tabs, change) => tabs.SetCurrentValue(StripPlacementProperty, change.GetNewValue<Avalonia.Controls.Dock>()));
+
+    private static readonly IDisposable VariantHook =
+        VariantProperty.Changed.AddClassHandler<Tabs>((tabs, _) =>
+        {
+            tabs.PseudoClasses.Set(":pills", tabs.Variant == TabsVariant.Pills);
+            tabs.PseudoClasses.Set(":enclosed", tabs.Variant == TabsVariant.Enclosed);
+        });
+
     private int _lastSelectedIndex = -1;
+
+    /// <summary>The look of the strip and the selected tab: a line, pills, or an enclosed track.</summary>
+    public TabsVariant Variant
+    {
+        get => GetValue(VariantProperty);
+        set => SetValue(VariantProperty, value);
+    }
 
     /// <summary>Creates a <see cref="Tabs"/>.</summary>
     public Tabs()
     {
+        AddHandler(Avalonia.Input.InputElement.KeyDownEvent, OnHeaderKeyDown, RoutingStrategies.Tunnel);
         _ = new SwipeWatcher(this, direction => SelectIndex(SelectedIndex + direction));
         SelectionChanged += (_, _) =>
         {
+            RevealSelectedHeader();
             if (SelectedIndex == _lastSelectedIndex) return;
             var previous = _lastSelectedIndex;
             _lastSelectedIndex = SelectedIndex;
@@ -531,7 +585,7 @@ public class Tabs : TabControl
     /// <summary>Selects a tab by index. Returns false for an invalid or rejected index.</summary>
     public bool SelectIndex(int index)
     {
-        if (index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
+        if (!IsEffectivelyEnabled || index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
         SetCurrentValue(SelectedIndexProperty, index);
         return SelectedIndex == index;
     }
@@ -557,32 +611,65 @@ public class Tabs : TabControl
 }
 
 /// <summary>One tab of a <see cref="Tabs"/>: a header in the strip and the content it selects.</summary>
+[PseudoClasses(":pills", ":enclosed", ":strip-left", ":strip-right", ":strip-bottom")]
 public class Tab : TabItem
 {
+    /// <summary>Defines the variant the tab draws itself in. It comes from the <see cref="Tabs"/> that holds it.</summary>
+    public static readonly StyledProperty<TabsVariant> VariantProperty = Tabs.VariantProperty.AddOwner<Tab>();
+
+    private static readonly StyledProperty<Avalonia.Controls.Dock> StripPlacementProperty = Tabs.StripPlacementProperty.AddOwner<Tab>();
+
+    /// <summary>Creates a tab.</summary>
+    public Tab() => UpdateStyleClasses();
+
+    /// <summary>The variant of the tabs that hold this one, unless set here.</summary>
+    public TabsVariant Variant
+    {
+        get => GetValue(VariantProperty);
+        set => SetValue(VariantProperty, value);
+    }
+
     /// <inheritdoc />
     protected override Type StyleKeyOverride => typeof(Tab);
+
+    /// <inheritdoc />
+    protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
+    {
+        base.OnPropertyChanged(change);
+        if (change.Property == VariantProperty || change.Property == StripPlacementProperty) UpdateStyleClasses();
+    }
+
+    private void UpdateStyleClasses()
+    {
+        var placement = GetValue(StripPlacementProperty);
+        PseudoClasses.Set(":pills", Variant == TabsVariant.Pills);
+        PseudoClasses.Set(":enclosed", Variant == TabsVariant.Enclosed);
+        PseudoClasses.Set(":strip-left", placement == Avalonia.Controls.Dock.Left);
+        PseudoClasses.Set(":strip-right", placement == Avalonia.Controls.Dock.Right);
+        PseudoClasses.Set(":strip-bottom", placement == Avalonia.Controls.Dock.Bottom);
+    }
 }
 
 /// <summary>Full-width pages shown one at a time, moved between by swiping, with dots underneath.</summary>
-/// <remarks>Derives from <see cref="Carousel"/>, so items, selection and the transition are the framework's.</remarks>
-public class Pager : Carousel
+/// <remarks>Derives from <see cref="Avalonia.Controls.Carousel"/>, so items, selection and the transition are the framework's.</remarks>
+public partial class Carousel : Avalonia.Controls.Carousel
 {
     /// <summary>Defines the <see cref="ShowIndicator"/> property.</summary>
     public static readonly StyledProperty<bool> ShowIndicatorProperty =
-        AvaloniaProperty.Register<Pager, bool>(nameof(ShowIndicator), true);
+        AvaloniaProperty.Register<Carousel, bool>(nameof(ShowIndicator), true);
 
     /// <summary>Defines the <see cref="IsLooping"/> property.</summary>
     public static readonly StyledProperty<bool> IsLoopingProperty =
-        AvaloniaProperty.Register<Pager, bool>(nameof(IsLooping));
+        AvaloniaProperty.Register<Carousel, bool>(nameof(IsLooping));
 
     /// <summary>Defines the <see cref="CanSelectIndex"/> property.</summary>
     public static readonly StyledProperty<Func<int, bool>?> CanSelectIndexProperty =
-        AvaloniaProperty.Register<Pager, Func<int, bool>?>(nameof(CanSelectIndex));
+        AvaloniaProperty.Register<Carousel, Func<int, bool>?>(nameof(CanSelectIndex));
 
     private int _lastSelectedIndex = -1;
 
-    /// <summary>Creates a <see cref="Pager"/>.</summary>
-    public Pager()
+    /// <summary>Creates a <see cref="Carousel"/>.</summary>
+    public Carousel()
     {
         _ = new SwipeWatcher(this, direction =>
         {
@@ -624,7 +711,7 @@ public class Pager : Carousel
     /// <summary>Moves to a page by index. Returns false for an invalid or rejected index.</summary>
     public bool MoveTo(int index)
     {
-        if (index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
+        if (!IsEffectivelyEnabled || index < 0 || index >= ItemCount || CanSelectIndex?.Invoke(index) == false) return false;
         SetCurrentValue(SelectedIndexProperty, index);
         return SelectedIndex == index;
     }
@@ -649,11 +736,11 @@ public class Pager : Carousel
     protected virtual void OnPageChanged(IndexSelectionChangedEventArgs e) => PageChanged?.Invoke(this, e);
 
     /// <inheritdoc />
-    protected override Type StyleKeyOverride => typeof(Pager);
+    protected override Type StyleKeyOverride => typeof(Carousel);
 }
 
 /// <summary>A row of dots, one per page, with the current one marked. Pressing a dot selects its page.</summary>
-public class PageIndicator : Control
+public partial class PageIndicator : Control
 {
     /// <summary>Defines the <see cref="Count"/> property.</summary>
     public static readonly StyledProperty<int> CountProperty =
@@ -676,12 +763,14 @@ public class PageIndicator : Control
         AvaloniaProperty.Register<PageIndicator, Func<int, bool>?>(nameof(CanSelectIndex));
 
     /// <summary>Breathing room around the dots, which is also what makes them pressable.</summary>
+    /// <summary>Creates a focusable page indicator.</summary>
+    public PageIndicator() => Focusable = true;
     private const double Inset = 10;
 
     static PageIndicator()
     {
-        AffectsRender<PageIndicator>(CountProperty, SelectedIndexProperty, DotSizeProperty, SpacingProperty);
-        AffectsMeasure<PageIndicator>(CountProperty, DotSizeProperty, SpacingProperty);
+        AffectsRender<PageIndicator>(ModeProperty, CountProperty, SelectedIndexProperty, DotSizeProperty, SpacingProperty);
+        AffectsMeasure<PageIndicator>(ModeProperty, SelectedIndexProperty, CountProperty, DotSizeProperty, SpacingProperty);
     }
 
     /// <summary>How many pages there are.</summary>
@@ -725,7 +814,7 @@ public class PageIndicator : Control
     /// <summary>Selects an index through the policy.</summary>
     public bool SelectIndex(int index)
     {
-        if (index < 0 || index >= Count || CanSelectIndex?.Invoke(index) == false || index == SelectedIndex) return false;
+        if (!IsEffectivelyEnabled || index < 0 || index >= Count || CanSelectIndex?.Invoke(index) == false || index == SelectedIndex) return false;
         var previous = SelectedIndex;
         SetCurrentValue(SelectedIndexProperty, index);
         OnSelectionCommitted(new IndexSelectionChangedEventArgs(previous, SelectedIndex));
@@ -741,6 +830,7 @@ public class PageIndicator : Control
         // Painted across the whole bounds so the gaps between dots take a press too.
         context.FillRectangle(Brushes.Transparent, new Rect(Bounds.Size));
 
+        if (DrawAlternative(context)) return;
         var active = Brush("KitBrushPrimary", Brushes.RoyalBlue);
         var idle = Brush("KitBrushOutlineStrong", Brushes.Gray);
         var radius = DotSize / 2;
@@ -754,7 +844,7 @@ public class PageIndicator : Control
 
     /// <inheritdoc />
     protected override Size MeasureOverride(Size availableSize) =>
-        new(Count * DotSize + Math.Max(0, Count - 1) * Spacing + Inset * 2, DotSize + Inset * 2);
+        Mode == PageIndicatorMode.Text ? new Size(IndicatorText().Width + Inset * 2, IndicatorText().Height + Inset * 2) : Mode == PageIndicatorMode.Progress ? new Size(140, 24) : new(Count * DotSize + Math.Max(0, Count - 1) * Spacing + Inset * 2, DotSize + Inset * 2);
 
     /// <inheritdoc />
     protected override void OnPointerPressed(PointerPressedEventArgs e)
@@ -766,6 +856,8 @@ public class PageIndicator : Control
             return;
         }
 
+        if (Mode == PageIndicatorMode.Text) return;
+        if (Mode == PageIndicatorMode.Progress) { e.Handled = SelectIndex(Math.Clamp((int)((e.GetPosition(this).X - Inset) / Math.Max(1, Bounds.Width - Inset * 2) * Count), 0, Count - 1)); return; }
         var index = (int)Math.Floor((e.GetPosition(this).X - Origin + Spacing / 2) / (DotSize + Spacing));
         e.Handled = SelectIndex(Math.Clamp(index, 0, Count - 1));
     }
