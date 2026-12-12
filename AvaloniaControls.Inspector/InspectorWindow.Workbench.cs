@@ -447,6 +447,26 @@ public sealed partial class InspectorWindow
         _showLayout.IsChecked = _settings.LayoutOverlay;
     }
 
+    private void FitToScreen()
+    {
+        if ((Screens.ScreenFromWindow(this) ?? Screens.Primary) is not { } screen) return;
+        var area = screen.WorkingArea;
+        var scale = screen.Scaling > 0 ? screen.Scaling : 1;
+        var frame = FrameSize ?? ClientSize;
+        var chrome = new Size(Math.Max(0, frame.Width - ClientSize.Width), Math.Max(0, frame.Height - ClientSize.Height));
+        var maxWidth = area.Width / scale - chrome.Width;
+        var maxHeight = area.Height / scale - chrome.Height;
+        if (maxWidth <= 0 || maxHeight <= 0) return;
+        MinWidth = Math.Min(MinWidth, maxWidth);
+        MinHeight = Math.Min(MinHeight, maxHeight);
+        if (Width > maxWidth) Width = maxWidth;
+        if (Height > maxHeight) Height = maxHeight;
+        var outer = new PixelSize((int)Math.Ceiling((Width + chrome.Width) * scale), (int)Math.Ceiling((Height + chrome.Height) * scale));
+        var x = Math.Clamp(Position.X, area.X, Math.Max(area.X, area.Right - outer.Width));
+        var y = Math.Clamp(Position.Y, area.Y, Math.Max(area.Y, area.Bottom - outer.Height));
+        if (x != Position.X || y != Position.Y) Position = new PixelPoint(x, y);
+    }
+
     private void SaveSettings()
     {
         _settings = _settings with

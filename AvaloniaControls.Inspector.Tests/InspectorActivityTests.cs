@@ -175,3 +175,79 @@ public class InspectorActivityTests
         }
     }
 }
+
+/// <summary>A window type the app opens from its main window; "Not in view" must drop it while it is open.</summary>
+public sealed class InventoryDialog : Window
+{
+    public InventoryDialog() => Content = new InventoryPanel();
+}
+
+public sealed class InventoryPanel : UserControl;
+
+public class NotInViewTests
+{
+    [AvaloniaFact]
+    public void Not_in_view_counts_controls_in_windows_the_app_opened_from_the_target()
+    {
+        var window = new Window { Width = 300, Height = 200 };
+        window.Show();
+        window.OpenInspector(new InspectorOptions { ComponentAssemblies = [typeof(NotInViewTests).Assembly] });
+        var inspector = Assert.Single(window.OwnedWindows.OfType<InspectorWindow>());
+        var filter = Assert.Single(inspector.GetVisualDescendants().OfType<ComboBox>(), combo => combo.Items.Contains("Not in view"));
+        string[] Absent()
+        {
+            filter.SelectedItem = "All controls";
+            filter.SelectedItem = "Not in view";
+            return (string[])Assert.Single(inspector.GetVisualDescendants().OfType<ListBox>(),
+                list => list.ItemsSource is string[] && list.IsVisible).ItemsSource!;
+        }
+        try
+        {
+            Assert.Contains(typeof(InventoryDialog).FullName, Absent());
+            Assert.Contains(typeof(InventoryPanel).FullName, Absent());
+
+            var dialog = new InventoryDialog();
+            dialog.Show(window);
+            Dispatcher.UIThread.RunJobs();
+            Assert.DoesNotContain(typeof(InventoryDialog).FullName, Absent());
+            Assert.DoesNotContain(typeof(InventoryPanel).FullName, Absent());
+
+            dialog.Close();
+            Dispatcher.UIThread.RunJobs();
+            Assert.Contains(typeof(InventoryDialog).FullName, Absent());
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+}
+
+public class RememberedSizeTests
+{
+    [AvaloniaFact]
+    public void A_remembered_size_larger_than_the_screen_is_shrunk_to_fit_so_the_timeline_stays_visible()
+    {
+        var path = Path.Combine(Path.GetTempPath(), $"inspector-{Guid.NewGuid():N}.json");
+        File.WriteAllText(path, """{"width":9000,"height":5000}""");
+        var window = new Window { Width = 300, Height = 200 };
+        try
+        {
+            window.Show();
+            window.OpenInspector(new InspectorOptions { SettingsPath = path });
+            var inspector = Assert.Single(window.OwnedWindows.OfType<InspectorWindow>());
+            Dispatcher.UIThread.RunJobs();
+            var screen = inspector.Screens.ScreenFromWindow(inspector) ?? inspector.Screens.Primary;
+            Assert.NotNull(screen);
+            var area = screen.WorkingArea;
+            Assert.True(inspector.Height <= area.Height / screen.Scaling, $"Height {inspector.Height} exceeds {area.Height / screen.Scaling}.");
+            Assert.True(inspector.Width <= area.Width / screen.Scaling, $"Width {inspector.Width} exceeds {area.Width / screen.Scaling}.");
+            Assert.True(inspector.Position.Y >= area.Y && inspector.Position.X >= area.X);
+        }
+        finally
+        {
+            window.Close();
+            File.Delete(path);
+        }
+    }
+}

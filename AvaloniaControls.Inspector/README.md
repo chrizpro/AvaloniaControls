@@ -199,9 +199,27 @@ then pass its port, the exact tab URL, and the request to
 The timeline shows Kit `NavigationStack` outcomes, including completed
 navigation, guard rejection, cancellation, and back attempts at the root.
 The AvaloniaControls demo also reports route matches and fallbacks.
-Applications with other routers can report their own outcomes through
-`NavigationDiagnostics.Report` from AvaloniaControls.Kit. An active MCP trace
-includes those navigation entries and opted-in HTTP activity from its window.
+
+The Inspector does not depend on AvaloniaControls.Kit. Apps with their own
+router call Kit's `NavigationDiagnostics.Report` if they already use Kit.
+Without Kit, they write the same event to a `DiagnosticListener` named
+`AvaloniaControls.Navigation`. Nothing is written when no Inspector is
+listening:
+
+```csharp
+private static readonly DiagnosticListener Navigation = new("AvaloniaControls.Navigation");
+
+// origin may be null; source names the router; outcome is free text such as Completed or Rejected.
+if (Navigation.IsEnabled("Navigation"))
+    Navigation.Write("Navigation", ((Control?)origin, "Main router", "Navigate", "Completed",
+        (string?)requestedPage, (string?)currentPage, (int?)stackDepth));
+```
+
+The payload must be exactly this tuple type:
+`(Control?, string, string, string, string?, string?, int?)`.
+
+An active MCP trace includes those navigation entries and opted-in HTTP
+activity from its window.
 
 To configure HTTP mocks in a desktop debug build, give the Inspector and
 your test clients the same fixture store:

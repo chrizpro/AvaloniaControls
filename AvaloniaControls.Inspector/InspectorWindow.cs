@@ -87,6 +87,8 @@ public sealed partial class InspectorWindow : Window
         _settingsPath = InspectorSettings.ResolvePath(_options);
         _settings = InspectorSettings.Load(_settingsPath);
         var (liveDetails, events) = BuildWorkbench();
+        // A remembered size from a larger monitor must not push the timeline off this screen.
+        Opened += (_, _) => FitToScreen();
 
         _tree.SelectionChanged += (_, _) =>
         {

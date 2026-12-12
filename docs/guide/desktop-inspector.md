@@ -27,7 +27,7 @@ Add the output directory as a NuGet source, then add the package to your desktop
 
 ```xml
 <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-  <PackageReference Include="AvaloniaControls.Inspector" Version="0.1.4" />
+  <PackageReference Include="AvaloniaControls.Inspector" Version="0.1.5" />
 </ItemGroup>
 ```
 

@@ -18,8 +18,9 @@ public sealed partial class InspectorWindow
 
     private void ShowAbsentComponents()
     {
-        var realized = _target.GetVisualDescendants().OfType<Control>().Select(control => control.GetType()).ToHashSet();
-        realized.Add(_target.GetType());
+        // Windows the app opened from this one (dialogs, tool windows) count as in view while they are open.
+        var realized = OpenAppWindows(_target).SelectMany(window => window.GetVisualDescendants().OfType<Control>().Prepend(window))
+            .Select(control => control.GetType()).ToHashSet();
         var filter = _search.Text?.Trim() ?? "";
         var names = InventoryAssemblies().SelectMany(ExportedTypes)
             .Where(type => typeof(Control).IsAssignableFrom(type) && !type.IsAbstract && !type.ContainsGenericParameters &&
@@ -29,6 +30,9 @@ public sealed partial class InspectorWindow
             .Where(name => name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
         _absentComponents.ItemsSource = names;
     }
+
+    private static IEnumerable<Window> OpenAppWindows(Window window) =>
+        window.OwnedWindows.Where(owned => owned is not InspectorWindow).SelectMany(OpenAppWindows).Prepend(window);
 
     private static IEnumerable<Type> ExportedTypes(Assembly assembly)
     {

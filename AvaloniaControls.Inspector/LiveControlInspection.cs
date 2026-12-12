@@ -311,7 +311,10 @@ internal sealed class LiveControlInspection(Control window, InspectorOptions opt
             var exception = details is null ? null : ErrorException?.GetValue(details) as Exception;
             bool? hasFallback = pathBinding && FallbackValue != null
                 ? FallbackValue.GetValue(binding) != AvaloniaProperty.UnsetValue : null;
-            bool? isFallbackInEffect = hasFallback == false ? false : null;
+            var errorType = BindingError?.GetValue(binding)?.ToString();
+            // A running binding without an error delivers its source value, not the fallback.
+            bool? isFallbackInEffect = hasFallback == false ||
+                (errorType == "None" && exception is null && IsRunning?.GetValue(binding) is true) ? false : null;
             // An error in the binding chain produces UnsetValue before fallback conversion.
             // Other error kinds and higher priority values leave the fallback state unknown.
             if (hasFallback == true && exception is BindingChainException &&
@@ -322,7 +325,7 @@ internal sealed class LiveControlInspection(Control window, InspectorOptions opt
             var source = leaf?.GetType().GetProperty("Source", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic)?.GetValue(leaf);
             return new(expressionType,
                 LimitText(Description?.GetValue(binding) as string),
-                BindingError?.GetValue(binding)?.ToString(),
+                errorType,
                 pathBinding ? (SourceMemberType?.GetValue(binding) as Type)?.FullName : null,
                 hasFallback,
                 isFallbackInEffect,
