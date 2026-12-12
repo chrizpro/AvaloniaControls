@@ -297,6 +297,7 @@ public sealed partial class InspectorWindow : Window
 
         var expanded = ExpandedControls();
         _treeSignature = TreeSignature();
+        _session.TrackAnimations(Walk(_session.GetTree(InspectionTree.Visual)).Select(node => node.Control));
         _updating = true;
         try
         {

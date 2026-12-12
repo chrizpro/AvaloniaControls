@@ -77,8 +77,9 @@ mouse. The control's own input handling can still change a forced state, and
 selecting another control restores what was there before.
 
 Filter the Event Timeline by kind (Properties, Animations, Input, Network,
-Navigation or Pinned) or by text. Animation and transition frames for the same
-property collapse into one entry that spans the run. The footer shows which
+Navigation or Pinned) or by text. Animations and transitions are recorded on
+every control in the window, not only the selected one; frames for the same
+control and property collapse into one entry that spans the run. The footer shows which
 control has keyboard focus in the app.
 
 Shortcuts in the Inspector: **Ctrl+Shift+C** toggles the picker, **Ctrl+F**

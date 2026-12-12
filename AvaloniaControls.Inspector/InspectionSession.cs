@@ -562,16 +562,65 @@ public sealed class InspectionSession : IDisposable
         if (IsRecording && !_capturing && (Selected == null || FindWatch(Selected, e.Property) == null))
         {
             var source = Selected?.GetType().Name ?? "Control";
-            // An animation or transition changes a value every frame; keep one entry that spans the run.
-            if (e.Priority == BindingPriority.Animation && Changes.Count > 0 &&
-                Changes[^1] is { IsAnimation: true } last && last.Source == source && last.Property == e.Property.Name)
-                Changes[^1] = last with { Time = DateTimeOffset.Now, Value = Format(e.NewValue) };
-            else
-                Record(source, e.Property.Name, Format(e.NewValue), Format(e.OldValue),
-                    animation: e.Priority == BindingPriority.Animation);
+            if (e.Priority == BindingPriority.Animation) RecordAnimationFrame(source, e, Selected);
+            else Record(source, e.Property.Name, Format(e.NewValue), Format(e.OldValue));
         }
         Changed?.Invoke(this, EventArgs.Empty);
     }
+
+    // ---- Animations anywhere in the window -------------------------------------------------------
+
+    private readonly HashSet<Control> _animationSources = new();
+
+    /// <summary>
+    /// Listens for animation and transition frames on these controls (normally the whole visual tree),
+    /// so the timeline shows motion anywhere in the app, not only on the selected control.
+    /// </summary>
+    internal void TrackAnimations(IEnumerable<Control> controls)
+    {
+        Verify();
+        var current = controls.Where(control => control is not LayoutAdorner).ToHashSet();
+        foreach (var gone in _animationSources.Where(control => !current.Contains(control)).ToArray())
+        {
+            gone.PropertyChanged -= OnAnyControlChanged;
+            _animationSources.Remove(gone);
+        }
+        foreach (var control in current)
+            if (_animationSources.Add(control)) control.PropertyChanged += OnAnyControlChanged;
+    }
+
+    private void OnAnyControlChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
+    {
+        // The selected control is already recorded by OnControlChanged.
+        if (e.Priority != BindingPriority.Animation || sender is not Control control || ReferenceEquals(control, Selected)) return;
+        if (!IsRecording || _capturing) return;
+        RecordAnimationFrame(Label(control), e, control);
+    }
+
+    /// <summary>
+    /// An animation or transition changes a value every frame; keep one entry that spans the run.
+    /// Several animations can interleave, so look back a little for the same control and property.
+    /// </summary>
+    private void RecordAnimationFrame(string source, AvaloniaPropertyChangedEventArgs e, Control? control)
+    {
+        var now = DateTimeOffset.Now;
+        for (var i = Changes.Count - 1; i >= Math.Max(0, Changes.Count - 30); i--)
+            if (Changes[i] is { IsAnimation: true } run && run.Source == source && run.Property == e.Property.Name &&
+                now - run.Time < TimeSpan.FromSeconds(1))
+            {
+                Changes[i] = run with { Time = now, Value = FormatFrame(e.NewValue) };
+                return;
+            }
+        Record(source, e.Property.Name, FormatFrame(e.NewValue), FormatFrame(e.OldValue), fallbackControl: control, animation: true);
+    }
+
+    // Interpolation leaves values such as 0.19999999999999996; frames are for reading, not editing.
+    private static string FormatFrame(object? value) => value switch
+    {
+        double number => Math.Round(number, 4).ToString(CultureInfo.InvariantCulture),
+        float number => Math.Round(number, 4).ToString(CultureInfo.InvariantCulture),
+        _ => Format(value)
+    };
 
     private void OnStateChanged(object? sender, PropertyChangedEventArgs e)
     {
@@ -693,6 +742,7 @@ public sealed class InspectionSession : IDisposable
         AttachNestedState();
         DetachControl();
         DetachState();
+        TrackAnimations([]);
         Selected = null;
         foreach (var watch in _watches) watch.Detach();
         _watches.Clear();
