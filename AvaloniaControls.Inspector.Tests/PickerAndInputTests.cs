@@ -98,4 +98,61 @@ public sealed class PickerAndInputTests
         Assert.Contains("Ctrl+Shift+S", events.Last().ToString());
         target.Close();
     }
+    [Avalonia.Headless.XUnit.AvaloniaTheory]
+    [InlineData(InspectionTree.Logical)]
+    [InlineData(InspectionTree.Visual)]
+    public void An_idle_tree_is_not_rebuilt(InspectionTree mode)
+    {
+        var button = new Button { Name = "Still", Content = "Still", Height = 40 };
+        var (target, inspector) = Open(new StackPanel { Children = { button } }, height: 300);
+        Assert.Single(inspector.GetVisualDescendants().OfType<ComboBox>(), c => c.ItemsSource is IEnumerable<InspectionTree>)
+            .SelectedItem = mode;
+        Pick(target, inspector, button);
+        var tree = Assert.Single(inspector.GetVisualDescendants().OfType<TreeView>());
+        var before = tree.ItemsSource;
+        // The live-tree check runs every fourth 150 ms tick; give it several chances.
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        var rebuilds = 0;
+        while (clock.ElapsedMilliseconds < 2500)
+        {
+            Dispatcher.UIThread.RunJobs();
+            if (!ReferenceEquals(tree.ItemsSource, before)) { rebuilds++; before = tree.ItemsSource; }
+            Thread.Sleep(20);
+        }
+        Assert.Equal(0, rebuilds);
+        target.Close();
+    }
+    [Avalonia.Headless.XUnit.AvaloniaTheory]
+    [InlineData(InspectionTree.Logical)]
+    [InlineData(InspectionTree.Visual)]
+    public void Hovering_tree_rows_does_not_rebuild_the_tree(InspectionTree mode)
+    {
+        var a = new Button { Name = "A", Content = "A", Height = 40 };
+        var b = new Button { Name = "B", Content = "B", Height = 40 };
+        var (target, inspector) = Open(new StackPanel { Children = { a, b } }, height: 300);
+        Assert.Single(inspector.GetVisualDescendants().OfType<ComboBox>(), c => c.ItemsSource is IEnumerable<InspectionTree>)
+            .SelectedItem = mode;
+        Pick(target, inspector, a);
+        var tree = Assert.Single(inspector.GetVisualDescendants().OfType<TreeView>());
+        var before = tree.ItemsSource;
+        var rebuilds = 0;
+        var clock = System.Diagnostics.Stopwatch.StartNew();
+        while (clock.ElapsedMilliseconds < 2500)
+        {
+            // Sweep the pointer across the visible rows, as a person reading the tree does.
+            var rows = tree.GetVisualDescendants().OfType<TreeViewItem>().Where(r => r.IsEffectivelyVisible).ToArray();
+            var row = rows[(int)(clock.ElapsedMilliseconds / 100) % rows.Length];
+            var header = row.GetVisualDescendants().OfType<TextBlock>().First();
+            inspector.MouseMove(header.TranslatePoint(new Point(3, 3), inspector)!.Value);
+            Dispatcher.UIThread.RunJobs();
+            if (!ReferenceEquals(tree.ItemsSource, before)) { rebuilds++; before = tree.ItemsSource; }
+            Thread.Sleep(20);
+        }
+        Assert.Equal(0, rebuilds);
+        Assert.DoesNotContain(Flatten(Assert.Single(tree.ItemsSource!.Cast<ControlNode>())),
+            node => node.Control.GetType().Name == "LayoutAdorner");
+        target.Close();
+    }
+
+    private static IEnumerable<ControlNode> Flatten(ControlNode node) => new[] { node }.Concat(node.Children.SelectMany(Flatten));
 }

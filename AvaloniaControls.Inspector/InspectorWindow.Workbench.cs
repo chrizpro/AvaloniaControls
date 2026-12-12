@@ -354,7 +354,7 @@ public sealed partial class InspectorWindow
             hash.Add(control.Name);
             hash.Add(control.IsEffectivelyVisible);
             IEnumerable<Control> children = mode == InspectionTree.Visual
-                ? control.GetVisualChildren().OfType<Control>()
+                ? control.GetVisualChildren().OfType<Control>().Where(child => child is not LayoutAdorner)
                 : Avalonia.LogicalTree.LogicalExtensions.GetLogicalChildren(control).OfType<Control>();
             foreach (var child in children) stack.Push(child);
         }

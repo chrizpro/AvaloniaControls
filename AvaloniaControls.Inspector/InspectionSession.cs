@@ -169,8 +169,9 @@ public sealed class InspectionSession : IDisposable
         var extras = PopupChildren(tree);
         ControlNode Build(Control control)
         {
+            // The inspector's own highlight lives in the app's adorner layer; it is not part of the app.
             IEnumerable<Control> children = tree == InspectionTree.Visual
-                ? control.GetVisualChildren().OfType<Control>()
+                ? control.GetVisualChildren().OfType<Control>().Where(child => child is not LayoutAdorner)
                 : control.GetLogicalChildren().OfType<Control>();
             if (extras.TryGetValue(control, out var popups)) children = children.Concat(popups).Distinct();
             var nodes = children.Select(Build).ToArray();
