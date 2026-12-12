@@ -74,7 +74,7 @@ public sealed record InspectionChange(DateTimeOffset Time, string Source, string
     public string? Category { get; init; }
     public InspectionSnapshot? Snapshot { get; init; }
     public override string ToString() => Handled is { } handled
-        ? $"{Time:HH:mm:ss.fff}  {Property} · {Source}{(handled ? " · handled" : "")}"
+        ? $"{Time:HH:mm:ss.fff}  {Property}{(Value.Length > 0 ? " " + Value : "")} · {Source}{(handled ? " · handled" : "")}"
         : $"{Time:HH:mm:ss.fff}  {(IsPinned ? "Pinned · " : "")}{Source}.{Property}"
             + (PreviousValue is { } previous ? $"  {previous} → {Value}" : $" = {Value}");
 }
@@ -595,12 +595,12 @@ public sealed class InspectionSession : IDisposable
         if (_state != null) _state.PropertyChanged -= OnStateChanged;
         _state = null;
     }
-    internal void RecordRoutedEvent(string name, Control? origin, bool handled)
+    internal void RecordRoutedEvent(string name, Control? origin, bool handled, string detail = "")
     {
         Verify();
         if (!IsRecording || _capturing) return;
         var source = origin == null ? "Window" : Label(origin);
-        Record(source, name, "", handled: handled, fallbackControl: origin);
+        Record(source, name, detail, handled: handled, fallbackControl: origin);
     }
 
     internal void RecordActivity(InspectorActivity activity)

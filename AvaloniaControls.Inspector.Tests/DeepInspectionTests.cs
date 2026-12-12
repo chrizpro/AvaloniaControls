@@ -106,6 +106,9 @@ public class DeepInspectionTests
             pick.IsChecked = true;
             var root = Assert.IsAssignableFrom<TopLevel>(TopLevel.GetTopLevel(inPopup));
             var point = inPopup.TranslatePoint(new Point(10, 10), root)!.Value;
+            // Hover first, as a person does: the picker's own highlight must not swallow the click.
+            root.MouseMove(point);
+            Dispatcher.UIThread.RunJobs();
             root.MouseDown(point, MouseButton.Left);
             root.MouseUp(point, MouseButton.Left);
             Dispatcher.UIThread.RunJobs();

@@ -293,7 +293,7 @@ public sealed partial class InspectorWindow
             var eventText = entry.Category != null
                 ? $"{entry.Source} / {entry.Property}\n{entry.Value}"
                 : entry.Handled is { } handled
-                ? $"{entry.Property} from {entry.Source} · {(handled ? "Handled" : "Unhandled")} at the window"
+                ? $"{entry.Property}{(entry.Value.Length > 0 ? " " + entry.Value : "")} from {entry.Source} · {(handled ? "Handled" : "Unhandled")} at the window"
                 : $"{entry.Source}.{entry.Property} · {(entry.PreviousValue is { } previous ? previous + " → " : "")}{entry.Value}";
             description.Text = captured == null ? eventText : $"{eventText}\nCaptured {captured.Control}"
                 + (captured.DataContext is { } context ? $" · {context}" : "");
@@ -367,7 +367,8 @@ public sealed partial class InspectorWindow
         var row = new Grid { ColumnDefinitions = new ColumnDefinitions("104,2*,3*"), ColumnSpacing = 12 };
         row.Children.Add(RowText($"{entry.Time:HH:mm:ss.fff}", "inspector-time"));
         var label = entry.Category is { } category ? $"{category} / {entry.Source} / {entry.Property}"
-            : entry.Handled.HasValue ? entry.Property : $"{entry.Source}.{entry.Property}";
+            : entry.Handled.HasValue ? (entry.Value.Length > 0 ? $"{entry.Property} · {entry.Value}" : entry.Property)
+            : $"{entry.Source}.{entry.Property}";
         Place(row, RowText(label, "inspector-field"), column: 1);
         var summary = entry.Handled is { } handled
             ? $"{entry.Source}{(handled ? " · Handled" : "")}"

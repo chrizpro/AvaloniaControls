@@ -218,8 +218,67 @@ public sealed partial class InspectorWindow : Window
     private void OnRoutedEvent(object? sender, RoutedEventArgs e)
     {
         if (e.RoutedEvent != null)
-            _session.RecordRoutedEvent(e.RoutedEvent.Name, e.Source as Control, e.Handled);
+            _session.RecordRoutedEvent(e.RoutedEvent.Name, e.Source as Control, e.Handled, Describe(e));
     }
+
+    /// <summary>The detail shown beside a routed entry: the key chord for key events, the button for presses.</summary>
+    internal static string Describe(RoutedEventArgs e) => e switch
+    {
+        KeyEventArgs key => KeyChord(key.KeyModifiers, key.Key),
+        PointerPressedEventArgs press => press.GetCurrentPoint(null).Properties.PointerUpdateKind switch
+        {
+            PointerUpdateKind.LeftButtonPressed => "Left",
+            PointerUpdateKind.RightButtonPressed => "Right",
+            PointerUpdateKind.MiddleButtonPressed => "Middle",
+            PointerUpdateKind.XButton1Pressed => "Back",
+            PointerUpdateKind.XButton2Pressed => "Forward",
+            _ => ""
+        } + (press.ClickCount > 1 ? $" ×{press.ClickCount}" : ""),
+        _ => ""
+    };
+
+    internal static string KeyChord(KeyModifiers modifiers, Key key)
+    {
+        var parts = new List<string>(5);
+        if (modifiers.HasFlag(KeyModifiers.Control)) parts.Add("Ctrl");
+        if (modifiers.HasFlag(KeyModifiers.Alt)) parts.Add("Alt");
+        if (modifiers.HasFlag(KeyModifiers.Shift)) parts.Add("Shift");
+        if (modifiers.HasFlag(KeyModifiers.Meta)) parts.Add("Meta");
+        // Pressing a modifier on its own reports the modifier as both the key and a flag.
+        var name = KeyName(key);
+        if (!parts.Contains(name)) parts.Add(name);
+        return string.Join('+', parts);
+    }
+
+    // Several Key members share a value (Return/Enter, Next/PageDown...) and ToString picks the legacy name.
+    private static string KeyName(Key key) => key switch
+    {
+        Key.Enter => "Enter",
+        Key.Back => "Backspace",
+        Key.PageUp => "PageUp",
+        Key.PageDown => "PageDown",
+        Key.CapsLock => "CapsLock",
+        Key.PrintScreen => "PrintScreen",
+        Key.Escape => "Esc",
+        >= Key.D0 and <= Key.D9 => ((int)(key - Key.D0)).ToString(System.Globalization.CultureInfo.InvariantCulture),
+        >= Key.NumPad0 and <= Key.NumPad9 => "Num" + (int)(key - Key.NumPad0),
+        Key.OemPlus => "+",
+        Key.OemMinus => "-",
+        Key.OemComma => ",",
+        Key.OemPeriod => ".",
+        Key.OemQuestion => "/",
+        Key.OemSemicolon => ";",
+        Key.OemQuotes => "'",
+        Key.OemOpenBrackets => "[",
+        Key.OemCloseBrackets => "]",
+        Key.OemPipe => "\\",
+        Key.OemTilde => "`",
+        Key.LeftCtrl or Key.RightCtrl => "Ctrl",
+        Key.LeftAlt or Key.RightAlt => "Alt",
+        Key.LeftShift or Key.RightShift => "Shift",
+        Key.LWin or Key.RWin => "Meta",
+        _ => key.ToString()
+    };
 
     private void OnActivity(InspectorActivity entry) => _session.RecordActivity(entry);
 
@@ -398,11 +457,21 @@ public sealed partial class InspectorWindow : Window
     {
         // The sender is the window or a separate popup window the picker listens to.
         var root = sender as Visual ?? _target;
-        var hit = root.GetVisualAt(e.GetPosition(root));
+        // Skip the inspector's own highlight: it is drawn over the hovered control and would otherwise
+        // be hit first, resolving every pick to the window that hosts the adorner layer.
+        var hit = root.GetVisualAt(e.GetPosition(root), visual => visual.IsVisible && visual is not LayoutAdorner);
+        var logical = _treeMode.SelectedItem is not InspectionTree.Visual;
         for (var visual = hit; visual != null; visual = visual.GetVisualParent())
-            if (visual is Control control && _pickTargets.Contains(control)) return control;
+            if (visual is Control control && _pickTargets.Contains(control) && !(logical && IsGeneratedText(control))) return control;
         return null;
     }
+
+    /// <summary>
+    /// The TextBlock or AccessText a ContentPresenter makes for string content, such as a button's label.
+    /// Like a text node in a browser, clicking it should select the control that owns the text.
+    /// </summary>
+    private static bool IsGeneratedText(Control control) =>
+        control is TextBlock && control.GetVisualParent() is Avalonia.Controls.Presenters.ContentPresenter { Content: string };
     private void OnPointerMoved(object? sender, PointerEventArgs e)
     { if (_pick.IsChecked == true) Highlight(Hit(sender, e)); }
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
