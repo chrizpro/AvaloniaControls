@@ -4,7 +4,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <IsPackable>true</IsPackable>
     <PackageId>AvaloniaControls.Inspector</PackageId>
-    <Version>0.1.3</Version>
+    <Version>0.1.4</Version>
     <Title>Avalonia Inspector</Title>
     <Description>In-process desktop control and state inspector for Avalonia.</Description>
     <PackageTags>avalonia;desktop;inspector;devtools</PackageTags>
