@@ -20,7 +20,8 @@ builder = builder.UseInspector();
 return builder;
 ```
 
-Press **Ctrl+Shift+F12** in the main window. For secondary windows use
+Press **Ctrl+Shift+F12** in the main window, or **Ctrl+Shift+C** to open it and
+start picking a control straight away. For secondary windows use
 `window.AttachInspector()` or `window.OpenInspector()`. An attachment is
 idempotent and disposable; closing the target window detaches it automatically.
 
@@ -30,7 +31,12 @@ Filter properties by name, value, declaring owner, or source priority. The
 inspector distinguishes effective values from styles, templates, inheritance,
 local values, animation, and defaults. It indicates when a live edit overrides
 the current value at the same priority.
-Select a scalar property to edit it. Undo restores its previous value using
+Select a property to edit it. Text, numbers, booleans and enums (including
+combined `[Flags]` values such as `Left, Top`) are editable, as are `Thickness`
+(`1,2,3,4`), `CornerRadius`, `Color` and solid brushes (`#FF336699` or `Red`),
+`GridLength`, `Size`, `Point`, `Vector`, `Rect`, `RelativePoint`, `FontFamily`
+and `TimeSpan`. Enter `null` to clear a brush or other reference value.
+Undo restores its previous value using
 `SetCurrentValue`, preserving its binding or style source. A subsequent binding
 update can overwrite your edit. Edits run real application property callbacks.
 
@@ -42,14 +48,47 @@ show the event source and handled status observed at the window. **Back to Live*
 returns to editing. The timeline keeps at most 300 entries.
 Select a writable scalar in the DataContext tab, enter a value, and press Enter
 or click Apply. The view-model setter runs, and Undo restores the previous value.
-DataContext inspection is shallow, with getters and setters executing in the
-target process. Refresh the tree after navigating or adding controls. The picker
-inspects the attached window; separate popup windows need their own attachment.
+Objects and collections in the DataContext tab can be opened: double-click a
+value or click **Open** to inspect its properties or, for a collection, its
+first 200 items. The path above the list (for example `OrderViewModel › Customer`)
+shows where you are, and **Back** returns one level. Getters and setters run in
+the target process. The tree updates on its own when controls are added, removed,
+renamed or hidden, and keeps your expanded nodes and selection; **Refresh tree**
+(F5) forces an update. Hover a tree row to outline that control in the app.
+Open popups, context menus and flyouts appear in the tree under the control that
+owns them (in the visual tree, desktop popup windows appear under the window),
+and the picker can select controls inside them.
 
 Select a property or DataContext value and click **Pin** to keep it in the
 **Pinned** tab while inspecting other controls. Changes show the previous and
 current values in the timeline. Its snapshots also retain the pinned values.
 Use **Unpin Selected** to stop watching a value.
+
+Right-click a tree node for **Copy selector** (for example `Button#Save`) and
+**Copy type name**, and **Copy screenshot** or **Save screenshot…** to capture
+just that control as a PNG at the screen's scaling. Right-click a property for **Copy value**, **Copy name** and
+**Copy as XAML attribute**; the DataContext tab offers the same copy actions.
+
+The **Styles** tab lists every style and control theme that targets the selected
+control, whether its selector currently matches, and which properties it sets.
+Use **Force state** to switch on `:pointerover`, `:pressed`, `:focus`,
+`:focus-visible`, `:checked` or `:selected` and preview those styles without the
+mouse. The control's own input handling can still change a forced state, and
+selecting another control restores what was there before.
+
+Filter the Event Timeline by kind (Properties, Animations, Input, Network,
+Navigation or Pinned) or by text. Animation and transition frames for the same
+property collapse into one entry that spans the run. The footer shows which
+control has keyboard focus in the app.
+
+Shortcuts in the Inspector: **Ctrl+Shift+C** toggles the picker, **Ctrl+F**
+finds a control in the tree, **F5** refreshes the tree, and **Ctrl+Z** undoes
+the last edit when the focus is not in a text field.
+
+The window size, tree width, tree type, layout overlay and timeline filter are
+remembered in `inspector.json` under your local application data folder. Set
+`InspectorOptions.SettingsPath` or the `AVALONIA_INSPECTOR_SETTINGS` environment
+variable to use another file, or set the variable to `off` to disable saving.
 
 Turn on **Layout Overlay** to see blue bounds, amber margin, and green padding
 on the selected control. Select a property to see its effective source, then
@@ -114,7 +153,9 @@ frames. Supply a property name to scope a binding-error condition. By
 default the condition stops the recording. Hosts can opt into breaking in
 an attached debugger with `InspectorOptions.PauseDebuggerOnBreakpoint`.
 
-**Export** shows copyable JSON with final state, events, and drop counts.
+**Export** shows JSON with final state, events, and drop counts. **Copy** puts
+the result on the clipboard and **Save…** writes it to a file for a later
+comparison.
 **Compare** shows final value changes, changed event counts, and the first
 difference in event order. Matching input IDs and HTTP request IDs identify
 the boundaries of one input or request. For a link across subsystems, the
@@ -185,7 +226,16 @@ Inspector, open **Network** > **Mocks**, paste a JSON array, and click
 ]
 ```
 
-Fixtures also support `delayMs`, `timeout: true`, and a `sequence`:
+Fixtures also support `delayMs`, `timeout: true`, `headers`, a `contentType`,
+and a `sequence`. With a non-JSON `contentType`, a string `body` is sent as raw
+text. End a URL with `*` to match every URL that starts with it; an exact URL
+always wins over a prefix, and the longest prefix wins among prefixes:
+
+```json
+[{"url":"https://example.test/api/*","contentType":"text/plain","body":"pong","headers":{"Retry-After":"5"}}]
+```
+
+A `sequence` gives successive responses:
 
 ```json
 [{"url":"https://example.test/items","sequence":[{"status":503},{"timeout":true,"delayMs":250},{"status":200,"body":{"items":[]}}]}]
@@ -194,7 +244,7 @@ Fixtures also support `delayMs`, `timeout: true`, and a `sequence`:
 Each matching request consumes one step, then repeats the final step.
 Applying rules resets the sequences.
 
-Matching uses the method and the full URL including its query string.
+Matching uses the method and the full URL including its query string, or a prefix rule ending in `*`.
 Unmatched requests go to the inner handler. An invalid editor submission
 keeps the previously applied rules. **Remove mocks** clears the active
 fixtures. Only participating clients appear in the timeline. The timeline
@@ -205,7 +255,7 @@ updates each row with the result. Filter by endpoint or HTTP method.
 **Active** and **Inactive** filter realized controls by attachment and
 effective visibility. **Not in view** lists public concrete control
 types from the app and configured assemblies that are absent from the
-realized visual tree. Refresh the tree after switching views. **Assets**
+realized visual tree. Refresh the tree after switching views to update this list. **Assets**
 lists packaged `avares://` URIs with search and a selectable URI. Filter
 by a common extension present in the inventory, or choose **Other** for
 uncommon extensions and files without one.

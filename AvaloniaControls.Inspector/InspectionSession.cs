@@ -32,7 +32,8 @@ public sealed record InspectedProperty(AvaloniaProperty Property, object? Value,
     public bool IsCurrentValueOverride { get; init; }
     public string Source => DescribeSource(Property, Priority);
     internal static string DescribeSource(AvaloniaProperty property, BindingPriority priority) =>
-        property.IsDirect ? "Direct property" : priority switch
+        property.IsDirect ? "Direct property" : DescribePriority(priority);
+    internal static string DescribePriority(BindingPriority priority) => priority switch
     {
         BindingPriority.Animation => "Animation",
         BindingPriority.LocalValue => "Local value",
@@ -55,13 +56,21 @@ public sealed record StateValue(string Name, string Value)
     public bool CanEdit => Context != null && Property?.SetMethod is { IsPublic: true } setter
         && !setter.ReturnParameter.GetRequiredCustomModifiers().Contains(typeof(System.Runtime.CompilerServices.IsExternalInit))
         && ValueConversion.Supports(Property.PropertyType);
-    public string Details => Property == null ? "" : $"{Property.PropertyType.Name} · {(CanEdit ? "Editable" : "Read-only")}";
+    /// <summary>The member's current value, kept so an object or collection can be opened.</summary>
+    internal object? Raw { get; init; }
+    public string Details => Property == null
+        ? (CanInspect ? $"{Raw!.GetType().Name} · Open to see its members" : "")
+        : $"{Property.PropertyType.Name} · {(CanEdit ? "Editable" : "Read-only")}{(CanInspect ? " · Open to see its members" : "")}";
+    /// <summary>The value is an object or collection whose members can be listed.</summary>
+    public bool CanInspect => Raw is { } value && !InspectionSession.IsLeaf(value.GetType());
 }
 public sealed record InspectionChange(DateTimeOffset Time, string Source, string Property, string Value)
 {
     public string? PreviousValue { get; init; }
     public bool? Handled { get; init; }
     public bool IsPinned { get; init; }
+    /// <summary>The value came from an animation or transition; consecutive frames share this entry.</summary>
+    public bool IsAnimation { get; init; }
     public string? Category { get; init; }
     public InspectionSnapshot? Snapshot { get; init; }
     public override string ToString() => Handled is { } handled
@@ -81,6 +90,12 @@ public sealed record PropertySource(string Source, string Priority, string Value
         $"{(Wins ? "Effective" : Active ? "Overridden" : "Inactive")} · {Source} · {Priority} = {Value}";
 }
 
+/// <summary>A style or control theme that targets the selected control.</summary>
+public sealed record AppliedStyle(string Selector, bool Active, string Priority, IReadOnlyList<string> Properties)
+{
+    public override string ToString() => $"{(Active ? "Active" : "Inactive")} · {Selector} · {string.Join(", ", Properties)}";
+}
+
 public sealed record InspectionSnapshot(string Control, string? DataContext,
     IReadOnlyList<SnapshotValue> Properties, IReadOnlyList<SnapshotValue> State)
 {
@@ -92,12 +107,15 @@ public sealed class InspectionSession : IDisposable
 {
     private readonly Control _root;
     private readonly Stack<Action> _undo = new();
+    private readonly Dictionary<string, bool> _forced = new(StringComparer.Ordinal);
     private readonly ObservableCollection<InspectionWatch> _watchRows = new();
     private readonly List<WatchSubscription> _watches = new();
     private const int WatchLimit = 32;
     private sealed record WatchSubscription(object Target, object Property, Func<string> Read,
         InspectionWatch Row, Action Detach, bool Poll);
     private INotifyPropertyChanged? _state;
+    private INotifyPropertyChanged? _nestedState;
+    private readonly List<(string Name, object Value)> _statePath = new();
     private bool _capturing;
     private bool _disposed;
     public Control? Selected { get; private set; }
@@ -121,14 +139,40 @@ public sealed class InspectionSession : IDisposable
     public ControlNode GetTree(InspectionTree tree = InspectionTree.Logical, string? search = null) =>
         GetTree(tree, search, ControlPresence.All);
 
+    /// <summary>Open popups to include: flyouts under their owner in the logical tree, separate popup windows in the visual tree.</summary>
+    internal Func<IEnumerable<Avalonia.Controls.Primitives.Popup>>? Popups { get; set; }
+
+    private Dictionary<Control, List<Control>> PopupChildren(InspectionTree tree)
+    {
+        var extras = new Dictionary<Control, List<Control>>();
+        void Add(Control owner, Control child)
+        {
+            if (!extras.TryGetValue(owner, out var list)) extras[owner] = list = new();
+            if (!list.Contains(child)) list.Add(child);
+        }
+        foreach (var popup in Popups?.Invoke() ?? [])
+        {
+            if (tree == InspectionTree.Logical)
+            {
+                // A flyout's popup names its owner as logical parent, but the owner does not list it as a child.
+                var owner = popup.GetLogicalParent() as Control ?? _root;
+                if (!owner.GetLogicalChildren().Contains(popup)) Add(owner, popup);
+            }
+            else if (PopupTracker.SeparateRoot(popup, _root) is Control root) Add(_root, root);
+        }
+        return extras;
+    }
+
     public ControlNode GetTree(InspectionTree tree, string? search, ControlPresence presence)
     {
         Verify();
+        var extras = PopupChildren(tree);
         ControlNode Build(Control control)
         {
             IEnumerable<Control> children = tree == InspectionTree.Visual
                 ? control.GetVisualChildren().OfType<Control>()
                 : control.GetLogicalChildren().OfType<Control>();
+            if (extras.TryGetValue(control, out var popups)) children = children.Concat(popups).Distinct();
             var nodes = children.Select(Build).ToArray();
             return new(control, presence == ControlPresence.All && string.IsNullOrWhiteSpace(search)
                 ? nodes : nodes.Where(Matches).ToArray());
@@ -146,9 +190,11 @@ public sealed class InspectionSession : IDisposable
     public void Select(Control? control)
     {
         Verify();
+        ReleaseForcedStates();
         DetachControl();
         DetachState();
         Selected = control;
+        ResetStatePath();
         if (control != null)
         {
             control.PropertyChanged += OnControlChanged;
@@ -176,14 +222,97 @@ public sealed class InspectionSession : IDisposable
             }).ToArray();
     }
 
+    private const int ItemLimit = 200;
+
+    /// <summary>Members of the DataContext, or of the nested object or collection opened with <see cref="InspectState"/>.</summary>
     public IReadOnlyList<StateValue> GetState()
     {
         Verify();
-        if (Selected?.DataContext is not { } context) return Array.Empty<StateValue>();
+        if (CurrentState is not { } context) return Array.Empty<StateValue>();
+        if (_statePath.Count > 0 && context is System.Collections.IEnumerable items and not string)
+            return ReadItems(items);
         return context.GetType().GetProperties(BindingFlags.Public | BindingFlags.Instance)
             .Where(p => p.GetMethod?.IsPublic == true && p.GetIndexParameters().Length == 0).OrderBy(p => p.Name)
             .Select(p => ReadState(context, p)).ToArray();
     }
+
+    private static StateValue[] ReadItems(System.Collections.IEnumerable items)
+    {
+        var rows = new List<StateValue>();
+        try
+        {
+            foreach (var item in items)
+            {
+                if (rows.Count == ItemLimit)
+                {
+                    rows.Add(new StateValue("…", $"Showing the first {ItemLimit} items"));
+                    break;
+                }
+                rows.Add(new StateValue($"[{rows.Count}]", Format(item)) { Context = items, Raw = item });
+            }
+        }
+        catch (Exception error) when (error is InvalidOperationException or NotSupportedException)
+        {
+            rows.Add(new StateValue("…", $"<enumeration failed: {error.Message}>"));
+        }
+        return rows.ToArray();
+    }
+
+    /// <summary>The object whose members <see cref="GetState"/> lists.</summary>
+    private object? CurrentState => _statePath.Count > 0 ? _statePath[^1].Value : Selected?.DataContext;
+
+    /// <summary>Type of the DataContext followed by each opened member name, e.g. Order › Customer.</summary>
+    public IReadOnlyList<string> StatePath => Selected?.DataContext is { } root
+        ? [root.GetType().Name, .. _statePath.Select(step => step.Name)]
+        : [];
+
+    /// <summary>Opens a nested object or collection so its members are listed. Edits and pins then apply to it.</summary>
+    public bool InspectState(StateValue state)
+    {
+        Verify();
+        if (!state.CanInspect || !ReferenceEquals(state.Context, CurrentState)) return false;
+        _statePath.Add((state.Name, state.Raw!));
+        AttachNestedState();
+        Changed?.Invoke(this, EventArgs.Empty);
+        return true;
+    }
+
+    /// <summary>Returns to the object that contains the one currently listed.</summary>
+    public void StateBack()
+    {
+        Verify();
+        if (_statePath.Count == 0) return;
+        _statePath.RemoveAt(_statePath.Count - 1);
+        AttachNestedState();
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ResetStatePath()
+    {
+        _statePath.Clear();
+        AttachNestedState();
+    }
+
+    private void AttachNestedState()
+    {
+        if (_nestedState != null) _nestedState.PropertyChanged -= OnNestedStateChanged;
+        _nestedState = _statePath.Count > 0 ? CurrentState as INotifyPropertyChanged : null;
+        if (_nestedState != null) _nestedState.PropertyChanged += OnNestedStateChanged;
+    }
+
+    private void OnNestedStateChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        void Update()
+        {
+            if (!_disposed && ReferenceEquals(sender, _nestedState)) Changed?.Invoke(this, EventArgs.Empty);
+        }
+        if (Dispatcher.UIThread.CheckAccess()) Update(); else Dispatcher.UIThread.Post(Update);
+    }
+
+    internal static bool IsLeaf(Type type) =>
+        ValueConversion.Supports(type) || type.IsPrimitive || type.IsEnum || type == typeof(string) || type == typeof(decimal) ||
+        type == typeof(DateTime) || type == typeof(DateTimeOffset) || type == typeof(Guid) || type == typeof(Uri) ||
+        typeof(Type).IsAssignableFrom(type) || typeof(Delegate).IsAssignableFrom(type) || type == typeof(IntPtr);
 
     public IReadOnlyList<PropertySource> ExplainProperty(AvaloniaProperty property)
     {
@@ -221,6 +350,54 @@ public sealed class InspectionSession : IDisposable
         return rows.OrderByDescending(row => row.Wins).ThenByDescending(row => row.Active).ToArray();
     }
 
+    /// <summary>Styles and control themes that target the selected control, most specific last as Avalonia applies them.</summary>
+    public IReadOnlyList<AppliedStyle> GetAppliedStyles()
+    {
+        Verify();
+        if (Selected is not { } control) return Array.Empty<AppliedStyle>();
+        return StyleFrameReader.ReadFrames(control)
+            .Where(frame => frame.Source is StyleBase)
+            .Select(frame => new AppliedStyle(DescribeStyle(frame.Source, frame.Type),
+                frame.Active, InspectedProperty.DescribePriority(frame.Priority), frame.Properties))
+            .ToArray();
+    }
+
+    private static string DescribeStyle(object? source, string fallback) => source switch
+    {
+        Style { Selector: { } selector } => selector.ToString(),
+        ControlTheme { TargetType: { } type } => $"{type.Name} theme",
+        _ => fallback
+    };
+
+    /// <summary>Pseudoclasses that the inspector has forced on the selected control.</summary>
+    public IReadOnlyCollection<string> ForcedStates => _forced.Keys;
+
+    /// <summary>
+    /// Forces a pseudoclass such as :pointerover on the selected control so its styles can be inspected.
+    /// The control's own input handling can still change it; releasing restores what was there before.
+    /// </summary>
+    public void SetForcedState(string pseudoClass, bool on)
+    {
+        Verify();
+        if (Selected is not { } control || !pseudoClass.StartsWith(':')) return;
+        var classes = (IPseudoClasses)control.Classes;
+        if (on)
+        {
+            if (_forced.ContainsKey(pseudoClass)) return;
+            _forced[pseudoClass] = control.Classes.Contains(pseudoClass);
+            classes.Set(pseudoClass, true);
+        }
+        else if (_forced.Remove(pseudoClass, out var had)) classes.Set(pseudoClass, had);
+        Changed?.Invoke(this, EventArgs.Empty);
+    }
+
+    private void ReleaseForcedStates()
+    {
+        if (Selected is { } control)
+            foreach (var (pseudoClass, had) in _forced) ((IPseudoClasses)control.Classes).Set(pseudoClass, had);
+        _forced.Clear();
+    }
+
     public bool TryEdit(AvaloniaProperty property, string text, out string? error)
     {
         Verify();
@@ -247,7 +424,7 @@ public sealed class InspectionSession : IDisposable
         Verify();
         error = null;
         if (!state.CanEdit || state.Property is not { } property || state.Context is not { } context ||
-            !ReferenceEquals(Selected?.DataContext, context))
+            !ReferenceEquals(CurrentState, context))
         {
             error = "Select a writable property on the current DataContext.";
             return false;
@@ -312,11 +489,11 @@ public sealed class InspectionSession : IDisposable
     {
         Verify();
         if (state.Property is not { } property || state.Context is not { } context ||
-            !ReferenceEquals(Selected?.DataContext, context)) return null;
+            !ReferenceEquals(CurrentState, context)) return null;
         if (FindWatch(context, property) is { } existing) return existing.Row;
         if (_watches.Count >= WatchLimit) return null;
         Func<string> read = () => Snapshot(property.Name, () => property.GetValue(context)).Value;
-        var row = new InspectionWatch($"{Label(Selected!)} / {context.GetType().Name}", property.Name, read());
+        var row = new InspectionWatch($"{Label(Selected!)} / {string.Join(" › ", StatePath)}", property.Name, read());
         var notifying = context as INotifyPropertyChanged;
         void OnChanged(object? sender, PropertyChangedEventArgs args)
         {
@@ -380,9 +557,18 @@ public sealed class InspectionSession : IDisposable
 
     private void OnControlChanged(object? sender, AvaloniaPropertyChangedEventArgs e)
     {
-        if (e.Property == StyledElement.DataContextProperty) { DetachState(); AttachState(); }
+        if (e.Property == StyledElement.DataContextProperty) { DetachState(); ResetStatePath(); AttachState(); }
         if (IsRecording && !_capturing && (Selected == null || FindWatch(Selected, e.Property) == null))
-            Record(Selected?.GetType().Name ?? "Control", e.Property.Name, Format(e.NewValue), Format(e.OldValue));
+        {
+            var source = Selected?.GetType().Name ?? "Control";
+            // An animation or transition changes a value every frame; keep one entry that spans the run.
+            if (e.Priority == BindingPriority.Animation && Changes.Count > 0 &&
+                Changes[^1] is { IsAnimation: true } last && last.Source == source && last.Property == e.Property.Name)
+                Changes[^1] = last with { Time = DateTimeOffset.Now, Value = Format(e.NewValue) };
+            else
+                Record(source, e.Property.Name, Format(e.NewValue), Format(e.OldValue),
+                    animation: e.Priority == BindingPriority.Animation);
+        }
         Changed?.Invoke(this, EventArgs.Empty);
     }
 
@@ -422,11 +608,12 @@ public sealed class InspectionSession : IDisposable
         Verify();
         if (!IsRecording || activity is { RequestId: not null, Outcome: "Pending" }) return;
         while (Changes.Count >= TimelineCapacity) Changes.RemoveAt(0);
-        Changes.Add(new(activity.Time, activity.Source, activity.Operation, activity.Summary) { Category = activity.Category });
+        // Journal entries are UTC for MCP consumers; the timeline shows every entry on the local clock.
+        Changes.Add(new(activity.Time.ToLocalTime(), activity.Source, activity.Operation, activity.Summary) { Category = activity.Category });
     }
 
     private void Record(string source, string property, string? value, string? previous = null,
-        bool? handled = null, Control? fallbackControl = null, bool pinned = false)
+        bool? handled = null, Control? fallbackControl = null, bool pinned = false, bool animation = false)
     {
         var time = DateTimeOffset.Now;
         var snapshot = Capture(Selected ?? fallbackControl);
@@ -434,7 +621,7 @@ public sealed class InspectionSession : IDisposable
         while (Changes.Count >= TimelineCapacity) Changes.RemoveAt(0);
         Changes.Add(new(time, source, property, value)
         {
-            PreviousValue = previous, Handled = handled, Snapshot = snapshot, IsPinned = pinned
+            PreviousValue = previous, Handled = handled, Snapshot = snapshot, IsPinned = pinned, IsAnimation = animation
         });
     }
 
@@ -478,7 +665,11 @@ public sealed class InspectionSession : IDisposable
     private static string Label(Control control) => new ControlNode(control, Array.Empty<ControlNode>()).Label;
     private static StateValue ReadState(object context, PropertyInfo property)
     {
-        try { return new StateValue(property.Name, Format(property.GetValue(context))) { Context = context, Property = property }; }
+        try
+        {
+            var value = property.GetValue(context);
+            return new StateValue(property.Name, Format(value)) { Context = context, Property = property, Raw = value };
+        }
         catch (Exception ex) { return new StateValue(property.Name, $"<getter failed: {ex.GetBaseException().Message}>") { Property = property }; }
     }
     public static string Format(object? value)
@@ -496,6 +687,9 @@ public sealed class InspectionSession : IDisposable
     {
         Dispatcher.UIThread.VerifyAccess();
         if (_disposed) return;
+        ReleaseForcedStates();
+        _statePath.Clear();
+        AttachNestedState();
         DetachControl();
         DetachState();
         Selected = null;
@@ -511,26 +705,64 @@ public sealed class InspectionSession : IDisposable
 
 internal static class ValueConversion
 {
+    // Avalonia value types and brushes that have an invariant text form, keyed by property type.
+    private static readonly Dictionary<Type, Func<string, object?>> Structured = new()
+    {
+        [typeof(Thickness)] = text => Thickness.Parse(text),
+        [typeof(CornerRadius)] = text => CornerRadius.Parse(text),
+        [typeof(Avalonia.Media.Color)] = text => Avalonia.Media.Color.Parse(text),
+        [typeof(Avalonia.Media.IBrush)] = text => Avalonia.Media.Brush.Parse(text),
+        [typeof(Avalonia.Media.ISolidColorBrush)] = text => Avalonia.Media.Brush.Parse(text),
+        [typeof(Avalonia.Media.SolidColorBrush)] = text => new Avalonia.Media.SolidColorBrush(Avalonia.Media.Color.Parse(text)),
+        [typeof(GridLength)] = text => GridLength.Parse(text),
+        [typeof(Size)] = text => Size.Parse(text),
+        [typeof(Point)] = text => Point.Parse(text),
+        [typeof(Vector)] = text => Vector.Parse(text),
+        [typeof(Rect)] = text => Rect.Parse(text),
+        [typeof(RelativePoint)] = text => RelativePoint.Parse(text),
+        [typeof(Avalonia.Media.FontFamily)] = text => Avalonia.Media.FontFamily.Parse(text),
+        [typeof(TimeSpan)] = text => TimeSpan.Parse(text, CultureInfo.InvariantCulture)
+    };
+
     public static bool Supports(Type type)
     {
         type = Nullable.GetUnderlyingType(type) ?? type;
         return type == typeof(string) || type == typeof(bool) || type.IsEnum
             || type == typeof(double) || type == typeof(float) || type == typeof(decimal)
             || type == typeof(int) || type == typeof(long) || type == typeof(short)
-            || type == typeof(byte) || type == typeof(uint) || type == typeof(ulong);
+            || type == typeof(byte) || type == typeof(uint) || type == typeof(ulong)
+            || Structured.ContainsKey(type);
     }
+
     public static object? Parse(string text, Type type)
     {
         var underlying = Nullable.GetUnderlyingType(type);
-        if (text == "null" && (underlying != null || type == typeof(string))) return null;
+        if (text == "null" && (underlying != null || !type.IsValueType)) return null;
         type = underlying ?? type;
         if (type == typeof(string)) return text;
         if (type.IsEnum)
         {
             var value = Enum.Parse(type, text, true);
-            if (!Enum.IsDefined(type, value)) throw new FormatException("Choose a named enum value.");
+            if (!IsNamedValue(type, value)) throw new FormatException("Choose a named enum value.");
             return value;
         }
+        if (Structured.TryGetValue(type, out var parse))
+        {
+            try { return parse(text.Trim()); }
+            catch (Exception error) when (error is not (FormatException or ArgumentException))
+            { throw new FormatException($"'{text}' is not a valid {type.Name}.", error); }
+        }
         return Convert.ChangeType(text, type, CultureInfo.InvariantCulture);
+    }
+
+    // A [Flags] value is valid when it is a combination of declared members.
+    private static bool IsNamedValue(Type type, object value)
+    {
+        if (Enum.IsDefined(type, value)) return true;
+        if (!type.IsDefined(typeof(FlagsAttribute), false)) return false;
+        var bits = Convert.ToUInt64(value, CultureInfo.InvariantCulture);
+        var declared = Enum.GetValues(type).Cast<object>()
+            .Aggregate(0UL, (all, member) => all | Convert.ToUInt64(member, CultureInfo.InvariantCulture));
+        return (bits & ~declared) == 0;
     }
 }

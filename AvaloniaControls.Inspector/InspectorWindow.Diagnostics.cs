@@ -102,11 +102,16 @@ public sealed partial class InspectorWindow
             Show(result);
         }
 
-        var tools = new Grid { Margin = new Thickness(16), RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*"), RowSpacing = 8 };
+        object NoCapture(string action) =>
+            LiveControlInspection.Error("no_capture", $"Start a capture before choosing {action}.");
+        var tools = new Grid { Margin = new Thickness(16), RowDefinitions = new RowDefinitions("Auto,Auto,Auto,*,Auto"), RowSpacing = 8 };
         tools.Children.Add(DiagnosticActions(property, condition, Action("Start capture", Start),
-            Action("Stop", () => Show(_diagnostics.Process(new(null, null, null, "stop_trace", _currentRecording)))),
-            Action("Export", () => Show(_diagnostics.ExportTrace(_currentRecording))),
-            Action("Compare", () => Show(_diagnostics.CompareTraces(_previousRecording, _currentRecording)))));
+            Action("Stop", () => Show(_currentRecording == null ? NoCapture("Stop")
+                : _diagnostics.Process(new(null, null, null, "stop_trace", _currentRecording)))),
+            Action("Export", () => Show(_currentRecording == null ? NoCapture("Export") : _diagnostics.ExportTrace(_currentRecording))),
+            Action("Compare", () => Show(_previousRecording == null
+                ? LiveControlInspection.Error("no_capture", "Record two captures before comparing them.")
+                : _diagnostics.CompareTraces(_previousRecording, _currentRecording)))));
         var lookup = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
         lookup.Children.Add(resource);
         Place(lookup, Action("Find resource", () => WithSelection(control => AdvancedInspection.Resource(control, resource.Text?.Trim()))), column: 1);
@@ -117,6 +122,41 @@ public sealed partial class InspectorWindow
             Action("App context", ShowContext),
             Action("Recent activity", () => Show(_diagnostics.Process(new(null, null, null, "activity", null))))), row: 2);
         Place(tools, resultHost, row: 3);
+        var saved = StyleText(new TextBlock { VerticalAlignment = Avalonia.Layout.VerticalAlignment.Center }, "inspector-muted");
+        var copy = Action("Copy", () => _ = CopyText(output.Text, saved));
+        var save = Action("Save…", () => _ = SaveDiagnostics(output.Text, saved));
+        copy.IsEnabled = save.IsEnabled = false;
+        output.PropertyChanged += (_, e) =>
+        {
+            if (e.Property == TextBox.TextProperty) copy.IsEnabled = save.IsEnabled = !string.IsNullOrEmpty(output.Text);
+        };
+        Place(tools, DiagnosticActions(copy, save, saved), row: 4);
         _diagnosticsWindow = ShowToolWindow("Diagnostics", tools, () => _diagnosticsWindow = null, width: 930);
+    }
+
+    private async Task CopyText(string? text, TextBlock status)
+    {
+        if (string.IsNullOrEmpty(text) || GetTopLevel(this)?.Clipboard is not { } clipboard) return;
+        await clipboard.SetTextAsync(text);
+        status.Text = "Copied to the clipboard.";
+    }
+
+    private async Task SaveDiagnostics(string? text, TextBlock status)
+    {
+        if (string.IsNullOrEmpty(text)) return;
+        var storage = (_diagnosticsWindow ?? (TopLevel)this).StorageProvider;
+        if (!storage.CanSave) { status.Text = "Saving files is unavailable on this platform. Use Copy instead."; return; }
+        var file = await storage.SaveFilePickerAsync(new Avalonia.Platform.Storage.FilePickerSaveOptions
+        {
+            Title = "Save diagnostic evidence",
+            SuggestedFileName = $"inspector-{DateTime.Now:yyyyMMdd-HHmmss}.json",
+            DefaultExtension = "json",
+            FileTypeChoices = [new("JSON") { Patterns = ["*.json"] }]
+        });
+        if (file == null) return;
+        await using (var stream = await file.OpenWriteAsync())
+        await using (var writer = new StreamWriter(stream))
+            await writer.WriteAsync(text);
+        status.Text = $"Saved {file.Name}.";
     }
 }

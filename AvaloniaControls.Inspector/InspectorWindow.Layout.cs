@@ -26,6 +26,7 @@ public sealed partial class InspectorWindow
 
         var body = new Grid { ColumnDefinitions = new ColumnDefinitions("300,6,*") };
         body.ColumnDefinitions[0].MinWidth = 216;
+        _treeColumn = body.ColumnDefinitions[0];
         body.ColumnDefinitions[2].MinWidth = 460;
         body.Children.Add(Surface(BuildTree(), "inspector-sidebar"));
         Place(body, Splitter(GridResizeDirection.Columns), column: 1);
@@ -36,7 +37,7 @@ public sealed partial class InspectorWindow
 
         var events = new ListBox
         {
-            ItemsSource = _session.Changes,
+            ItemsSource = _visibleChanges,
             ItemTemplate = RowTemplate<InspectionChange>(EventRow)
         };
         AutomationProperties.SetName(events, "Event timeline");
@@ -51,9 +52,13 @@ public sealed partial class InspectorWindow
         Place(layout, Splitter(GridResizeDirection.Rows), row: 2);
         Place(layout, timeline, row: 3);
         StyleText(_status, "inspector-muted");
-        _status.Margin = new Thickness(18, 6);
+        StyleText(_focus, "inspector-muted");
         BindTextToolTip(_status);
-        Place(layout, Surface(_status, "inspector-footer"), row: 4);
+        AutomationProperties.SetName(_focus, "Focused control in the app");
+        var footer = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 16, Margin = new Thickness(18, 6) };
+        footer.Children.Add(_status);
+        Place(footer, _focus, column: 1);
+        Place(layout, Surface(footer, "inspector-footer"), row: 4);
         Content = Surface(layout, "inspector-canvas");
         return (live, events);
     }
@@ -83,11 +88,12 @@ public sealed partial class InspectorWindow
 
         _pick.Classes.Add("inspector-picker");
         var refresh = Action("Refresh tree", RefreshTree);
+        ToolTip.SetTip(refresh, "The tree also updates on its own when controls change (F5)");
         _showLayout.Classes.Add("inspector-action");
         refresh.Classes.Add("inspector-action");
         _undo.Classes.Add("inspector-action");
-        ToolTip.SetTip(_pick, "Select a control directly in the target window");
-        ToolTip.SetTip(_undo, "Restore the previous value");
+        ToolTip.SetTip(_pick, "Select a control directly in the target window (Ctrl+Shift+C)");
+        ToolTip.SetTip(_undo, "Restore the previous value (Ctrl+Z)");
         var bar = new Grid { Margin = new Thickness(18, 10), ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 16 };
         bar.Children.Add(identity);
         var actions = Actions(_pick, _showLayout, refresh, _undo);
@@ -128,12 +134,12 @@ public sealed partial class InspectorWindow
             RowText(node?.Label, "inspector-tree-label"), node => node.Children);
         _tree.ContextMenu = new ContextMenu
         {
-            ItemsSource = new[]
+            ItemsSource = new object[]
             {
                 SourceMenuItem("Go to control class", SourceTarget.ControlClass),
                 SourceMenuItem("Go to XAML declaration", SourceTarget.XamlDeclaration),
                 SourceMenuItem("Go to DataContext class", SourceTarget.DataContextClass)
-            }
+            }.Concat(TreeCopyItems()).ToArray()
         };
         _tree.AddHandler(InputElement.PointerPressedEvent, OnTreePointerPressed, RoutingStrategies.Tunnel, true);
         return panel;
@@ -174,10 +180,13 @@ public sealed partial class InspectorWindow
         DockPanel.SetDock(_unpin, Dock.Bottom);
         _unpin.Margin = new Thickness(0, 8, 0, 0);
         _unpin.HorizontalAlignment = HorizontalAlignment.Left;
+        _properties.ContextMenu = PropertyMenu();
+        _state.ContextMenu = StateMenu();
         ConfigureTabs(_tabs,
             ValueTable(_properties, "Property", "No matching properties."),
-            ValueTable(_state, "Member", "No matching DataContext values."),
-            watchPanel, new TabItem { Header = "Handlers & commands", Content = BuildWiring() });
+            BuildStatePanel(ValueTable(_state, "Member", "No matching DataContext values.")),
+            watchPanel, new TabItem { Header = "Handlers & commands", Content = BuildWiring() },
+            new TabItem { Header = "Styles", Content = BuildStyles() });
         Place(panel, _tabs, row: 1);
 
         StyleText(_propertyDetails, "inspector-muted");
@@ -192,10 +201,11 @@ public sealed partial class InspectorWindow
         _sources.HorizontalAlignment = HorizontalAlignment.Stretch;
         _apply.Classes.Add("accent");
         AutomationProperties.SetName(_value, "New value");
-        var editor = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto"), ColumnSpacing = 8 };
+        var editor = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto,Auto,Auto"), ColumnSpacing = 8 };
         editor.Children.Add(_value);
         Place(editor, _apply, column: 1);
         Place(editor, _pin, column: 2);
+        Place(editor, _openState, column: 3);
         var fields = new StackPanel { Margin = new Thickness(16, 8), Spacing = 6, Children = { _propertyDetails, _sources, editor } };
         var tray = Surface(fields, "inspector-editor");
         _tabs.SelectionChanged += (_, e) =>
@@ -221,7 +231,7 @@ public sealed partial class InspectorWindow
         };
         var heading = new Grid { ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 8 };
         heading.Children.Add(Actions(SectionTitle("Event timeline"), recording));
-        Place(heading, Actions(pause, clear), column: 1);
+        Place(heading, Actions(_timelineKind, _timelineSearch, pause, clear), column: 1);
 
         var timeline = new Grid
         {
@@ -299,7 +309,7 @@ public sealed partial class InspectorWindow
         ItemTemplate = RowTemplate<SnapshotValue>(item => ValueRow(item.Name, item.Value))
     };
 
-    private static void ConfigureTabs(TabControl tabs, Control properties, Control state, Control watches, TabItem? extra = null)
+    private static void ConfigureTabs(TabControl tabs, Control properties, Control state, Control watches, params TabItem[] extras)
     {
         tabs.Classes.Add("inspector-tabs");
         var items = new List<TabItem>
@@ -308,7 +318,7 @@ public sealed partial class InspectorWindow
             new TabItem { Header = "DataContext", Content = state },
             new TabItem { Header = "Pinned", Content = watches }
         };
-        if (extra != null) items.Add(extra);
+        items.AddRange(extras);
         tabs.ItemsSource = items;
         tabs.SelectedIndex = 0;
     }

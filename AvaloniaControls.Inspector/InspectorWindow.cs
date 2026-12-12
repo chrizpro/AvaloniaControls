@@ -74,6 +74,8 @@ public sealed partial class InspectorWindow : Window
         _ownsJournal = ownsJournal;
         _diagnostics = diagnostics ?? new LiveControlInspection(target, _options, journal);
         _session = new InspectionSession(target);
+        PopupTracker.Start();
+        _session.Popups = () => PopupTracker.OpenFor(_target);
         foreach (var entry in _journal.Entries) _session.RecordActivity(entry);
         _journal.Recorded += OnActivity;
         _source = new SourceNavigator(options);
@@ -82,6 +84,8 @@ public sealed partial class InspectorWindow : Window
         Height = 780;
         MinWidth = 850;
         MinHeight = 600;
+        _settingsPath = InspectorSettings.ResolvePath(_options);
+        _settings = InspectorSettings.Load(_settingsPath);
         var (liveDetails, events) = BuildWorkbench();
 
         _tree.SelectionChanged += (_, _) =>
@@ -89,6 +93,7 @@ public sealed partial class InspectorWindow : Window
             if (_updating) return;
             events.SelectedItem = null;
             _session.Select((_tree.SelectedItem as ControlNode)?.Control);
+            _hovered = null;
             Highlight(_session.Selected);
             RefreshDetails();
         };
@@ -139,9 +144,14 @@ public sealed partial class InspectorWindow : Window
             {
                 _pickTargets = Walk(_session.GetTree(_treeMode.SelectedItem is InspectionTree mode ? mode : InspectionTree.Logical))
                     .Select(n => n.Control).ToHashSet();
+                AttachPopupPickers();
                 _target.Activate();
             }
-            else Highlight(_session.Selected);
+            else
+            {
+                DetachPopupPickers();
+                Highlight(_session.Selected);
+            }
         };
         _target.AddHandler(InputElement.PointerMovedEvent, OnPointerMoved, RoutingStrategies.Tunnel, true);
         _target.AddHandler(InputElement.PointerPressedEvent, OnPointerPressed, RoutingStrategies.Tunnel, true);
@@ -151,16 +161,25 @@ public sealed partial class InspectorWindow : Window
         _target.AddHandler(InputElement.KeyDownEvent, OnRoutedEvent, RoutingStrategies.Bubble, true);
         _target.AddHandler(InputElement.GotFocusEvent, OnRoutedEvent, RoutingStrategies.Bubble, true);
         _target.AddHandler(InputElement.LostFocusEvent, OnRoutedEvent, RoutingStrategies.Bubble, true);
+        _target.AddHandler(InputElement.GotFocusEvent, OnTargetFocus, RoutingStrategies.Bubble, true);
+        AddHandler(KeyDownEvent, OnInspectorKey, RoutingStrategies.Tunnel);
+        _tree.AddHandler(PointerMovedEvent, OnTreePointerMoved, RoutingStrategies.Bubble, true);
+        _tree.PointerExited += OnTreePointerExited;
         _session.Changed += OnSessionChanged;
         _refresh = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(150) };
         _refresh.Tick += (_, _) =>
         {
             _session.RefreshWatches();
             if (_pending && liveDetails.IsVisible) { _pending = false; RefreshDetails(); }
+            RefreshTreeIfChanged();
         };
         _refresh.Start();
         Closed += (_, _) => Cleanup();
         _session.Select(target);
+        ConfigureTimelineFilter();
+        ApplySettings();
+        if (GetTopLevel(target)?.FocusManager?.GetFocusedElement() is Control focused)
+            OnTargetFocus(null, new RoutedEventArgs { Source = focused });
         RefreshTree();
         RefreshDetails();
     }
@@ -217,7 +236,8 @@ public sealed partial class InspectorWindow : Window
             return;
         }
 
-        RemoveHighlight();
+        var expanded = ExpandedControls();
+        _treeSignature = TreeSignature();
         _updating = true;
         try
         {
@@ -227,9 +247,11 @@ public sealed partial class InspectorWindow : Window
             _tree.SelectedItem = Walk(root).FirstOrDefault(n => n.Control == _session.Selected);
             Dispatcher.UIThread.Post(() =>
             {
+                if (_closed) return;
                 if (_tree.ContainerFromItem(root) is TreeViewItem item)
                 {
                     item.IsExpanded = true;
+                    Reexpand(item, expanded);
                     if (!string.IsNullOrWhiteSpace(_search.Text)) _tree.ExpandSubTree(item);
                     var path = FindPath(root, _session.Selected);
                     ItemsControl parent = _tree;
@@ -244,7 +266,8 @@ public sealed partial class InspectorWindow : Window
             });
         }
         finally { _updating = false; }
-        if (_showLayout.IsChecked == true) Highlight(_session.Selected);
+        // The selection stays outlined across refreshes; a hovered tree row or the picker owns the highlight meanwhile.
+        if (_pick.IsChecked != true && _hovered == null) Highlight(_session.Selected);
     }
 
     private void RefreshDetails()
@@ -284,6 +307,9 @@ public sealed partial class InspectorWindow : Window
         }
         finally { _updating = false; }
         _undo.IsEnabled = !_viewingHistory && _session.CanUndo;
+        RefreshStatePath();
+        ResetStateToggles();
+        RefreshStyles();
         UpdateEditor();
     }
 
@@ -298,7 +324,9 @@ public sealed partial class InspectorWindow : Window
         var text = state?.Value ?? (property == null ? "" : InspectionSession.Format(property.Value));
         _apply.IsEnabled = property?.CanEdit == true || state?.CanEdit == true;
         _value.IsEnabled = _apply.IsEnabled;
-        _pin.IsEnabled = property != null || state?.Context != null;
+        _pin.IsEnabled = property != null || state?.Property != null;
+        _openState.IsVisible = _tabs.SelectedIndex == 1;
+        _openState.IsEnabled = state?.CanInspect == true;
         var sources = property == null ? null : _session.ExplainProperty(property.Property);
         var winner = sources?.FirstOrDefault(source => source.Wins);
         _propertyDetails.Text = state?.Details ?? (winner == null ? property?.Details
@@ -366,19 +394,21 @@ public sealed partial class InspectorWindow : Window
         }
         return Array.Empty<ControlNode>();
     }
-    private Control? Hit(PointerEventArgs e)
+    private Control? Hit(object? sender, PointerEventArgs e)
     {
-        var hit = _target.GetVisualAt(e.GetPosition(_target));
+        // The sender is the window or a separate popup window the picker listens to.
+        var root = sender as Visual ?? _target;
+        var hit = root.GetVisualAt(e.GetPosition(root));
         for (var visual = hit; visual != null; visual = visual.GetVisualParent())
             if (visual is Control control && _pickTargets.Contains(control)) return control;
         return null;
     }
     private void OnPointerMoved(object? sender, PointerEventArgs e)
-    { if (_pick.IsChecked == true) Highlight(Hit(e)); }
+    { if (_pick.IsChecked == true) Highlight(Hit(sender, e)); }
     private void OnPointerPressed(object? sender, PointerPressedEventArgs e)
     {
         if (_pick.IsChecked != true) return;
-        var control = Hit(e);
+        var control = Hit(sender, e);
         _pick.IsChecked = false;
         _session.Select(control);
         _search.Text = "";
@@ -409,7 +439,10 @@ public sealed partial class InspectorWindow : Window
     }
     private void Cleanup()
     {
+        SaveSettings();
         _closed = true;
+        _session.Changes.CollectionChanged -= OnChangesChanged;
+        _target.RemoveHandler(InputElement.GotFocusEvent, OnTargetFocus);
         _journal.Recorded -= OnActivity;
         if (_ownsJournal)
         {
@@ -425,6 +458,7 @@ public sealed partial class InspectorWindow : Window
         _target.RemoveHandler(InputElement.KeyDownEvent, OnRoutedEvent);
         _target.RemoveHandler(InputElement.GotFocusEvent, OnRoutedEvent);
         _target.RemoveHandler(InputElement.LostFocusEvent, OnRoutedEvent);
+        DetachPopupPickers();
         RemoveHighlight();
         _session.Changed -= OnSessionChanged;
         _session.Dispose();

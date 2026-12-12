@@ -25,6 +25,34 @@ internal static class StyleFrameReader
 
     internal sealed record Value(object? Source, string Type, bool Active, BindingPriority Priority, object? Candidate);
 
+    internal sealed record AppliedFrame(object? Source, string Type, bool Active, BindingPriority Priority, IReadOnlyList<string> Properties);
+
+    /// <summary>Every style and theme frame applied to the target, with the properties each one sets.</summary>
+    public static IReadOnlyList<AppliedFrame> ReadFrames(AvaloniaObject target)
+    {
+        try
+        {
+            if (Frames?.GetValue(target.GetValueStoreDiagnostic()) is not IEnumerable frames || EntryProperty == null)
+                return Array.Empty<AppliedFrame>();
+            var result = new List<AppliedFrame>();
+            foreach (var frame in frames)
+            {
+                if (FrameActive?.GetValue(frame) is not bool active ||
+                    FramePriority?.GetValue(frame) is not BindingPriority priority) continue;
+                var names = FrameValues?.GetValue(frame) is IEnumerable entries
+                    ? entries.Cast<object>().Select(entry => (EntryProperty.GetValue(entry) as AvaloniaProperty)?.Name)
+                        .OfType<string>().Distinct().ToArray()
+                    : Array.Empty<string>();
+                result.Add(new(FrameSource?.GetValue(frame), FrameType?.GetValue(frame)?.ToString() ?? "Value", active, priority, names));
+            }
+            return result;
+        }
+        catch (Exception error) when (error is TargetInvocationException or MemberAccessException or ArgumentException)
+        {
+            return Array.Empty<AppliedFrame>();
+        }
+    }
+
     public static IReadOnlyList<Value> Read(AvaloniaObject target, AvaloniaProperty property)
     {
         try

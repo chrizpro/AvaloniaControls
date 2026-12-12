@@ -23,8 +23,13 @@ public class TestApplication : Application
 }
 public static class TestApp
 {
-    public static AppBuilder BuildAvaloniaApp() => AppBuilder.Configure<TestApplication>().UseSkia()
-        .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+    public static AppBuilder BuildAvaloniaApp()
+    {
+        // Keep the developer's saved workbench settings out of test runs.
+        Environment.SetEnvironmentVariable("AVALONIA_INSPECTOR_SETTINGS", "off");
+        return AppBuilder.Configure<TestApplication>().UseSkia()
+            .UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
+    }
 }
 
 public class InspectorTests

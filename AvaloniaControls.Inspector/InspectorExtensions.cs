@@ -12,6 +12,9 @@ public static class InspectorExtensions
 {
     private static readonly ConditionalWeakTable<Window, Attachment> Attachments = new();
 
+    // Record popups from app start so ones opened before the Inspector window still appear in it.
+    static InspectorExtensions() => PopupTracker.Start();
+
     /// <summary>Enables Ctrl+Shift+F12 on the desktop application's main window.</summary>
     public static AppBuilder UseInspector(this AppBuilder builder, InspectorOptions? options = null) => builder.AfterSetup(b =>
     {
@@ -63,8 +66,10 @@ public static class InspectorExtensions
         }
         private void OnKeyDown(object? sender, KeyEventArgs e)
         {
-            if (e.Key != Key.F12 || e.KeyModifiers != (KeyModifiers.Control | KeyModifiers.Shift)) return;
+            if (e.KeyModifiers != (KeyModifiers.Control | KeyModifiers.Shift) || e.Key is not (Key.F12 or Key.C)) return;
             Open();
+            // Ctrl+Shift+C starts picking straight from the app, as in browser developer tools.
+            if (e.Key == Key.C) _inspector?.TogglePicker();
             e.Handled = true;
         }
         public void Open()

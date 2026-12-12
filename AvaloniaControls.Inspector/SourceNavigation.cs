@@ -26,7 +26,11 @@ public sealed class InspectorOptions
     public InspectorHttpMocks? HttpMocks { get; init; }
     /// <summary>Additional assemblies to include in the component and asset inventories.</summary>
     public IReadOnlyList<System.Reflection.Assembly> ComponentAssemblies { get; init; } = [];
-
+    /// <summary>
+    /// Where the workbench layout and filters are remembered. Defaults to the AVALONIA_INSPECTOR_SETTINGS
+    /// environment variable, then to inspector.json in the user's local application data folder.
+    /// </summary>
+    public string? SettingsPath { get; init; }
 
     /// <summary>Optional Rider executable (or Unix launcher) path. Otherwise detects running Rider or an executable on PATH.</summary>
     public string? RiderExecutablePath { get; init; }
