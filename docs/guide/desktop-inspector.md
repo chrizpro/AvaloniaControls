@@ -27,7 +27,7 @@ Add the output directory as a NuGet source, then add the package to your desktop
 
 ```xml
 <ItemGroup Condition="'$(Configuration)' == 'Debug'">
-  <PackageReference Include="AvaloniaControls.Inspector" Version="0.1.6" />
+  <PackageReference Include="AvaloniaControls.Inspector" Version="0.1.7" />
 </ItemGroup>
 ```
 
@@ -79,7 +79,7 @@ attachment to disable the shortcut and close its inspector.
 5. Select an entry in the **Event Timeline** to inspect the scalar properties and
    DataContext values captured at that moment. **Back to Live** returns to
    editing. **Pause recording** stops new entries, and **Clear** removes recorded
-   entries. **Refresh tree** picks up navigation and new controls.
+   entries. The tree follows navigation and new controls on its own.
 6. Use **Pin** on a property or DataContext row to watch the value across
    selections. The **Pinned** tab shows live watches, and pinned changes show
    their previous and current values in the timeline. A pinned DataContext value

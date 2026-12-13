@@ -53,8 +53,8 @@ value or click **Open** to inspect its properties or, for a collection, its
 first 200 items. The path above the list (for example `OrderViewModel › Customer`)
 shows where you are, and **Back** returns one level. Getters and setters run in
 the target process. The tree updates on its own when controls are added, removed,
-renamed or hidden, and keeps your expanded nodes and selection; **Refresh tree**
-(F5) forces an update. Hover a tree row to outline that control in the app.
+renamed or hidden, and keeps your expanded nodes and selection. The **Not in view**
+list also updates as windows open and close. Hover a tree row to outline that control in the app.
 Open popups, context menus and flyouts appear in the tree under the control that
 owns them (in the visual tree, desktop popup windows appear under the window),
 and the picker can select controls inside them.
@@ -83,7 +83,7 @@ control and property collapse into one entry that spans the run. The footer show
 control has keyboard focus in the app.
 
 Shortcuts in the Inspector: **Ctrl+Shift+C** toggles the picker, **Ctrl+F**
-finds a control in the tree, **F5** refreshes the tree, and **Ctrl+Z** undoes
+finds a control in the tree, and **Ctrl+Z** undoes
 the last edit when the focus is not in a text field.
 
 The window size, tree width, tree type, layout overlay and timeline filter are

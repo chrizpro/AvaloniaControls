@@ -41,7 +41,7 @@ public sealed partial class InspectorWindow : Window
     private readonly TextBox _value = new() { Watermark = "New value (invariant culture)" };
     private readonly TextBlock _selection = new() { Text = "Select a control", FontSize = 20, FontWeight = FontWeight.SemiBold };
     private readonly TextBlock _metadata = new() { TextWrapping = TextWrapping.Wrap, MaxLines = 4 };
-    private readonly TextBlock _status = new() { Text = "Ready. Refresh the tree after navigating in the target window." };
+    private readonly TextBlock _status = new() { Text = "Ready. The tree follows the target window as it changes." };
     private readonly Button _apply = new() { Content = "Apply", IsEnabled = false };
     private readonly Button _pin = new() { Content = "Pin", IsEnabled = false, Classes = { "inspector-action" } };
     private readonly Button _unpin = new() { Content = "Unpin Selected", IsEnabled = false, Classes = { "inspector-action" } };

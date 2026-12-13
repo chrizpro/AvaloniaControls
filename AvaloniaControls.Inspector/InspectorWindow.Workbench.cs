@@ -318,7 +318,6 @@ public sealed partial class InspectorWindow
         var modifiers = e.KeyModifiers;
         if (e.Key == Key.C && modifiers == (KeyModifiers.Control | KeyModifiers.Shift)) TogglePicker();
         else if (e.Key == Key.F && modifiers == KeyModifiers.Control) { _search.Focus(); _search.SelectAll(); }
-        else if (e.Key == Key.F5 && modifiers == KeyModifiers.None) RefreshTree();
         else if (e.Key == Key.Z && modifiers == KeyModifiers.Control && e.Source is not TextBox && _undo.IsEnabled)
             _undo.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
         else return;
@@ -388,10 +387,12 @@ public sealed partial class InspectorWindow
         _pickRoots.Clear();
     }
 
-    /// <summary>Called from the refresh timer: rebuilds the tree when controls were added, removed or renamed.</summary>
+    /// <summary>Called from the refresh timer: rebuilds the tree when controls were added, removed or renamed,
+    /// and updates the Not in view list when windows open or close.</summary>
     private void RefreshTreeIfChanged()
     {
-        if (_closed || _presence.SelectedIndex == 3 || ++_ticks % 4 != 0) return;
+        if (_closed || ++_ticks % 4 != 0) return;
+        if (_presence.SelectedIndex == 3) { ShowAbsentComponents(); return; }
         var signature = TreeSignature();
         if (signature == _treeSignature) return;
         RefreshTree();

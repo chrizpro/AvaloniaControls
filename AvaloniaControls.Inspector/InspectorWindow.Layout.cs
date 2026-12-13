@@ -87,14 +87,12 @@ public sealed partial class InspectorWindow
         var identity = new StackPanel { VerticalAlignment = VerticalAlignment.Center, Children = { title, target } };
 
         _pick.Classes.Add("inspector-picker");
-        var refresh = Action("Refresh tree", RefreshTree);
-        ToolTip.SetTip(refresh, "The tree also updates on its own when controls change (F5)");
         _showLayout.Classes.Add("inspector-action");
         ToolTip.SetTip(_pick, "Select a control directly in the target window (Ctrl+Shift+C)");
         ToolTip.SetTip(_undo, "Restore the previous value (Ctrl+Z)");
         var bar = new Grid { Margin = new Thickness(18, 10), ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 16 };
         bar.Children.Add(identity);
-        var actions = Actions(_pick, _showLayout, refresh, _undo);
+        var actions = Actions(_pick, _showLayout, _undo);
         if (_options.HttpMocks != null) actions.Children.Add(Action("Network", OpenNetworkEditor));
         actions.Children.Add(Action("Assets", OpenAssets));
         actions.Children.Add(Action("Diagnostics", OpenDiagnostics));

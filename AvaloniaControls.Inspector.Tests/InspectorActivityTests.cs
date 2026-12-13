@@ -223,6 +223,36 @@ public class NotInViewTests
     }
 }
 
+public class NotInViewLiveTests
+{
+    [AvaloniaFact]
+    public void Not_in_view_updates_on_its_own_when_a_window_opens_and_closes()
+    {
+        var window = new Window { Width = 300, Height = 200 };
+        window.Show();
+        window.OpenInspector(new InspectorOptions { ComponentAssemblies = [typeof(NotInViewTests).Assembly] });
+        var inspector = Assert.Single(window.OwnedWindows.OfType<InspectorWindow>());
+        var filter = Assert.Single(inspector.GetVisualDescendants().OfType<ComboBox>(), combo => combo.Items.Contains("Not in view"));
+        filter.SelectedItem = "Not in view";
+        string[] Absent() => (string[])Assert.Single(inspector.GetVisualDescendants().OfType<ListBox>(),
+            list => list.ItemsSource is string[] && list.IsVisible).ItemsSource!;
+        var dialogName = typeof(InventoryDialog).FullName!;
+        try
+        {
+            Assert.Contains(dialogName, Absent());
+            var dialog = new InventoryDialog();
+            dialog.Show(window);
+            WorkbenchFeatureTests.WaitFor(() => !Absent().Contains(dialogName));
+            dialog.Close();
+            WorkbenchFeatureTests.WaitFor(() => Absent().Contains(dialogName));
+        }
+        finally
+        {
+            window.Close();
+        }
+    }
+}
+
 public class RememberedSizeTests
 {
     [AvaloniaFact]

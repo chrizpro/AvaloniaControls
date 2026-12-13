@@ -16,20 +16,25 @@ public sealed partial class InspectorWindow
     private IEnumerable<Assembly> InventoryAssemblies() =>
         _options.ComponentAssemblies.Prepend(_target.GetType().Assembly).Where(assembly => !assembly.IsDynamic).Distinct();
 
+    private string[]? _inventory;
+
     private void ShowAbsentComponents()
     {
         // Windows the app opened from this one (dialogs, tool windows) count as in view while they are open.
         var realized = OpenAppWindows(_target).SelectMany(window => window.GetVisualDescendants().OfType<Control>().Prepend(window))
-            .Select(control => control.GetType()).ToHashSet();
+            .Select(control => control.GetType().FullName ?? control.GetType().Name).ToHashSet(StringComparer.Ordinal);
         var filter = _search.Text?.Trim() ?? "";
-        var names = InventoryAssemblies().SelectMany(ExportedTypes)
-            .Where(type => typeof(Control).IsAssignableFrom(type) && !type.IsAbstract && !type.ContainsGenericParameters &&
-                !realized.Contains(type))
-            .Select(type => type.FullName ?? type.Name)
-            .Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.OrdinalIgnoreCase)
-            .Where(name => name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
+        var names = Inventory().Where(name => !realized.Contains(name) && name.Contains(filter, StringComparison.OrdinalIgnoreCase)).ToArray();
+        // Called on every refresh tick while the filter is shown; keep the list (and its selection) when nothing changed.
+        if (_absentComponents.ItemsSource is string[] current && current.SequenceEqual(names)) return;
         _absentComponents.ItemsSource = names;
     }
+
+    /// <summary>Component types in the inventory assemblies, read once: assemblies do not change while the app runs.</summary>
+    private string[] Inventory() => _inventory ??= InventoryAssemblies().SelectMany(ExportedTypes)
+        .Where(type => typeof(Control).IsAssignableFrom(type) && !type.IsAbstract && !type.ContainsGenericParameters)
+        .Select(type => type.FullName ?? type.Name)
+        .Distinct(StringComparer.Ordinal).OrderBy(name => name, StringComparer.OrdinalIgnoreCase).ToArray();
 
     private static IEnumerable<Window> OpenAppWindows(Window window) =>
         window.OwnedWindows.Where(owned => owned is not InspectorWindow).SelectMany(OpenAppWindows).Prepend(window);
