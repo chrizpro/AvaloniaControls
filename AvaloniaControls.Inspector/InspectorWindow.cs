@@ -43,9 +43,9 @@ public sealed partial class InspectorWindow : Window
     private readonly TextBlock _metadata = new() { TextWrapping = TextWrapping.Wrap, MaxLines = 4 };
     private readonly TextBlock _status = new() { Text = "Ready. Refresh the tree after navigating in the target window." };
     private readonly Button _apply = new() { Content = "Apply", IsEnabled = false };
-    private readonly Button _pin = new() { Content = "Pin", IsEnabled = false };
-    private readonly Button _unpin = new() { Content = "Unpin Selected", IsEnabled = false };
-    private readonly Button _undo = new() { Content = "Undo", IsEnabled = false };
+    private readonly Button _pin = new() { Content = "Pin", IsEnabled = false, Classes = { "inspector-action" } };
+    private readonly Button _unpin = new() { Content = "Unpin Selected", IsEnabled = false, Classes = { "inspector-action" } };
+    private readonly Button _undo = new() { Content = "Undo", IsEnabled = false, Classes = { "inspector-action" } };
     private readonly ToggleButton _pick = new() { Content = "Pick control" };
     private readonly ToggleButton _showLayout = new()
     {
@@ -188,7 +188,7 @@ public sealed partial class InspectorWindow : Window
 
     private static Button Action(string label, System.Action action)
     {
-        var button = new Button { Content = label };
+        var button = new Button { Content = label, Classes = { "inspector-action" } };
         button.Click += (_, _) => action();
         return button;
     }

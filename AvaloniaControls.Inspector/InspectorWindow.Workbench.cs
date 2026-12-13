@@ -100,8 +100,8 @@ public sealed partial class InspectorWindow
 
     // ---- Nested DataContext ---------------------------------------------------------------------------
 
-    private readonly Button _openState = new() { Content = "Open", IsEnabled = false, IsVisible = false };
-    private readonly Button _stateBack = new() { Content = "Back", IsVisible = false };
+    private readonly Button _openState = new() { Content = "Open", IsEnabled = false, IsVisible = false, Classes = { "inspector-action" } };
+    private readonly Button _stateBack = new() { Content = "Back", IsVisible = false, Classes = { "inspector-action" } };
     private readonly TextBlock _statePath = new() { VerticalAlignment = VerticalAlignment.Center, TextTrimming = Avalonia.Media.TextTrimming.CharacterEllipsis };
 
     private Control BuildStatePanel(Control table)

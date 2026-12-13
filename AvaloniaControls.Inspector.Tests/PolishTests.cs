@@ -157,3 +157,33 @@ public class PolishTests
         public Mode Mode { get; set; }
     }
 }
+
+public class ButtonStyleTests
+{
+    [AvaloniaFact]
+    public void Every_inspector_button_uses_the_inspector_style()
+    {
+        var window = new Window { Content = new Button { Name = "Save" } };
+        window.Show();
+        window.OpenInspector(new InspectorOptions { HttpMocks = new InspectorHttpMocks() });
+        try
+        {
+            var inspector = Assert.Single(window.OwnedWindows.OfType<InspectorWindow>());
+            PolishTests.Click(inspector, "Diagnostics");
+            PolishTests.Click(inspector, "Network");
+            PolishTests.Click(inspector, "Assets");
+            Avalonia.Threading.Dispatcher.UIThread.RunJobs();
+            string[] styled = ["inspector-action", "inspector-picker", "accent"];
+            var plain = inspector.OwnedWindows.Prepend(inspector)
+                .SelectMany(owner => Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(owner))
+                .OfType<Avalonia.Controls.Primitives.ToggleButton>().Cast<Control>()
+                .Concat(inspector.OwnedWindows.Prepend(inspector)
+                    .SelectMany(owner => Avalonia.LogicalTree.LogicalExtensions.GetLogicalDescendants(owner)).OfType<Button>())
+                .Where(button => button.TemplatedParent == null && !styled.Any(button.Classes.Contains))
+                .Select(button => $"{(button as ContentControl)?.Content}")
+                .Distinct().ToArray();
+            Assert.Empty(plain);
+        }
+        finally { window.Close(); }
+    }
+}

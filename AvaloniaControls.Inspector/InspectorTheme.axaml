@@ -119,6 +119,19 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="5" />
     </Style>
+    <Style Selector="Button.inspector-action:pointerover /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.inspector-action:pointerover:not(:checked) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource InspectorRule}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InspectorRule}" />
+    </Style>
+    <Style Selector="Button.inspector-action:pressed /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.inspector-action:pressed:not(:checked) /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource InspectorCanvas}" />
+    </Style>
+    <Style Selector="Button.inspector-action:disabled /template/ ContentPresenter#PART_ContentPresenter, ToggleButton.inspector-action:disabled /template/ ContentPresenter#PART_ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource InspectorInset}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource InspectorRule}" />
+        <Setter Property="Foreground" Value="{DynamicResource InspectorMuted}" />
+        <Setter Property="Opacity" Value="0.55" />
+    </Style>
     <Style Selector="ToggleButton.inspector-picker">
         <Setter Property="Background" Value="{DynamicResource InspectorPicker}" />
         <Setter Property="Foreground" Value="{DynamicResource InspectorPickerText}" />

@@ -90,8 +90,6 @@ public sealed partial class InspectorWindow
         var refresh = Action("Refresh tree", RefreshTree);
         ToolTip.SetTip(refresh, "The tree also updates on its own when controls change (F5)");
         _showLayout.Classes.Add("inspector-action");
-        refresh.Classes.Add("inspector-action");
-        _undo.Classes.Add("inspector-action");
         ToolTip.SetTip(_pick, "Select a control directly in the target window (Ctrl+Shift+C)");
         ToolTip.SetTip(_undo, "Restore the previous value (Ctrl+Z)");
         var bar = new Grid { Margin = new Thickness(18, 10), ColumnDefinitions = new ColumnDefinitions("*,Auto"), ColumnSpacing = 16 };
@@ -221,7 +219,6 @@ public sealed partial class InspectorWindow
     {
         var pause = new ToggleButton { Content = "Pause recording", Classes = { "inspector-action" } };
         var clear = Action("Clear", _session.ClearTimeline);
-        clear.Classes.Add("inspector-action");
         var recording = StyleText(new TextBlock { Text = "Recording" }, "inspector-recording");
         pause.IsCheckedChanged += (_, _) =>
         {
