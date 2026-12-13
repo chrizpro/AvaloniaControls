@@ -28,6 +28,8 @@ public enum ButtonExample
 
     /// <summary>Loading and disabled, with a counter that shows activation being swallowed.</summary>
     States,
+    /// <summary>Elevation, activation feedback, and motion settings.</summary>
+    Feedback,
 }
 
 /// <summary>
@@ -79,6 +81,23 @@ public partial class ButtonPageViewModel : ViewModelBase
     private bool _isEnabled = true;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private int _elevation;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private bool _isRippleEnabled;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    private bool _isAnimationEnabled = true;
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(Xaml))]
+    [NotifyPropertyChangedFor(nameof(LoadingContent))]
+    private bool _useCustomLoading;
+
+    [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(ActivationSummary))]
     private int _clickCount;
 
@@ -98,6 +117,7 @@ public partial class ButtonPageViewModel : ViewModelBase
         {
             Label = "Submit";
         }
+        if (example == ButtonExample.Feedback) { Elevation = 2; IsRippleEnabled = true; }
     }
 
     /// <summary>Which example this instance is driving.</summary>
@@ -127,9 +147,11 @@ public partial class ButtonPageViewModel : ViewModelBase
     public bool ShowIconRows => Example is ButtonExample.All or ButtonExample.Icons;
 
     public bool ShowStateRows => Example is ButtonExample.All or ButtonExample.States;
+    public bool ShowFeedbackRows => Example is ButtonExample.All or ButtonExample.Feedback;
+    public string? LoadingContent => UseCustomLoading ? "…" : null;
 
     /// <summary>Only the states example needs the counter; elsewhere it is noise.</summary>
-    public bool ShowActivationCounter => Example == ButtonExample.States;
+    public bool ShowActivationCounter => Example is ButtonExample.States or ButtonExample.Feedback;
 
     /// <summary>Evidence that <c>IsLoading</c> swallows activation rather than merely looking busy.</summary>
     public string ActivationSummary => ClickCount switch
@@ -149,6 +171,10 @@ public partial class ButtonPageViewModel : ViewModelBase
         .Flag("IsLoading", IsLoading)
         .Flag("IsFullWidth", IsFullWidth)
         .Attr("IsEnabled", IsEnabled, true)
+        .Attr("Elevation", Elevation, 0)
+        .Flag("IsRippleEnabled", IsRippleEnabled)
+        .Attr("IsAnimationEnabled", IsAnimationEnabled, true)
+        .Attr("LoadingContent", LoadingContent)
         .ToString();
 
     /// <summary>Bound to the preview's <c>Command</c> so the counter only moves when it really fires.</summary>

@@ -1,0 +1,10 @@
+<Project>
+  <!-- Deliberately do not import the library repository's build properties. -->
+  <PropertyGroup>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <LangVersion>latest</LangVersion>
+    <IsPackable>false</IsPackable>
+    <KitPackageVersion Condition="'$(KitPackageVersion)' == ''">0.1.0-local</KitPackageVersion>
+  </PropertyGroup>
+</Project>

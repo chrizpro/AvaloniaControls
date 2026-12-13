@@ -106,6 +106,17 @@
                                 Background="{TemplateBinding Background}"
                                 CornerRadius="{DynamicResource KitRadiusPill}" />
 
+                        <!-- The fill for an origin that is not the start: drawn in code between the origin and the thumb,
+                             in place of the decrease side's fill. -->
+                        <Border Name="PART_OriginFill"
+                                IsVisible="False"
+                                IsHitTestVisible="False"
+                                Background="{DynamicResource KitBrushPrimary}"
+                                CornerRadius="{DynamicResource KitRadiusPill}" />
+
+                        <!-- The two-thumb track, drawn instead of the single-thumb one when IsRange is on. -->
+                        <kit:SliderRangeTrack Name="PART_RangeTrack" IsVisible="False" />
+
                         <TickBar Name="Ticks"
                                  IsVisible="False"
                                  Height="4"
@@ -147,8 +158,8 @@
                         </Track>
 
                         <!-- The bubble follows the thumb through a margin taken from the thumb's
-                             bounds. The host is exactly as wide as the thumb, so centring inside it
-                             centres over the thumb whatever the value's length. -->
+                             bounds. The host is exactly as wide as the thumb, so centering inside it
+                             centers over the thumb whatever the value's length. -->
                         <Panel Name="BubbleHost"
                                IsVisible="False"
                                HorizontalAlignment="Left"
@@ -198,6 +209,7 @@
                         </Panel>
                     </Panel>
 
+                    <kit:SliderMarksPresenter Name="PART_Marks" IsVisible="False" />
                     <TextBlock Name="PART_Helper"
                                IsVisible="False"
                                IsHitTestVisible="False"
@@ -210,6 +222,29 @@
             </ControlTemplate>
         </Setter>
 
+        <!-- Range mode: the single-thumb parts step aside for the range track. -->
+        <Style Selector="^:range /template/ Border#TrackBackground"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:range /template/ Track#PART_Track"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:range /template/ TickBar#Ticks"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:range /template/ Panel#BubbleHost"><Setter Property="IsVisible" Value="False" /></Style>
+        <!-- With an origin in the middle or at the end, the decrease side stops drawing its fill. -->
+        <Style Selector="^:origin-offset /template/ RepeatButton#PART_DecreaseButton"><Setter Property="Background" Value="Transparent" /></Style>
+        <Style Selector="^:range /template/ Panel#VerticalBubbleHost"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:range /template/ kit|SliderRangeTrack#PART_RangeTrack"><Setter Property="IsVisible" Value="True" /></Style>
+
+        <Style Selector="^:horizontal:label-always /template/ Panel#BubbleHost"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:horizontal:label-hover:pointerover /template/ Panel#BubbleHost"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:horizontal:label-hover:focus-within /template/ Panel#BubbleHost"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:label-never /template/ Panel#BubbleHost"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:vertical:label-always /template/ Panel#VerticalBubbleHost"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:vertical:label-hover:pointerover /template/ Panel#VerticalBubbleHost"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:vertical:label-hover:focus-within /template/ Panel#VerticalBubbleHost"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:label-never /template/ Panel#VerticalBubbleHost"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:track-inverted /template/ RepeatButton#PART_DecreaseButton"><Setter Property="Background" Value="Transparent" /></Style>
+        <Style Selector="^:track-inverted /template/ RepeatButton#PART_IncreaseButton"><Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" /></Style>
+        <Style Selector="^:track-none /template/ RepeatButton#PART_DecreaseButton"><Setter Property="Background" Value="Transparent" /></Style>
+        <Style Selector="^:track-none /template/ RepeatButton#PART_IncreaseButton"><Setter Property="Background" Value="Transparent" /></Style>
+        <Style Selector="^:horizontal:has-mark-labels /template/ kit|SliderMarksPresenter#PART_Marks"><Setter Property="IsVisible" Value="True" /></Style>
         <!-- ======================= slot visibility ======================= -->
         <Style Selector="^:has-label /template/ Grid#PART_LabelRow">
             <Setter Property="IsVisible" Value="True" />

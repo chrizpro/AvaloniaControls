@@ -3,54 +3,13 @@
                     xmlns:shapes="clr-namespace:Avalonia.Controls.Shapes;assembly=Avalonia.Controls"
                     xmlns:prim="clr-namespace:AvaloniaControls.Kit.Primitives">
 
-    <ControlTheme x:Key="{x:Type prim:ProgressRing}" TargetType="prim:ProgressRing">
-        <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimary}" />
-        <Setter Property="HorizontalAlignment" Value="Center" />
-        <Setter Property="VerticalAlignment" Value="Center" />
-        <Setter Property="Template">
-            <ControlTemplate>
-                <Panel Width="{TemplateBinding Diameter}" Height="{TemplateBinding Diameter}">
-                    <Ellipse Name="PART_Track"
-                             Stroke="{TemplateBinding Foreground}"
-                             StrokeThickness="{TemplateBinding StrokeThickness}"
-                             Opacity="0.22"
-                             IsVisible="{TemplateBinding ShowTrack}"
-                             Margin="{TemplateBinding StrokeThickness, Converter={x:Static prim:ProgressRingConverters.HalfStrokeToMargin}}" />
-                    <shapes:Arc Name="PART_Arc"
-                                StartAngle="0"
-                                SweepAngle="110"
-                                Stroke="{TemplateBinding Foreground}"
-                                StrokeThickness="{TemplateBinding StrokeThickness}"
-                                StrokeLineCap="Round"
-                                Margin="{TemplateBinding StrokeThickness, Converter={x:Static prim:ProgressRingConverters.HalfStrokeToMargin}}"
-                                RenderTransform="rotate(0deg)">
-                        <shapes:Arc.Styles>
-                            <Style Selector="shapes|Arc">
-                                <Style.Animations>
-                                    <Animation Duration="0:0:0.9" IterationCount="Infinite" Easing="LinearEasing">
-                                        <KeyFrame Cue="0%">
-                                            <Setter Property="RotateTransform.Angle" Value="0" />
-                                        </KeyFrame>
-                                        <KeyFrame Cue="100%">
-                                            <Setter Property="RotateTransform.Angle" Value="360" />
-                                        </KeyFrame>
-                                    </Animation>
-                                </Style.Animations>
-                            </Style>
-                        </shapes:Arc.Styles>
-                    </shapes:Arc>
-                </Panel>
-            </ControlTemplate>
-        </Setter>
-    </ControlTheme>
-
     <ControlTheme x:Key="{x:Type prim:Skeleton}" TargetType="prim:Skeleton">
         <Setter Property="Background" Value="{DynamicResource KitBrushSkeletonBase}" />
         <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusSm}" />
         <Setter Property="MinHeight" Value="12" />
         <Setter Property="Template">
             <ControlTemplate>
-                <Border Background="{TemplateBinding Background}"
+                <Border Name="PART_Placeholder" Background="{TemplateBinding Background}"
                         CornerRadius="{TemplateBinding CornerRadius}"
                         ClipToBounds="True">
                     <!-- The shimmer is a highlight band translated across the block. Translating a
@@ -68,24 +27,22 @@
                                 <GradientStop Offset="1" Color="Transparent" />
                             </LinearGradientBrush>
                         </Border.Background>
-                        <Border.Styles>
-                            <Style Selector="Border#PART_Shimmer">
-                                <Style.Animations>
-                                    <Animation Duration="0:0:1.4" IterationCount="Infinite" Easing="LinearEasing">
-                                        <KeyFrame Cue="0%">
-                                            <Setter Property="TranslateTransform.X" Value="-160" />
-                                        </KeyFrame>
-                                        <KeyFrame Cue="100%">
-                                            <Setter Property="TranslateTransform.X" Value="900" />
-                                        </KeyFrame>
-                                    </Animation>
-                                </Style.Animations>
-                            </Style>
-                        </Border.Styles>
                     </Border>
                 </Border>
             </ControlTemplate>
         </Setter>
+        <Style Selector="^:animated /template/ Border#PART_Shimmer">
+            <Style.Animations>
+                <Animation Duration="0:0:1.4" IterationCount="Infinite" Easing="LinearEasing">
+                    <KeyFrame Cue="0%"><Setter Property="TranslateTransform.X" Value="-160" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="TranslateTransform.X" Value="900" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+        <Style Selector="^:pulse /template/ Border#PART_Placeholder"><Style.Animations><Animation Duration="0:0:1.5" IterationCount="Infinite" PlaybackDirection="Alternate"><KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame><KeyFrame Cue="100%"><Setter Property="Opacity" Value="0.45" /></KeyFrame></Animation></Style.Animations></Style>
+        <Style Selector="^:rectangular"><Setter Property="CornerRadius" Value="0" /></Style>
+        <Style Selector="^:circular"><Setter Property="CornerRadius" Value="9999" /></Style>
     </ControlTheme>
 
 </ResourceDictionary>
+

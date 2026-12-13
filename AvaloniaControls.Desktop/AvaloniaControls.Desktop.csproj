@@ -23,5 +23,6 @@
 
     <ItemGroup>
         <ProjectReference Include="..\AvaloniaControls\AvaloniaControls.csproj"/>
+        <ProjectReference Include="..\AvaloniaControls.Inspector\AvaloniaControls.Inspector.csproj" Condition="'$(Configuration)' == 'Debug'" />
     </ItemGroup>
 </Project>

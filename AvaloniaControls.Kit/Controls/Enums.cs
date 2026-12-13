@@ -6,7 +6,7 @@ public enum ButtonVariant
     /// <summary>Solid primary fill. The single highest-emphasis action on a screen.</summary>
     Filled,
 
-    /// <summary>Soft primary tint. Secondary actions that still need to read as primary-coloured.</summary>
+    /// <summary>Soft primary tint. Secondary actions that still need to read as primary-colored.</summary>
     Tonal,
 
     /// <summary>Transparent fill with an outline. Neutral secondary actions.</summary>
@@ -18,7 +18,7 @@ public enum ButtonVariant
     /// <summary>Solid danger fill, for destructive confirmation.</summary>
     Danger,
 
-    /// <summary>Outlined in the danger colour, for destructive actions that are not the focus.</summary>
+    /// <summary>Outlined in the danger color, for destructive actions that are not the focus.</summary>
     DangerOutlined,
 }
 
@@ -93,7 +93,7 @@ public enum CardActionsAlignment
     /// <summary>Packed to the leading edge.</summary>
     Start,
 
-    /// <summary>Centred.</summary>
+    /// <summary>Centered.</summary>
     Center,
 
     /// <summary>Packed to the trailing edge. The default, matching platform dialog convention.</summary>
@@ -111,6 +111,12 @@ public enum FieldVariant
 
     /// <summary>Tinted fill with no outline until focused.</summary>
     Filled,
+
+    /// <summary>
+    /// Only a line under the text, flush with the surface: no fill, no side or top outline and no side padding.
+    /// The line thickens and takes the focus color when the field is focused, and turns red for an error.
+    /// </summary>
+    Flushed,
 }
 
 /// <summary>Outline shape of an <see cref="Avatar"/>.</summary>
@@ -153,4 +159,62 @@ public enum AlertSeverity
 
     /// <summary>Error or destructive condition.</summary>
     Error,
+
+    /// <summary>A plain notice with no color of its own: gray, for something that is not news.</summary>
+    Neutral,
+}
+
+/// <summary>
+/// How strongly a control is colored, independent of which color it is. Shared by the controls that can be
+/// solid, tinted or only outlined, such as <see cref="CheckBox"/> and <see cref="RadioButton"/>.
+/// </summary>
+public enum Appearance
+{
+    /// <summary>A solid primary fill. The default, and the strongest.</summary>
+    Solid,
+
+    /// <summary>A soft primary tint, with the mark in the primary text color.</summary>
+    Subtle,
+
+    /// <summary>A neutral surface with only the border and the mark in the primary color.</summary>
+    Outline,
+}
+
+/// <summary>How the strip of a <see cref="Tabs"/> and its selected tab are drawn.</summary>
+public enum TabsVariant
+{
+    /// <summary>A rule along the strip, with a bar under the selected tab. The default.</summary>
+    Line,
+
+    /// <summary>No rule. The selected tab is a tinted pill.</summary>
+    Pills,
+
+    /// <summary>The strip is a shallow track, and the selected tab is raised out of it.</summary>
+    Enclosed,
+}
+
+/// <summary>The corners of the bar of a linear <see cref="Progress"/>.</summary>
+public enum ProgressShape
+{
+    /// <summary>Fully rounded ends. The default.</summary>
+    Full,
+
+    /// <summary>Gently rounded corners.</summary>
+    Rounded,
+
+    /// <summary>Square corners.</summary>
+    Square,
+}
+
+/// <summary>How the panels of an <see cref="Accordion"/> are drawn.</summary>
+public enum AccordionVariant
+{
+    /// <summary>Each panel is a bordered card. The default.</summary>
+    Outlined,
+
+    /// <summary>No card: a thin rule under each panel, so the accordion sits quietly in the page.</summary>
+    Plain,
+
+    /// <summary>Each panel is a tinted card with no border.</summary>
+    Filled,
 }

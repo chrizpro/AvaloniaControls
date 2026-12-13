@@ -25,7 +25,7 @@ internal sealed partial class Program
         => AppBuilder.Configure<App>();
 
     /// <summary>Reads one query-string value, tolerating anything malformed.</summary>
-    private static string? QueryValue(string? url, string name)
+    internal static string? QueryValue(string? url, string name)
     {
         if (string.IsNullOrEmpty(url) || !Uri.TryCreate(url, UriKind.Absolute, out var uri))
         {

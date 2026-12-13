@@ -102,6 +102,45 @@
         <Style Selector="^:disabled /template/ Ellipse#PART_Dot">
             <Setter Property="Opacity" Value="0.55" />
         </Style>
+        <!-- Appearance, as on the check box: Outline colors the ring and the dot, Subtle tints the circle. -->
+        <Style Selector="^:outline:checked /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimary}" />
+            <Setter Property="BorderThickness" Value="2" />
+        </Style>
+        <Style Selector="^:outline:checked /template/ Ellipse#PART_Dot"><Setter Property="Fill" Value="{DynamicResource KitBrushPrimary}" /></Style>
+        <Style Selector="^:pointer:outline:checked:pointerover /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimary}" />
+        </Style>
+        <Style Selector="^:outline:checked:pressed /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtlePressed}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimary}" />
+        </Style>
+
+        <Style Selector="^:subtle /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:subtle:checked /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:subtle:checked /template/ Ellipse#PART_Dot"><Setter Property="Fill" Value="{DynamicResource KitBrushPrimaryText}" /></Style>
+        <Style Selector="^:pointer:subtle:pointerover /template/ Border#PART_Indicator"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+        <Style Selector="^:pointer:subtle:checked:pointerover /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtleHover}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:subtle:checked:pressed /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtlePressed}" />
+            <Setter Property="BorderBrush" Value="Transparent" />
+        </Style>
+        <Style Selector="^:outline:disabled /template/ Border#PART_Indicator, ^:outline:disabled:checked /template/ Border#PART_Indicator, ^:subtle:disabled /template/ Border#PART_Indicator, ^:subtle:disabled:checked /template/ Border#PART_Indicator">
+            <Setter Property="Background" Value="{DynamicResource KitBrushDisabledBackground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushDisabledOutline}" />
+        </Style>
+        <Style Selector="^:outline:disabled /template/ Ellipse#PART_Dot, ^:subtle:disabled /template/ Ellipse#PART_Dot"><Setter Property="Fill" Value="{DynamicResource KitBrushDisabledForeground}" /></Style>
         <Style Selector="^:touch">
             <Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" />
         </Style>

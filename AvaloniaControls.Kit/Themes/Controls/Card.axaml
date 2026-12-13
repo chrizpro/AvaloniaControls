@@ -207,7 +207,7 @@
                                         BoxShadow="{DynamicResource KitShadow2}"
                                         Padding="14,8">
                                     <StackPanel Orientation="Horizontal" Spacing="10">
-                                        <prim:ProgressRing Diameter="18" StrokeThickness="2.5" />
+                                        <kit:Progress Variant="Circular" IsIndeterminate="True" Diameter="18" StrokeThickness="2.5" />
                                         <ContentPresenter Content="{TemplateBinding BusyContent}"
                                                           IsVisible="{TemplateBinding BusyContent, Converter={x:Static ObjectConverters.IsNotNull}}"
                                                           VerticalAlignment="Center"
@@ -377,6 +377,9 @@
             <Setter Property="Padding" Value="{DynamicResource KitCardPaddingCompact}" />
             <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
         </Style>
+        <!-- Size sets the room inside, on every screen: after the adaptive rule, so it wins over it. -->
+        <Style Selector="^:small"><Setter Property="Padding" Value="12" /></Style>
+        <Style Selector="^:large"><Setter Property="Padding" Value="28" /></Style>
 
         <!-- Without hover there is nothing to lift, so a clickable card leans on its border
              instead. This is the affordance that replaces the one touch cannot have. -->

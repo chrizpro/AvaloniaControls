@@ -1,0 +1,11 @@
+<Solution>
+  <Project Path="verification/Verification/Verification.csproj" />
+  <Project Path="verification/Verification.Desktop/Verification.Desktop.csproj" />
+  <Project Path="verification/Verification.Browser/Verification.Browser.csproj" />
+  <Project Path="verification/Verification.Android/Verification.Android.csproj"><Deploy /></Project>
+  <Project Path="verification/Verification.iOS/Verification.iOS.csproj"><Deploy /></Project>
+  <Folder Name="/Tools/">
+    <Project Path="verification/Verification.Checks/Verification.Checks.csproj" />
+    <Project Path="verification/tools/GenerateCases/GenerateCases.csproj" />
+  </Folder>
+</Solution>

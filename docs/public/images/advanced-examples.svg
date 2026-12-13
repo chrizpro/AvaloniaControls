@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="300" viewBox="0 0 900 300" role="img" aria-labeledby="title desc">
+  <title id="title">Advanced controls — interactive example</title>
+  <desc id="desc">Launch card. Choose Run example to load the actual Avalonia controls.</desc>
+  <rect width="900" height="300" rx="16" fill="#eef2ff"/>
+  <rect x="40" y="44" width="5" height="210" rx="2" fill="#4657b8"/>
+  <g font-family="Segoe UI, sans-serif" fill="#20294d">
+    <text x="70" y="91" font-size="17" letter-spacing="2">AVALONIA KIT · LIVE EXAMPLES</text>
+    <text x="70" y="149" font-size="36" font-weight="600">Richer controls, ready to explore</text>
+    <text x="70" y="192" font-size="20">Inputs · ranges · selection · data · charts</text>
+    <text x="70" y="238" font-size="17" fill="#4657b8">Choose Run example to open the live controls.</text>
+  </g>
+</svg>

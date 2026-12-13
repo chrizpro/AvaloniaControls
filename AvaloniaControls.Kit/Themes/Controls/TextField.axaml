@@ -11,26 +11,59 @@
     <Setter Property="Template">
       <ControlTemplate>
         <StackPanel Spacing="6">
-          <TextBlock Name="PART_Label" Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" IsVisible="False" />
+          <StackPanel Orientation="Horizontal" Spacing="4">
+            <TextBlock Name="PART_Label" Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" IsVisible="False" />
+            <TextBlock Name="PART_Required" Text="{TemplateBinding RequiredMarker}" Foreground="{DynamicResource KitBrushDangerText}" IsVisible="False" />
+          </StackPanel>
           <Border Name="PART_Field" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}">
-            <Panel>
+            <Grid ColumnDefinitions="Auto,*,Auto,Auto,Auto">
+              <ContentPresenter Name="PART_Leading" Content="{TemplateBinding LeadingContent}" ContentTemplate="{TemplateBinding LeadingContentTemplate}" VerticalAlignment="Center" />
+              <Panel Grid.Column="1">
               <TextBlock Name="PART_Watermark" Text="{TemplateBinding Watermark}" Foreground="{DynamicResource KitBrushForegroundSubtle}" VerticalAlignment="Center" IsHitTestVisible="False" />
               <ScrollViewer Name="PART_ScrollViewer" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden">
-                <TextPresenter Name="PART_TextPresenter" Text="{TemplateBinding Text}" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" PasswordChar="{TemplateBinding PasswordChar}" />
+                <TextPresenter Name="PART_TextPresenter" Text="{TemplateBinding Text}" TextWrapping="{TemplateBinding TextWrapping}" CaretIndex="{TemplateBinding CaretIndex}" SelectionStart="{TemplateBinding SelectionStart}" SelectionEnd="{TemplateBinding SelectionEnd}" PasswordChar="{TemplateBinding PasswordChar}" />
               </ScrollViewer>
-              <Button Name="PART_ClearButton" Content="×" Width="20" Height="20" Padding="0" Background="Transparent" BorderThickness="0" HorizontalAlignment="Right" VerticalAlignment="Center" IsVisible="False" />
-            </Panel>
+              </Panel>
+              <ContentPresenter Name="PART_Trailing" Grid.Column="2" Content="{TemplateBinding TrailingContent}" ContentTemplate="{TemplateBinding TrailingContentTemplate}" VerticalAlignment="Center" />
+              <Button Grid.Column="3" Name="PART_ClearButton" Content="×" Width="20" Height="20" Margin="6,0,0,0" Padding="0" Background="Transparent" BorderThickness="0" VerticalAlignment="Center" IsVisible="False" AutomationProperties.Name="Clear text" />
+              <Button Grid.Column="4" Name="PART_RevealButton" Content="Show" Margin="6,0,0,0" Padding="8,2" MinHeight="0" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource KitBrushPrimaryText}" VerticalAlignment="Center" Cursor="Hand" IsVisible="False" AutomationProperties.Name="Show password" />
+            </Grid>
           </Border>
-          <TextBlock Name="PART_Helper" Text="{TemplateBinding HelperText}" FontSize="{DynamicResource KitFontSizeSm}" TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundSubtle}" IsVisible="False" />
+          <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+            <TextBlock Name="PART_Helper" Text="{TemplateBinding HelperText}" FontSize="{DynamicResource KitFontSizeSm}" TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundSubtle}" IsVisible="False" />
+            <TextBlock Name="PART_Counter" Grid.Column="1" Text="{TemplateBinding CharacterCountText}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushForegroundSubtle}" VerticalAlignment="Top" IsVisible="False" />
+          </Grid>
         </StackPanel>
       </ControlTemplate>
     </Setter>
+    <!-- A single line of text sits in the middle of the field, so it stays centered when something taller
+         than the text, such as a step button, makes the field taller. -->
+    <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer"><Setter Property="VerticalAlignment" Value="Center" /></Style>
     <Style Selector="^:has-label /template/ TextBlock#PART_Label, ^:has-helper /template/ TextBlock#PART_Helper"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:required /template/ TextBlock#PART_Required"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:reserve-helper /template/ TextBlock#PART_Helper"><Setter Property="IsVisible" Value="True" /><Setter Property="MinHeight" Value="18" /></Style>
+    <Style Selector="^:has-leading /template/ ContentPresenter#PART_Leading"><Setter Property="Margin" Value="0,0,8,0" /></Style>
+    <Style Selector="^:has-trailing /template/ ContentPresenter#PART_Trailing"><Setter Property="Margin" Value="8,0,0,0" /></Style>
     <Style Selector="^:has-text /template/ TextBlock#PART_Watermark"><Setter Property="IsVisible" Value="False" /></Style>
     <Style Selector="^:clearable /template/ Button#PART_ClearButton"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:show-count /template/ TextBlock#PART_Counter"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:show-count:over-limit /template/ TextBlock#PART_Counter"><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+    <Style Selector="^:reveal-button /template/ Button#PART_RevealButton"><Setter Property="IsVisible" Value="True" /></Style>
     <Style Selector="^:field-filled /template/ Border#PART_Field"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /><Setter Property="BorderBrush" Value="Transparent" /></Style>
     <Style Selector="^:focus-visible /template/ Border#PART_Field"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
     <Style Selector="^:error /template/ Border#PART_Field"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
+    <!-- Flushed: a line under the text and nothing else. It comes after the focus and error rules, and is more
+         specific than them, so the line is what changes color and thickness. -->
+    <Style Selector="^:field-flushed /template/ Border#PART_Field">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
+      <Setter Property="BorderThickness" Value="0,0,0,1" />
+      <Setter Property="CornerRadius" Value="0" />
+      <Setter Property="Padding" Value="0,9" />
+    </Style>
+    <Style Selector="^:field-flushed:pointerover /template/ Border#PART_Field"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushForegroundSubtle}" /></Style>
+    <Style Selector="^:field-flushed:focus-visible /template/ Border#PART_Field"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="0,0,0,2" /></Style>
+    <Style Selector="^:field-flushed:error /template/ Border#PART_Field"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /></Style>
     <Style Selector="^:error /template/ TextBlock#PART_Helper"><Setter Property="Text" Value="{Binding $parent[kit:TextField].ErrorText}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
     <Style Selector="^:small"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightSm}" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" /></Style>
     <Style Selector="^:large"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightLg}" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" /></Style>
@@ -39,8 +72,9 @@
   <ControlTheme x:Key="{x:Type kit:TextArea}" TargetType="kit:TextArea" BasedOn="{StaticResource {x:Type kit:TextField}}">
     <Setter Property="MinHeight" Value="112" />
     <Setter Property="VerticalContentAlignment" Value="Top" />
+    <Style Selector="^[AutoSize=True]"><Setter Property="MinHeight" Value="0" /></Style>
+    <Style Selector="^ /template/ ScrollViewer#PART_ScrollViewer"><Setter Property="VerticalScrollBarVisibility" Value="Auto" /><Setter Property="VerticalAlignment" Value="Stretch" /></Style>
   </ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:PasswordField}" TargetType="kit:PasswordField" BasedOn="{StaticResource {x:Type kit:TextField}}" />
   <ControlTheme x:Key="{x:Type kit:SearchBar}" TargetType="kit:SearchBar" BasedOn="{StaticResource {x:Type kit:TextField}}">
     <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
   </ControlTheme>

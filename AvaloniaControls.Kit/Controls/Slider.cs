@@ -9,6 +9,17 @@ using AvaloniaControls.Kit.Adaptive;
 
 namespace AvaloniaControls.Kit.Controls;
 
+/// <summary>Arguments raised after an imperative range value commits.</summary>
+public sealed class RangeValueCommittedEventArgs(double previousValue, double value, InputChangeSource source = InputChangeSource.Programmatic) : EventArgs
+{
+    /// <summary>The previous value.</summary>
+    public double PreviousValue { get; } = previousValue;
+    /// <summary>The committed value.</summary>
+    public double Value { get; } = value;
+    /// <summary>Origin of the accepted edit.</summary>
+    public InputChangeSource Source { get; } = source;
+}
+
 /// <summary>
 /// A themed slider with an optional label, a live value readout, helper and error text, tick marks
 /// and a value bubble while dragging.
@@ -29,10 +40,11 @@ namespace AvaloniaControls.Kit.Controls;
 [TemplatePart("PART_Track", typeof(Track))]
 [TemplatePart("PART_DecreaseButton", typeof(Avalonia.Controls.Button))]
 [TemplatePart("PART_IncreaseButton", typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":small", ":medium", ":large", ":error", ":has-label", ":has-helper",
+[TemplatePart("PART_RangeTrack", typeof(SliderRangeTrack))]
+[PseudoClasses(":range", ":origin-offset", ":small", ":medium", ":large", ":error", ":has-label", ":has-helper",
     ":show-value", ":show-ticks", ":value-tooltip", ":dragging",
     ":width-compact", ":width-medium", ":width-expanded", ":touch", ":pointer")]
-public class Slider : Avalonia.Controls.Slider
+public partial class Slider : Avalonia.Controls.Slider
 {
     /// <summary>Defines the <see cref="Size"/> property.</summary>
     public static readonly StyledProperty<ControlSize> SizeProperty =
@@ -74,10 +86,51 @@ public class Slider : Avalonia.Controls.Slider
     public static readonly DirectProperty<Slider, string> DisplayValueProperty =
         AvaloniaProperty.RegisterDirect<Slider, string>(nameof(DisplayValue), slider => slider.DisplayValue);
 
+    /// <summary>Defines the <see cref="CanChangeValue"/> property.</summary>
+    public static readonly StyledProperty<Func<double, bool>?> CanChangeValueProperty =
+        AvaloniaProperty.Register<Slider, Func<double, bool>?>(nameof(CanChangeValue));
+
     /// <summary>Tracks window width and input modality so the template can respond to both.</summary>
     private readonly AdaptiveWatcher _adaptive;
 
     private string _displayValue = string.Empty;
+
+    /// <summary>Composable policy for imperative value changes.</summary>
+    public Func<double, bool>? CanChangeValue
+    {
+        get => GetValue(CanChangeValueProperty);
+        set => SetValue(CanChangeValueProperty, value);
+    }
+
+    /// <summary>Raised after an imperative value change commits.</summary>
+    public event EventHandler<RangeValueCommittedEventArgs>? ValueCommitted;
+
+    /// <summary>Requests a value, clamped and optionally snapped by the control's range model.</summary>
+    public bool SetSliderValue(double value)
+    {
+        var requested = Math.Clamp(value, Minimum, Maximum);
+        if (!double.IsFinite(requested)) return false;
+        if (SnapToMarksOnly)
+        {
+            var marks = Marks.Where(mark => double.IsFinite(mark.Value) && mark.Value >= Minimum && mark.Value <= Maximum).ToArray();
+            if (marks.Length == 0) return false;
+            requested = marks.MinBy(mark => Math.Abs(mark.Value - requested))!.Value;
+        }
+        if (IsReadOnly || !IsEffectivelyEnabled || CanChangeValue?.Invoke(requested) == false || requested.Equals(Value)) return false;
+        var previous = Value;
+        SetCurrentValue(ValueProperty, requested);
+        OnValueCommitted(new RangeValueCommittedEventArgs(previous, Value));
+        return true;
+    }
+
+    /// <summary>Adds <see cref="RangeBase.SmallChange"/>.</summary>
+    public bool Increase() => SetSliderValue(Value + SmallChange);
+
+    /// <summary>Subtracts <see cref="RangeBase.SmallChange"/>.</summary>
+    public bool Decrease() => SetSliderValue(Value - SmallChange);
+
+    /// <summary>Raises <see cref="ValueCommitted"/>.</summary>
+    protected virtual void OnValueCommitted(RangeValueCommittedEventArgs e) => ValueCommitted?.Invoke(this, e);
 
     /// <summary>Height of the track, padding and type size. Defaults to <see cref="ControlSize.Medium"/>.</summary>
     public ControlSize Size
@@ -175,6 +228,8 @@ public class Slider : Avalonia.Controls.Slider
     public Slider()
     {
         _adaptive = new AdaptiveWatcher(this, UpdatePseudoClasses);
+        ReadOnlyInput.Install(this, () => IsReadOnly);
+        InitializeInteraction();
         UpdateDisplayValue();
         UpdatePseudoClasses();
     }
@@ -183,6 +238,9 @@ public class Slider : Avalonia.Controls.Slider
     protected override void OnApplyTemplate(TemplateAppliedEventArgs e)
     {
         base.OnApplyTemplate(e);
+        ApplyRangeTemplate(e);
+        ApplyOriginTemplate(e);
+        if (e.NameScope.Find<SliderMarksPresenter>("PART_Marks") is { } marks) { marks.Owner = this; _marksPresenter = marks; }
 
         // The bubble is shown from a pseudo-class driven by the thumb's own drag events. Thumb has
         // a :pressed pseudo-class but no public "is dragging" property, and a style selector cannot
@@ -213,6 +271,11 @@ public class Slider : Avalonia.Controls.Slider
     protected override void OnPropertyChanged(AvaloniaPropertyChangedEventArgs change)
     {
         base.OnPropertyChanged(change);
+        UpdateInteractionValue(change);
+        UpdateRangeProperty(change);
+        UpdateOriginProperty(change);
+        if (change.Property == ScaleProperty || change.Property == ValueTextFormatterProperty) UpdateDisplayValue();
+        if (change.Property == SnapToMarksOnlyProperty || change.Property == MinimumProperty || change.Property == MaximumProperty || change.Property == OrientationProperty || change.Property == IsDirectionReversedProperty) RefreshMarks();
 
         if (AdaptiveWatcher.IsAdaptiveProperty(change.Property))
         {
@@ -220,6 +283,8 @@ public class Slider : Avalonia.Controls.Slider
         }
 
         if (change.Property == ValueProperty ||
+            change.Property == UpperValueProperty ||
+            change.Property == IsRangeProperty ||
             change.Property == ValueFormatProperty ||
             change.Property == ValueSuffixProperty)
         {
@@ -242,7 +307,10 @@ public class Slider : Avalonia.Controls.Slider
     {
         // "0.##" rather than the round-trip default: a slider from 0 to 100 should read "42", not
         // "42.000000000000004" after a drag lands between two floating-point steps.
-        var text = Value.ToString(ValueFormat ?? "0.##", CultureInfo.CurrentCulture);
+        if (IsRange) { DisplayValue = RangeDisplayText(); return; }
+
+        var scaled = Scale?.Invoke(Value) ?? Value;
+        var text = ValueTextFormatter?.Invoke(scaled) ?? scaled.ToString(ValueFormat ?? "0.##", CultureInfo.CurrentCulture);
         DisplayValue = string.IsNullOrEmpty(ValueSuffix) ? text : text + ValueSuffix;
     }
 

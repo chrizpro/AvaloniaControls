@@ -1,0 +1,26 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:models="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             xmlns:vm="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             x:Class="AvaloniaControls.Kit.Tests.RecipeSamples.PeopleRecipeView"
+             x:DataType="vm:PeopleViewModel" x:CompileBindings="True">
+<kit:Dropdown x:Name="OwnerPicker" Label="Project owner"
+              PlaceholderText="Choose a person"
+              ItemsSource="{Binding People}"
+              SelectedItem="{Binding Owner, Mode=TwoWay}">
+  <kit:Dropdown.ItemTemplate>
+    <DataTemplate DataType="models:Person">
+      <Grid ColumnDefinitions="Auto,*" ColumnSpacing="12">
+        <kit:Avatar Initials="{Binding Initials}" />
+        <StackPanel Grid.Column="1" Spacing="2">
+          <TextBlock Text="{Binding Name}" FontWeight="SemiBold" />
+          <TextBlock Text="{Binding Team}" TextWrapping="Wrap" />
+          <TextBlock Text="Archived — unavailable"
+                     IsVisible="{Binding IsArchived}" />
+        </StackPanel>
+      </Grid>
+    </DataTemplate>
+  </kit:Dropdown.ItemTemplate>
+</kit:Dropdown>
+</UserControl>

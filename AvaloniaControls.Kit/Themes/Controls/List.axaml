@@ -1,0 +1,80 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="{x:Type kit:List}" TargetType="kit:List">
+    <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutline}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+    <Setter Property="ItemsPanel">
+      <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
+    </Setter>
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}"
+                Padding="{TemplateBinding Padding}" ClipToBounds="True">
+          <Grid RowDefinitions="Auto,*">
+          <ContentPresenter Name="PART_Header" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" Margin="14,10" TextElement.FontWeight="SemiBold" IsVisible="False" />
+          <ScrollViewer Name="PART_ScrollViewer" Grid.Row="1" HorizontalScrollBarVisibility="Disabled"
+                        VerticalScrollBarVisibility="Auto">
+            <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" />
+          </ScrollViewer>
+          </Grid>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:has-header /template/ ContentPresenter#PART_Header"><Setter Property="IsVisible" Value="True" /></Style>
+  </ControlTheme>
+
+  <ControlTheme x:Key="{x:Type kit:ListItem}" TargetType="kit:ListItem">
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    <Setter Property="MinHeight" Value="52" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="Cursor" Value="Hand" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Grid RowDefinitions="*,Auto">
+        <Border Name="PART_Root" Background="Transparent" Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}">
+          <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+            <ContentPresenter Name="PART_Leading" Content="{TemplateBinding LeadingContent}" ContentTemplate="{TemplateBinding LeadingContentTemplate}"
+                              VerticalAlignment="Center" IsVisible="False" />
+            <StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center">
+              <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+              <TextBlock Name="PART_Supporting" Text="{TemplateBinding SupportingText}"
+                         Foreground="{DynamicResource KitBrushForegroundMuted}"
+                         FontSize="{DynamicResource KitFontSizeSm}" IsVisible="False" />
+            </StackPanel>
+            <!-- The trailing edge shows one of three things: trailing content, custom value content, or the text value. -->
+            <Panel Grid.Column="2" VerticalAlignment="Center">
+              <TextBlock Name="PART_ValueText" Text="{TemplateBinding Value}" Foreground="{DynamicResource KitBrushForegroundMuted}" />
+              <ContentPresenter Name="PART_ValueContent" Content="{TemplateBinding ValueContent}" ContentTemplate="{TemplateBinding ValueContentTemplate}" IsVisible="False" />
+              <ContentPresenter Name="PART_Trailing" Content="{TemplateBinding TrailingContent}" ContentTemplate="{TemplateBinding TrailingContentTemplate}" IsVisible="False" />
+            </Panel>
+          </Grid>
+        </Border>
+        <Border Name="PART_Divider" Grid.Row="1" Height="1" Margin="{TemplateBinding DividerInset}" Background="{DynamicResource KitBrushOutline}" IsVisible="False" />
+        </Grid>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:dense"><Setter Property="MinHeight" Value="40" /><Setter Property="Padding" Value="14,6" /></Style>
+    <Style Selector="^:no-gutters"><Setter Property="Padding" Value="0,10" /></Style>
+    <Style Selector="^:dense:no-gutters"><Setter Property="Padding" Value="0,6" /></Style>
+    <Style Selector="^:dense:touch"><Setter Property="MinHeight" Value="{DynamicResource KitTouchTargetMin}" /></Style>
+    <Style Selector="^:has-leading /template/ ContentPresenter#PART_Leading, ^:has-trailing /template/ ContentPresenter#PART_Trailing, ^:has-supporting /template/ TextBlock#PART_Supporting, ^:divided /template/ Border#PART_Divider">
+      <Setter Property="IsVisible" Value="True" />
+    </Style>
+    <Style Selector="^:custom-value /template/ ContentPresenter#PART_ValueContent"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:custom-value /template/ TextBlock#PART_ValueText, ^:has-trailing /template/ TextBlock#PART_ValueText, ^:has-trailing /template/ ContentPresenter#PART_ValueContent"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:pointerover /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+    </Style>
+    <Style Selector="^:selected /template/ Border#PART_Root">
+      <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+    </Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Root">
+      <Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" />
+      <Setter Property="BorderThickness" Value="2" />
+    </Style>
+  </ControlTheme>
+</ResourceDictionary>

@@ -1,0 +1,27 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.SplitterPageView" x:DataType="vm:SplitterPageViewModel">
+  <Design.DataContext><vm:SplitterPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <Border BorderThickness="1" BorderBrush="{DynamicResource KitBrushOutline}" CornerRadius="8" ClipToBounds="True" Width="480" Height="260">
+        <kit:Splitter Orientation="{Binding Orientation}" FirstSize="{Binding FirstSize, Mode=TwoWay}" FirstMinSize="{Binding FirstMinSize}" SecondMinSize="{Binding SecondMinSize}"
+                      IsCollapsible="{Binding IsCollapsible}" IsFirstCollapsed="{Binding IsFirstCollapsed, Mode=TwoWay}" IsReadOnly="{Binding IsReadOnly}">
+          <kit:Splitter.First>
+            <StackPanel Margin="14" Spacing="4"><TextBlock Text="Folders" FontWeight="SemiBold" /><TextBlock Text="Inbox" Opacity="0.7" /><TextBlock Text="Sent" Opacity="0.7" /><TextBlock Text="Drafts" Opacity="0.7" /></StackPanel>
+          </kit:Splitter.First>
+          <kit:Splitter.Second>
+            <StackPanel Margin="14" Spacing="4"><TextBlock Text="Message" FontWeight="SemiBold" /><TextBlock Text="Drag the divider, or focus it and use the arrow keys." Opacity="0.7" TextWrapping="Wrap" /></StackPanel>
+          </kit:Splitter.Second>
+        </kit:Splitter>
+      </Border>
+    </docs:Playground.Preview>
+    <docs:Playground.Options><StackPanel Spacing="16">
+      <docs:PropRow Label="Orientation"><ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding Orientation}" /></docs:PropRow>
+      <docs:PropRow Label="FirstSize" Hint="Pixels. Drag the divider and this follows."><Slider Minimum="0" Maximum="400" Value="{Binding FirstSize}" /></docs:PropRow>
+      <docs:PropRow Label="FirstMinSize"><Slider Minimum="0" Maximum="200" Value="{Binding FirstMinSize}" /></docs:PropRow>
+      <docs:PropRow Label="SecondMinSize"><Slider Minimum="0" Maximum="200" Value="{Binding SecondMinSize}" /></docs:PropRow>
+      <docs:PropRow Label="IsCollapsible"><CheckBox IsChecked="{Binding IsCollapsible}" Content="Button and double press collapse the first pane" /></docs:PropRow>
+      <docs:PropRow Label="IsFirstCollapsed"><CheckBox IsChecked="{Binding IsFirstCollapsed}" Content="First pane hidden" /></docs:PropRow>
+      <docs:PropRow Label="IsReadOnly"><CheckBox IsChecked="{Binding IsReadOnly}" Content="Divider is fixed" /></docs:PropRow>
+    </StackPanel></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>

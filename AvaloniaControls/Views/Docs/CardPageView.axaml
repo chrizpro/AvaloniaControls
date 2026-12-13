@@ -17,7 +17,7 @@
             </StackPanel>
         </DataTemplate>
 
-        <!-- A gradient rather than a bitmap: the media slot's behaviour is about bleeding to the
+        <!-- A gradient rather than a bitmap: the media slot's behavior is about bleeding to the
              card's edges and docking, not about what the picture is, and this keeps the published
              playground free of an image asset. -->
         <DataTemplate x:Key="MediaTemplate" DataType="vm:CardMediaMarker">

@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:vm="using:AvaloniaControls.ViewModels.Docs" xmlns:docs="using:AvaloniaControls.Docs" xmlns:kit="https://schemas.avaloniacontrols.dev/kit" x:Class="AvaloniaControls.Views.Docs.MeterGroupPageView" x:DataType="vm:MeterGroupPageViewModel">
+  <Design.DataContext><vm:MeterGroupPageViewModel /></Design.DataContext>
+  <docs:Playground Xaml="{Binding Xaml}">
+    <docs:Playground.Preview>
+      <kit:MeterGroup Width="440" ValueSuffix=" GB" Maximum="{Binding Maximum}" Orientation="{Binding Orientation}" LegendPlacement="{Binding LegendPlacement}"
+                      ShowValues="{Binding ShowValues}" Thickness="{Binding Thickness}" SegmentGap="{Binding SegmentGap}">
+        <kit:MeterItem Label="Apps" Value="{Binding Apps}" />
+        <kit:MeterItem Label="Photos" Value="{Binding Photos}" />
+        <kit:MeterItem Label="Music" Value="{Binding Music}" />
+      </kit:MeterGroup>
+    </docs:Playground.Preview>
+    <docs:Playground.Options><StackPanel Spacing="16">
+      <docs:PropRow Label="Apps"><Slider Minimum="0" Maximum="100" Value="{Binding Apps}" /></docs:PropRow>
+      <docs:PropRow Label="Photos"><Slider Minimum="0" Maximum="100" Value="{Binding Photos}" /></docs:PropRow>
+      <docs:PropRow Label="Music"><Slider Minimum="0" Maximum="100" Value="{Binding Music}" /></docs:PropRow>
+      <docs:PropRow Label="Maximum" Hint="The whole. Zero uses the total of the items."><Slider Minimum="0" Maximum="200" Value="{Binding Maximum}" /></docs:PropRow>
+      <docs:PropRow Label="Orientation"><ComboBox ItemsSource="{Binding Orientations}" SelectedItem="{Binding Orientation}" /></docs:PropRow>
+      <docs:PropRow Label="LegendPlacement"><ComboBox ItemsSource="{Binding Placements}" SelectedItem="{Binding LegendPlacement}" /></docs:PropRow>
+      <docs:PropRow Label="ShowValues"><CheckBox IsChecked="{Binding ShowValues}" Content="Values in the legend" /></docs:PropRow>
+      <docs:PropRow Label="Thickness"><Slider Minimum="4" Maximum="32" Value="{Binding Thickness}" /></docs:PropRow>
+      <docs:PropRow Label="SegmentGap"><Slider Minimum="0" Maximum="8" Value="{Binding SegmentGap}" /></docs:PropRow>
+    </StackPanel></docs:Playground.Options>
+  </docs:Playground>
+</UserControl>

@@ -22,6 +22,10 @@
                         IsLoading="{Binding IsLoading}"
                         IsFullWidth="{Binding IsFullWidth}"
                         IsEnabled="{Binding IsEnabled}"
+                        Elevation="{Binding Elevation}"
+                        IsRippleEnabled="{Binding IsRippleEnabled}"
+                        IsAnimationEnabled="{Binding IsAnimationEnabled}"
+                        LoadingContent="{Binding LoadingContent}"
                         Command="{Binding RecordActivationCommand}" />
         </docs:Playground.Preview>
 
@@ -81,6 +85,14 @@
                 <docs:PropRow Label="IsEnabled" IsVisible="{Binding ShowStateRows}">
                     <CheckBox IsChecked="{Binding IsEnabled}" Content="Enabled" />
                 </docs:PropRow>
+                <docs:PropRow Label="LoadingContent" IsVisible="{Binding ShowStateRows}">
+                    <CheckBox IsChecked="{Binding UseCustomLoading}" Content="Use a custom loading indicator" />
+                </docs:PropRow>
+                <StackPanel IsVisible="{Binding ShowFeedbackRows}" Spacing="16">
+                    <docs:PropRow Label="Elevation"><Slider Minimum="0" Maximum="4" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Elevation}" /></docs:PropRow>
+                    <docs:PropRow Label="IsRippleEnabled"><CheckBox Content="Animate activation" IsChecked="{Binding IsRippleEnabled}" /></docs:PropRow>
+                    <docs:PropRow Label="IsAnimationEnabled"><CheckBox Content="Enable surface motion" IsChecked="{Binding IsAnimationEnabled}" /></docs:PropRow>
+                </StackPanel>
 
                 <!-- Press the preview with Loading on and this stays put: the count is driven by the
                      Command itself, so it is evidence rather than an assertion. -->

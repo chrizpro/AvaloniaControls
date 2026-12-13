@@ -1,5 +1,8 @@
 ﻿using System;
 using Avalonia;
+#if DEBUG
+using AvaloniaControls.Inspector;
+#endif
 
 namespace AvaloniaControls.Desktop;
 
@@ -25,6 +28,13 @@ sealed class Program
         // package cannot be referenced from the shared project without breaking the WebAssembly
         // build.
         builder = builder.AfterSetup(b => (b.Instance as Application)?.AttachDeveloperTools());
+        builder = builder.UseInspector(new InspectorOptions
+        {
+            EnableMcp = Environment.GetEnvironmentVariable("AVALONIA_INSPECTOR_MCP") == "1",
+            HttpMocks = new InspectorHttpMocks(),
+            ContextProviders = [new AvaloniaControls.Diagnostics.PlaygroundInspectorContext()],
+            ComponentAssemblies = [typeof(AvaloniaControls.Kit.Controls.NavigationStack).Assembly]
+        });
 #endif
 
         return builder;

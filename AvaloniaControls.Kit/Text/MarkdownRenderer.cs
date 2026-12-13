@@ -19,7 +19,7 @@ namespace AvaloniaControls.Kit.Text;
 /// dependency into a control library that currently has none.
 /// </para>
 /// <para>
-/// Colours and sizes are bound to the theme's resources rather than resolved once, so the preview
+/// Colors and sizes are bound to the theme's resources rather than resolved once, so the preview
 /// follows a theme change like every other control does.
 /// </para>
 /// </remarks>

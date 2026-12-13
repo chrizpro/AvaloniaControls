@@ -26,7 +26,24 @@
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Switch.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Slider.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/RichTextEditor.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Feedback.axaml" />
                 <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Mobile.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/DataGrid.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Navigation.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/MobileExtras.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/ColorPicker.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Expansion.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/List.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Sparkline.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Menus.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Wayfinding.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Collections.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/FileUpload.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Validation.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Compare.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/MeterGroup.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Splitter.axaml" />
+                <ResourceInclude Source="avares://AvaloniaControls.Kit/Themes/Controls/Calendar.axaml" />
             </ResourceDictionary.MergedDictionaries>
         </ResourceDictionary>
     </Styles.Resources>

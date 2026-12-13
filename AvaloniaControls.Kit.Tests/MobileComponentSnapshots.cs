@@ -18,7 +18,7 @@ public class MobileComponentSnapshots
     [InlineData(MobileExample.SwipeActionRow, "swipe-action-row", "Dark")]
     [InlineData(MobileExample.PullToRefresh, "pull-to-refresh", "Light")]
     [InlineData(MobileExample.PullToRefresh, "pull-to-refresh", "Dark")]
-    public void Focused_mobile_control(MobileExample example, string name, string theme) => SnapshotHarness.CaptureFigure(
+    public void Focused_mobile_control(MobileExample example, string name, string theme) => SnapshotHarness.Capture(
         $"{name}-{theme.ToLowerInvariant()}", theme, 900, 620,
         new MobilePageView { DataContext = new MobilePageViewModel(example) });
 }

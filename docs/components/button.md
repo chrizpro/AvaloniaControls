@@ -1,7 +1,13 @@
 # Button
 
+## Overview
+
+For construction, bindings, methods, and subclassing without XAML, see the [Button C# API](/csharp/button).
+
 The control that runs a command. Six emphasis variants, three sizes, an icon slot on either side,
 and a loading state that refuses to fire twice.
+
+## Examples
 
 ```xml
 <kit:Button Content="Save changes" Command="{Binding SaveCommand}" />
@@ -18,7 +24,7 @@ any of them and the same controls start running in place, compiled to WebAssembl
 touch code path forced. One example runs at a time, so the page stays light.
 :::
 
-## Emphasis
+### Emphasis
 
 Emphasis is a hierarchy, not a palette. Work down it: **one** filled button per screen area, and
 everything else steps below.
@@ -33,7 +39,7 @@ everything else steps below.
 | Variant | Use it for |
 | --- | --- |
 | `Filled` | The single highest-emphasis action on a screen. |
-| `Tonal` | Secondary actions that still need to read as primary-coloured. |
+| `Tonal` | Secondary actions that still need to read as primary-colored. |
 | `Outlined` | Neutral secondary actions. |
 | `Text` | Tertiary or inline actions. |
 | `Danger` | Destructive confirmation. |
@@ -42,7 +48,7 @@ everything else steps below.
 Two danger variants exist because "delete" is not always the loudest thing on screen. A filled
 `Danger` button in a confirmation dialog is right; the same button in a settings list shouts.
 
-## Size and shape
+### Size and shape
 
 `Size` moves height, padding and type size together — 30, 38 and 46 device-independent pixels.
 `Shape` changes only the corners.
@@ -65,7 +71,7 @@ Run the example above, switch it to **Phone**, then set `Size` to `Small` — th
 shrink to 30px, because a thumb is not a mouse.
 :::
 
-## Icons
+### Icons
 
 `Icon` takes any object. A string renders as text, a `Control` renders as-is, and anything else goes
 through `IconTemplate` or your application's data templates.
@@ -87,10 +93,10 @@ icon-only button lines up with the text buttons beside it without you setting a 
 An icon-only button has no accessible name of its own. Give it one:
 
 ```xml
-<kit:Button Icon="★" AutomationProperties.Name="Add to favourites" />
+<kit:Button Icon="★" AutomationProperties.Name="Add to favorites" />
 ```
 
-## Loading and disabled
+### Loading and disabled
 
 `IsLoading` swaps the icon for a progress ring and — the part that matters — **swallows the
 activation entirely**. Neither `Click` nor `Command` fires while it is set, so callers do not have to
@@ -113,36 +119,47 @@ guard against double submission themselves.
 appearance; a disabled one drops to a single flat treatment shared by every variant, because a
 control that cannot be used should stop advertising the emphasis it would have had.
 
-## API
+### Raised surfaces and click feedback
 
-<Api :rows="[
-  { name: 'Variant', type: 'ButtonVariant', default: 'Filled', summary: 'Filled, Tonal, Outlined, Text, Danger or DangerOutlined.' },
-  { name: 'Size', type: 'ControlSize', default: 'Medium', summary: 'Small (30px), Medium (38px) or Large (46px). Raised to the 44px floor on touch.' },
-  { name: 'Shape', type: 'ButtonShape', default: 'Rounded', summary: 'Rounded, Pill or Square corners.' },
-  { name: 'Icon', type: 'object?', default: 'null', summary: 'Content shown beside the label. A string, a control, or anything your templates handle.' },
-  { name: 'IconTemplate', type: 'IDataTemplate?', default: 'null', summary: 'Template used to render Icon.' },
-  { name: 'IconPlacement', type: 'IconPlacement', default: 'Left', summary: 'Which side of the label the icon sits on.' },
-  { name: 'IsLoading', type: 'bool', default: 'false', summary: 'Shows a progress ring and suppresses both Click and Command. Does not touch IsEnabled.' },
-  { name: 'IsFullWidth', type: 'bool', default: 'false', summary: 'Stretches the button across its parent.' },
-  { name: 'Command', type: 'ICommand?', default: 'null', summary: 'Inherited from Avalonia\'s Button, along with CommandParameter, Click, ClickMode, IsDefault and IsCancel.' },
-]" />
+`Elevation` adds a theme-aware shadow from 0 (flat) to 4. Enable `IsRippleEnabled` to play a
+clipped ripple at the pointer position; keyboard activation and `Invoke()` start it at the center.
+`RippleBrush` overrides its color. Loading and disabled buttons do not play activation feedback.
 
-## Styling
+<Example example="button-feedback" poster="/snapshots/button-feedback-light.png" posterDark="/snapshots/button-feedback-dark.png" :height="560" caption="Try it, change the elevation, and press the button to see the ripple." />
 
-Every colour the button draws resolves through a token. To restyle every button in your app,
-override the tokens rather than the template — see [Theming](/guide/theming).
+```xml
+<kit:Button Content="Save" Elevation="2" IsRippleEnabled="True" />
+```
 
-| Token | Where it lands |
-| --- | --- |
-| `KitBrushPrimary` / `Hover` / `Pressed` | The filled variant's fill. |
-| `KitBrushPrimarySubtle` / `SubtleHover` | The tonal and text variants. |
-| `KitBrushOutlineStrong` | The outlined variant's border. |
-| `KitBrushDanger` / `DangerText` | Both danger variants. |
-| `KitControlHeightSm` / `Md` / `Lg` | The size ramp. |
-| `KitTouchTargetMin` | The floor applied on touch. |
-| `KitRadiusSm` / `Md` / `Lg` / `Pill` | Corner treatment per size and shape. |
+Set `IsAnimationEnabled="False"` to suppress the ripple and surface color transitions while keeping
+the pressed state and keyboard focus ring. This switch controls button feedback; it does not stop
+animations inside content supplied by the application or the loading spinner.
 
-## Platform notes
+`LoadingContent` and `LoadingContentTemplate` replace the spinner without changing loading protection:
+
+```xml
+<kit:Button Content="Save" IsLoading="{Binding IsSaving}" LoadingContent="…" />
+```
+
+These options are Avalonia properties and content templates, so they work with bindings and styles.
+
+`CanInvoke` reports the combined enabled, loading, and command state. `Invoke()` enters the same
+`Click` and command path as pointer or keyboard activation and returns whether it ran.
+
+### Loading text and spinner placement
+
+<Figure src="/snapshots/fig-button-loading-light.png" dark="/snapshots/fig-button-loading-dark.png" alt="Buttons that show Saving while loading, with the spinner before the text and after it" />
+
+```xml
+<kit:Button Content="Save" LoadingText="Saving…" IsLoading="{Binding IsSaving}" />
+<kit:Button Content="Save" LoadingText="Saving…" LoadingPlacement="Right" IsLoading="{Binding IsSaving}" />
+```
+
+`LoadingText` replaces the label while `IsLoading` is on and keeps the spinner next to it, so the user sees what is happening. Unset, the label stays. `LoadingPlacement` puts the spinner before the text, the default, or after it with `Right`.
+
+## Usage notes
+
+### Platform notes
 
 <div class="kit-platforms">
   <div class="kit-platform">
@@ -154,3 +171,132 @@ override the tokens rather than the template — see [Theming](/guide/theming).
     <span>Every size is raised to the 44px touch floor once the last input was a finger, and hover styles switch off rather than firing on a tap. See <a href="/guide/adaptive">the adaptive axis</a>.</span>
   </div>
 </div>
+
+### More options
+
+The [Advanced controls guide](/guide/advanced-controls) covers the newer interaction, presentation and data options for this control, along with its known limits.
+
+## API
+
+Component members and the commonly used inherited members are listed below. Standard Avalonia layout, focus, and input members remain available. A default of `—` indicates a computed or runtime value.
+
+### Properties
+
+| Property | Type | Default | Description |
+| --- | --- | --- | --- |
+| `CanInvoke` | `bool` | `—` | Whether Invoke can activate the button right now. |
+| `Command` | `ICommand?` | `null` | Inherited from Avalonia's Button, along with CommandParameter, Click, ClickMode, IsDefault and IsCancel. |
+| `CommandParameter` | `object?` | `null` | Value passed to Command when the action runs. |
+| `Content` | `object?` | `null` | Inherited from ContentControl. |
+| `Elevation` | `int` | `0` | Shadow depth, clamped from 0 (flat) to 4. |
+| `Icon` | `object?` | `null` | Content shown beside the label. A string, a control, or anything your templates handle. |
+| `IconPlacement` | [`IconPlacement`](/csharp/icon-placement) | `Left` | Which side of the label the icon sits on. |
+| `IconTemplate` | `IDataTemplate?` | `null` | Template used to render Icon. |
+| `IsAnimationEnabled` | `bool` | `true` | Enables ripple and surface transitions. Focus feedback remains visible when false. |
+| `IsFullWidth` | `bool` | `false` | Stretches the button across its parent. |
+| `IsLoading` | `bool` | `false` | Shows a progress ring and suppresses both Click and Command. Does not touch IsEnabled. |
+| `IsRippleEnabled` | `bool` | `false` | Plays activation feedback for pointer, keyboard, and Invoke(). |
+| `LoadingContent` | `object?` | `null` | Replaces the spinner while retaining loading activation protection. |
+| `LoadingContentTemplate` | `IDataTemplate?` | `null` | Replaces the spinner while retaining loading activation protection. |
+| `LoadingPlacement` | [`IconPlacement`](/csharp/icon-placement) | `Left` | Which side of the label the spinner is on. |
+| `LoadingText` | `string?` | `null` | Replaces the label while loading. |
+| `RippleBrush` | `IBrush?` | `null` | Ripple color; defaults to Foreground. |
+| `Shape` | [`ButtonShape`](/csharp/button-shape) | `Rounded` | Rounded, Pill or Square corners. |
+| `Size` | [`ControlSize`](/csharp/control-size) | `Medium` | Small (30px), Medium (38px) or Large (46px). Raised to the 44px floor on touch. |
+| `Variant` | [`ButtonVariant`](/csharp/button-variant) | `Filled` | Filled, Tonal, Outlined, Text, Danger or DangerOutlined. |
+
+### Methods
+
+| Method | Returns | Description |
+| --- | --- | --- |
+| `Invoke()` | `bool` | Activates the button through the same click and command path as pointer or keyboard input. |
+
+### Events
+
+| Event | Arguments | Description |
+| --- | --- | --- |
+| `Click` | `RoutedEventArgs` | Raised when the button is activated by pointer, keyboard, or its invocation method. |
+
+### Styling
+
+<!-- styling-reference-note -->
+
+This table is a styling reference, not a list of properties to set on the control. Use the component type in an Avalonia selector—for example, `kit|Button`. Entries written as `Button:state` are selector forms: append the pseudo-class to the type selector, such as `kit|Button:state`. Entries beginning with `Kit` are theme resources; reference them with `{DynamicResource …}` in a setter. See the [Styling guide](/guide/styling) for complete examples.
+
+
+Every color the button draws resolves through a token. To restyle every button in your app,
+override the tokens rather than the template — see [Theming](/guide/theming).
+
+| Token or style target | Purpose |
+| --- | --- |
+| `:loading-text`, `:loading-right` | Pseudo-classes set from `LoadingText` and `LoadingPlacement`. |
+| `KitBrushPrimary` / `Hover` / `Pressed` | The filled variant's fill. |
+| `KitBrushPrimarySubtle` / `SubtleHover` | The tonal and text variants. |
+| `KitBrushOutlineStrong` | The outlined variant's border. |
+| `KitBrushDanger` / `DangerText` | Both danger variants. |
+| `KitControlHeightSm` / `Md` / `Lg` | The size ramp. |
+| `KitTouchTargetMin` | The floor applied on touch. |
+| `KitRadiusSm` / `Md` / `Lg` / `Pill` | Corner treatment per size and shape. |
+| `Button` | Apply styles to this control type. Replace its ControlTheme when the visual structure needs to change. |
+| `KitBorderThin` | Border Thin theme metric. |
+| `KitBrushDangerHover` | Danger Hover brush from the active theme. |
+| `KitBrushDangerPressed` | Danger Pressed brush from the active theme. |
+| `KitBrushDangerSubtle` | Danger Subtle brush from the active theme. |
+| `KitBrushDisabledBackground` | Disabled Background brush from the active theme. |
+| `KitBrushDisabledForeground` | Disabled Foreground brush from the active theme. |
+| `KitBrushDisabledOutline` | Disabled Outline brush from the active theme. |
+| `KitBrushFocusRing` | Focus Ring brush from the active theme. |
+| `KitBrushForeground` | Foreground brush from the active theme. |
+| `KitBrushForegroundOnAccent` | Foreground On Accent brush from the active theme. |
+| `KitBrushPrimaryHover` | Primary Hover brush from the active theme. |
+| `KitBrushPrimaryPressed` | Primary Pressed brush from the active theme. |
+| `KitBrushPrimarySubtleHover` | Primary Subtle Hover brush from the active theme. |
+| `KitBrushPrimarySubtlePressed` | Primary Subtle Pressed brush from the active theme. |
+| `KitBrushPrimaryText` | Primary Text brush from the active theme. |
+| `KitControlHeightLg` | Control Height Lg theme metric. |
+| `KitControlHeightMd` | Control Height Md theme metric. |
+| `KitFontSizeLg` | Font Size Lg theme metric. |
+| `KitFontSizeMd` | Font Size Md theme metric. |
+| `KitFontSizeSm` | Font Size Sm theme metric. |
+| `KitIconSizeLg` | Icon Size Lg theme metric. |
+| `KitIconSizeMd` | Icon Size Md theme metric. |
+| `KitIconSizeSm` | Icon Size Sm theme metric. |
+| `KitPaddingComfortable` | Padding Comfortable theme metric. |
+| `KitPaddingCompact` | Padding Compact theme metric. |
+| `KitPaddingDefault` | Padding Default theme metric. |
+| `KitRadiusLg` | Radius Lg theme metric. |
+| `KitRadiusMd` | Radius Md theme metric. |
+| `KitRadiusNone` | Radius None theme metric. |
+| `KitRadiusPill` | Radius Pill theme metric. |
+| `KitShadow0` | Shadow0 theme metric. |
+| `KitShadow1` | Shadow1 theme metric. |
+| `KitShadow2` | Shadow2 theme metric. |
+| `KitShadow3` | Shadow3 theme metric. |
+| `KitShadow4` | Shadow4 theme metric. |
+| `Button:custom-loading` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:danger` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:danger-outlined` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:elev-0` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:elev-1` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:elev-2` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:elev-3` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:elev-4` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:filled` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:has-icon` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:icon-only` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:icon-right` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:large` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:loading` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:medium` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:no-animation` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:outlined` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:pill` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:pointer` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:small` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:square` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:text` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:tonal` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:touch` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:width-compact` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:width-expanded` | State selector maintained by the control; use it in styles to customize that state. |
+| `Button:width-medium` | State selector maintained by the control; use it in styles to customize that state. |

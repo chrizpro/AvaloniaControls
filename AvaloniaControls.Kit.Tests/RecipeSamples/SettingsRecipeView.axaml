@@ -1,0 +1,24 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:vm="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             xmlns:models="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             x:Class="AvaloniaControls.Kit.Tests.RecipeSamples.SettingsRecipeView"
+             x:DataType="vm:SettingsViewModel" x:CompileBindings="True">
+<StackPanel Spacing="16" MaxWidth="480">
+  <kit:TextField Label="Display name"
+                 Text="{Binding DisplayName, Mode=TwoWay}"
+                 HelperText="Shown to other members of your team."
+                 ErrorText="{Binding DisplayNameError}" />
+
+  <kit:ListItem Content="Email notifications"
+                   SupportingText="Receive updates about your projects.">
+    <kit:ListItem.ValueContent>
+      <kit:Switch IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
+    </kit:ListItem.ValueContent>
+  </kit:ListItem>
+
+  <kit:Button Content="Save changes" Command="{Binding SaveCommand}" />
+  <TextBlock Text="{Binding Status}" TextWrapping="Wrap" />
+</StackPanel>
+</UserControl>

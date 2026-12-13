@@ -157,6 +157,11 @@ public class RichTextEditor : TemplatedControl
     private int _wordCount;
     private bool? _stacked;
 
+    /// <summary>Raised after a formatting command changes the source.</summary>
+    public event EventHandler? FormattingApplied;
+    /// <summary>Raised after the preview is rebuilt.</summary>
+    public event EventHandler? PreviewRebuilt;
+
     /// <summary>The markdown source. Binds two-way.</summary>
     public string? Text
     {
@@ -240,6 +245,38 @@ public class RichTextEditor : TemplatedControl
         get => _wordCount;
         private set => SetAndRaise(WordCountProperty, ref _wordCount, value);
     }
+
+    /// <summary>Clears the document without replacing the text binding.</summary>
+    public bool ClearDocument()
+    {
+        if (string.IsNullOrEmpty(Text) || IsReadOnly) return false;
+        SetCurrentValue(TextProperty, string.Empty);
+        return true;
+    }
+
+    /// <summary>Changes mode and reports whether it changed.</summary>
+    public bool SetMode(RichTextEditorMode mode)
+    {
+        if (Mode == mode) return false;
+        SetCurrentValue(ModeProperty, mode);
+        return true;
+    }
+
+    /// <summary>Moves keyboard focus into the source editor when it is available.</summary>
+    public bool FocusEditor() => _editor?.Focus() == true;
+
+    /// <summary>Rebuilds the preview immediately.</summary>
+    public void RefreshPreview()
+    {
+        _previewTimer?.Stop();
+        _previewTimer = null;
+        RebuildPreview();
+    }
+
+    /// <summary>Raises <see cref="FormattingApplied"/>.</summary>
+    protected virtual void OnFormattingApplied() => FormattingApplied?.Invoke(this, EventArgs.Empty);
+    /// <summary>Raises <see cref="PreviewRebuilt"/>.</summary>
+    protected virtual void OnPreviewRebuilt() => PreviewRebuilt?.Invoke(this, EventArgs.Empty);
 
     /// <summary>Applies bold to the selection, or removes it.</summary>
     public void ToggleBold() => Apply((text, start, length) => MarkdownSyntax.ToggleWrap(text, start, length, "**"));
@@ -427,7 +464,9 @@ public class RichTextEditor : TemplatedControl
         var length = Math.Abs(end - start);
 
         var edit = command(Text, from, length);
+        if (edit.Text == Text) return;
         SetCurrentValue(TextProperty, edit.Text);
+        OnFormattingApplied();
 
         if (_editor is null)
         {
@@ -458,7 +497,11 @@ public class RichTextEditor : TemplatedControl
         _previewTimer.Start();
     }
 
-    private void RebuildPreview() => Preview = MarkdownRenderer.Render(Text, this);
+    private void RebuildPreview()
+    {
+        Preview = MarkdownRenderer.Render(Text, this);
+        OnPreviewRebuilt();
+    }
 
     private void UpdateWordCount() =>
         WordCount = string.IsNullOrWhiteSpace(Text)

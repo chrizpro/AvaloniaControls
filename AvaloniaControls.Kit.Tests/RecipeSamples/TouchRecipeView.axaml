@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:models="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             xmlns:vm="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             x:Class="AvaloniaControls.Kit.Tests.RecipeSamples.TouchRecipeView"
+             x:DataType="vm:SettingsViewModel" x:CompileBindings="True">
+<ScrollViewer HorizontalScrollBarVisibility="Disabled">
+  <StackPanel Margin="16" Spacing="20" MaxWidth="640"
+               HorizontalAlignment="Stretch">
+    <TextBlock Text="Preferences" FontSize="24" TextWrapping="Wrap" />
+
+    <kit:TextField Label="Display name" Text="{Binding DisplayName, Mode=TwoWay}" />
+
+    <kit:ListItem Content="Notifications"
+                     SupportingText="Updates about the projects you follow.">
+      <kit:ListItem.ValueContent>
+        <kit:Switch IsChecked="{Binding NotificationsEnabled, Mode=TwoWay}" />
+      </kit:ListItem.ValueContent>
+    </kit:ListItem>
+
+    <WrapPanel>
+      <kit:Button Content="Cancel" Variant="Outlined" Margin="0,0,8,8" />
+      <kit:Button Content="Save changes" Command="{Binding SaveCommand}" Margin="0,0,8,8" />
+    </WrapPanel>
+  </StackPanel>
+</ScrollViewer>
+</UserControl>

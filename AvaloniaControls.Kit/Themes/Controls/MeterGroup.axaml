@@ -1,0 +1,21 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="{x:Type kit:MeterGroup}" TargetType="kit:MeterGroup">
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+    <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <!-- The legend is first so the bar, the last child, takes the rest of the space beside or under it. -->
+        <DockPanel LastChildFill="True">
+          <Panel Name="PART_Legend" />
+          <kit:MeterBar Name="PART_Bar" VerticalAlignment="Top" />
+        </DockPanel>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:vertical /template/ kit|MeterBar#PART_Bar">
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="MinHeight" Value="120" />
+    </Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.55" /></Style>
+  </ControlTheme>
+</ResourceDictionary>

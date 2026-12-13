@@ -1,0 +1,28 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:vm="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             xmlns:models="clr-namespace:AvaloniaControls.Kit.Tests.RecipeSamples"
+             x:Class="AvaloniaControls.Kit.Tests.RecipeSamples.ReportRecipeView"
+             x:DataType="vm:ReportViewModel" x:CompileBindings="True">
+<StackPanel Spacing="16">
+  <kit:Alert Severity="Error" Title="Report unavailable"
+             Content="{Binding Error}" IsVisible="{Binding HasError}" />
+
+  <kit:Card Title="Latest report" IsLoading="{Binding IsLoading}"
+            IsBusy="{Binding IsRefreshing}" BusyContent="Refreshing…"
+            Content="{Binding CurrentReport}">
+    <kit:Card.ContentTemplate>
+      <DataTemplate DataType="models:Report">
+        <TextBlock Text="{Binding Summary}" TextWrapping="Wrap" />
+      </DataTemplate>
+    </kit:Card.ContentTemplate>
+    <kit:Card.EmptyContent>
+      <kit:EmptyState Title="No report yet"
+                      Description="Refresh after your first activity is recorded." />
+    </kit:Card.EmptyContent>
+  </kit:Card>
+
+  <kit:Button Content="Refresh" Command="{Binding RefreshCommand}" />
+</StackPanel>
+</UserControl>

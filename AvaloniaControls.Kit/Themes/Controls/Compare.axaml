@@ -1,0 +1,81 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="{x:Type kit:Compare}" TargetType="kit:Compare">
+    <Setter Property="MinHeight" Value="120" />
+    <Setter Property="MinWidth" Value="160" />
+    <Setter Property="Cursor" Value="SizeWestEast" />
+    <Setter Property="ClipToBounds" Value="True" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Root"
+                Background="{DynamicResource KitBrushSurfaceVariant}"
+                BorderBrush="{DynamicResource KitBrushOutline}"
+                BorderThickness="1"
+                CornerRadius="{DynamicResource KitRadiusMd}"
+                ClipToBounds="True">
+          <Panel>
+            <Panel Name="PART_FirstHost">
+              <ContentPresenter Name="PART_First" Content="{TemplateBinding First}" />
+              <Border Name="PART_FirstLabel" Classes="label" HorizontalAlignment="Left" VerticalAlignment="Top" IsVisible="{TemplateBinding FirstLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{TemplateBinding FirstLabel}" />
+              </Border>
+            </Panel>
+            <Panel Name="PART_SecondHost">
+              <ContentPresenter Name="PART_Second" Content="{TemplateBinding Second}" />
+              <Border Name="PART_SecondLabel" Classes="label" HorizontalAlignment="Right" VerticalAlignment="Top" IsVisible="{TemplateBinding SecondLabel, Converter={x:Static StringConverters.IsNotNullOrEmpty}}">
+                <TextBlock Text="{TemplateBinding SecondLabel}" />
+              </Border>
+            </Panel>
+            <!-- A 32 pixel wide strip that is moved to the divider; the line and the grip are centered in it. -->
+            <Panel Name="PART_DividerHost" Width="32" HorizontalAlignment="Left" IsHitTestVisible="False">
+              <Border Name="PART_Line" Width="2" HorizontalAlignment="Center" Background="{DynamicResource KitBrushForegroundOnAccent}" BoxShadow="0 0 4 0 #66000000" />
+              <Border Name="PART_Handle" Width="32" Height="32" CornerRadius="999" HorizontalAlignment="Center" VerticalAlignment="Center"
+                      Background="{DynamicResource KitBrushSurfaceRaised}" BorderBrush="{DynamicResource KitBrushOutlineStrong}" BorderThickness="1" BoxShadow="0 1 4 0 #55000000">
+                <TextBlock Name="PART_Grip" Text="↔" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForeground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+              </Border>
+            </Panel>
+          </Panel>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^ /template/ Border.label">
+      <Setter Property="Margin" Value="10" />
+      <Setter Property="Padding" Value="8,3" />
+      <Setter Property="CornerRadius" Value="999" />
+      <Setter Property="Background" Value="#99000000" />
+      <Setter Property="IsHitTestVisible" Value="False" />
+      <Style Selector="^ > TextBlock">
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+      </Style>
+    </Style>
+
+    <!-- Stacked: the divider is a flat bar that moves up and down. -->
+    <Style Selector="^:vertical"><Setter Property="Cursor" Value="SizeNorthSouth" /></Style>
+    <Style Selector="^:vertical /template/ Panel#PART_DividerHost">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="Height" Value="32" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Top" />
+    </Style>
+    <Style Selector="^:vertical /template/ Border#PART_Line">
+      <Setter Property="Width" Value="NaN" />
+      <Setter Property="Height" Value="2" />
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+    <Style Selector="^:vertical /template/ TextBlock#PART_Grip"><Setter Property="Text" Value="↕" /></Style>
+    <Style Selector="^:vertical /template/ Border#PART_SecondLabel">
+      <Setter Property="HorizontalAlignment" Value="Left" />
+      <Setter Property="VerticalAlignment" Value="Bottom" />
+    </Style>
+
+    <Style Selector="^:no-handle /template/ Border#PART_Handle"><Setter Property="IsVisible" Value="False" /></Style>
+    <Style Selector="^:dragging /template/ Border#PART_Handle"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Root"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector="^:focus-visible /template/ Border#PART_Handle"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
+    <Style Selector="^:readonly"><Setter Property="Cursor" Value="Arrow" /></Style>
+    <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.55" /><Setter Property="Cursor" Value="Arrow" /></Style>
+  </ControlTheme>
+</ResourceDictionary>

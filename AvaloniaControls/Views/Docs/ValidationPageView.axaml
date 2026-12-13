@@ -1,0 +1,61 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:vm="clr-namespace:AvaloniaControls.ViewModels.Docs"
+             x:Class="AvaloniaControls.Views.Docs.ValidationPageView"
+             x:DataType="vm:ValidationPageViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.surface">
+      <Setter Property="Padding" Value="24"/>
+      <Setter Property="Margin" Value="0,0,16,16"/>
+      <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Margin="24" Spacing="16">
+    <TextBlock Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold"/>
+    <WrapPanel>
+
+      <Border Classes="surface" Width="440" IsVisible="{Binding ShowForm}">
+        <kit:Form Name="SignUp" Command="{Binding CreateAccountCommand}" kit:Validation.Mode="{Binding Mode}">
+          <StackPanel Spacing="14">
+            <kit:ValidationSummary/>
+            <kit:TextField Label="Email" kit:Validation.Rule="required|email"/>
+            <kit:TextField Name="Username" Label="Username" HelperText="Try ada, admin or grace: they are taken." kit:Validation.Rule="required|min:3|max:20"/>
+            <kit:TextField IsPassword="True" Name="Password" Label="Password" HelperText="At least 12 characters." kit:Validation.Rule="required|min:12"/>
+            <kit:TextField IsPassword="True" Label="Confirm password" kit:Validation.Rule="required|matches:Password"/>
+            <kit:NumericField Label="Age" Maximum="130" Value="0" kit:Validation.Rule="range:16,130"/>
+            <kit:Dropdown Label="Country" PlaceholderText="Choose one" ItemsSource="{Binding Countries}" kit:Validation.Rule="required"/>
+            <StackPanel Spacing="4">
+              <kit:CheckBox Name="Terms" Content="I agree to the terms" kit:Validation.Name="The terms" kit:Validation.Rule="required"/>
+              <kit:ValidationMessage For="{Binding #Terms}"/>
+            </StackPanel>
+            <StackPanel Orientation="Horizontal" Spacing="8">
+              <kit:Button Content="Create account" Command="{Binding #SignUp.SubmitCommand}" IsLoading="{Binding #SignUp.IsSubmitting}"/>
+              <kit:Button Content="Reset" Variant="Text" Command="{Binding #SignUp.ResetCommand}"/>
+            </StackPanel>
+            <TextBlock Classes="muted" Text="{Binding Status}"/>
+          </StackPanel>
+        </kit:Form>
+      </Border>
+
+      <Border Classes="surface" Width="300" IsVisible="{Binding ShowModes}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="When fields check themselves" FontWeight="SemiBold"/>
+          <ComboBox ItemsSource="{Binding Modes}" SelectedItem="{Binding Mode}" HorizontalAlignment="Stretch"/>
+          <TextBlock Classes="muted" Text="Eager: quiet while you type, checked when you leave the field, then live until it is right."/>
+          <TextBlock Classes="muted" Text="Aggressive: every keystroke. Lazy: only when you leave. Passive: only on submit."/>
+          <kit:TextField Label="Try it: an email" kit:Validation.Mode="{Binding Mode}" kit:Validation.Rule="required|email"/>
+          <kit:TextField Label="And somewhere to tab to"/>
+        </StackPanel>
+      </Border>
+
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

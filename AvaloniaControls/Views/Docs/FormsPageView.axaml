@@ -5,13 +5,24 @@
       <StackPanel Width="320" Spacing="14">
         <kit:TextField IsVisible="{Binding ShowTextField}" Label="Name" Text="{Binding Name, Mode=TwoWay}" HelperText="Shown to your team" IsClearable="True" />
         <kit:TextArea IsVisible="{Binding ShowTextArea}" Label="Release notes" Text="{Binding Notes, Mode=TwoWay}" />
-        <kit:PasswordField IsVisible="{Binding ShowPasswordField}" Label="Password" Text="{Binding Password, Mode=TwoWay}" />
+        <kit:TextField IsPassword="True" IsVisible="{Binding ShowPassword}" Label="Password" Text="{Binding Password, Mode=TwoWay}" />
         <kit:SearchBar IsVisible="{Binding ShowSearchBar}" Text="{Binding Search, Mode=TwoWay}" />
-        <kit:NumericField IsVisible="{Binding ShowNumericField}" Label="Quantity" Value="{Binding Quantity, Mode=TwoWay}" Minimum="1" Maximum="10" />
+        <kit:NumericField IsVisible="{Binding ShowNumericField}" Label="Quantity" Value="{Binding Quantity, Mode=TwoWay}" Minimum="-1000" Maximum="1000" Step="0.25" LargeStep="10" FormatString="N2" UpdateTrigger="{Binding NumericTrigger}" Culture="{Binding NumericCulture}" DecimalPlaces="{Binding DecimalPlaces}" IsSpinEnabled="{Binding IsSpinEnabled}" IsReadOnly="{Binding NumericReadOnly}" HelperText="Enter commits · Escape restores · arrows step" />
+        <TextBlock IsVisible="{Binding ShowNumericField}" Text="{Binding Quantity, StringFormat='Committed value: {0}'}"/>
         <StackPanel IsVisible="{Binding ShowSwitch}" Orientation="Horizontal" Spacing="10"><TextBlock Text="Notifications" VerticalAlignment="Center" /><kit:Switch IsChecked="{Binding Notifications, Mode=TwoWay}" /></StackPanel>
-        <StackPanel IsVisible="{Binding ShowSegmentedButton}" Orientation="Horizontal" Spacing="4"><kit:SegmentedButton Content="Grid" IsChecked="{Binding GridView, Mode=TwoWay}" /><kit:SegmentedButton Content="List" IsChecked="{Binding ListView, Mode=TwoWay}" /></StackPanel>
       </StackPanel>
     </docs:Playground.Preview>
-    <docs:Playground.Options><TextBlock Text="Edit the fields in the preview to exercise native text input, selection, keyboard and toggle behavior." TextWrapping="Wrap" /></docs:Playground.Options>
+    <docs:Playground.Options>
+      <StackPanel Spacing="12">
+        <TextBlock Text="Edit the fields to exercise text input, selection, keyboard and toggle behavior." TextWrapping="Wrap" />
+        <StackPanel IsVisible="{Binding ShowNumericField}" Spacing="10">
+          <TextBlock Text="Commit timing"/><ComboBox ItemsSource="{Binding NumericTriggers}" SelectedItem="{Binding NumericTrigger}"/>
+          <TextBlock Text="Culture"/><ComboBox ItemsSource="{Binding CultureNames}" SelectedItem="{Binding CultureName}"/>
+          <TextBlock Text="Decimal places (-1 disables rounding)" TextWrapping="Wrap"/><Slider Minimum="-1" Maximum="6" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding DecimalPlaces}"/>
+          <CheckBox Content="Keyboard stepping" IsChecked="{Binding IsSpinEnabled}"/>
+          <CheckBox Content="Read only" IsChecked="{Binding NumericReadOnly}"/>
+        </StackPanel>
+      </StackPanel>
+    </docs:Playground.Options>
   </docs:Playground>
 </UserControl>

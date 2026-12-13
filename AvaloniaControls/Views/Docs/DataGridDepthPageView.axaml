@@ -1,0 +1,93 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:vm="using:AvaloniaControls.ViewModels.Docs"
+             x:Class="AvaloniaControls.Views.Docs.DataGridDepthPageView"
+             x:DataType="vm:DataGridDepthPageViewModel">
+  <StackPanel Margin="24" Spacing="16">
+    <TextBlock Text="{Binding Title}" FontSize="26" FontWeight="SemiBold" TextWrapping="Wrap"/>
+    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
+    <WrapPanel IsVisible="{Binding ShowOptions}">
+      <kit:CheckBox Content="Freeze order ID" IsChecked="{Binding FreezeLeft}" IsVisible="{Binding IsWorkbench}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Freeze status" IsChecked="{Binding FreezeRight}" IsVisible="{Binding IsWorkbench}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Grouped headers" IsChecked="{Binding GroupHeaders}" IsVisible="{Binding IsHeaders}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Allow editing" IsChecked="{Binding CanEdit}" IsVisible="{Binding IsEditing}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Commit on blur" IsChecked="{Binding CommitOnBlur}" IsVisible="{Binding IsEditing}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Group rows by status" IsChecked="{Binding GroupRows}" IsVisible="{Binding IsGrouping}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Group subtotals" IsChecked="{Binding GroupFooters}" IsVisible="{Binding IsGrouping}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Summary rows" IsChecked="{Binding ShowSummaries}" IsVisible="{Binding IsGrouping}" Margin="0,0,18,8"/>
+      <kit:CheckBox Content="Show customer column" IsChecked="{Binding ShowCustomer}" IsVisible="{Binding IsHeaders}" Margin="0,0,18,8"/>
+    </WrapPanel>
+    <WrapPanel IsVisible="{Binding ShowActions}">
+      <StackPanel IsVisible="{Binding IsSelection}" Orientation="Horizontal" Spacing="8" Margin="0,0,16,8">
+        <TextBlock Text="Row selection" VerticalAlignment="Center"/>
+        <ComboBox ItemsSource="{Binding SelectionControls}" SelectedItem="{Binding SelectionControl}" MinWidth="140"/>
+      </StackPanel>
+      <kit:Button Content="Commit edit" Click="OnCommit" IsVisible="{Binding IsEditing}" Margin="0,0,8,8"/>
+      <kit:Button Content="Cancel edit" Variant="Outlined" Click="OnCancel" IsVisible="{Binding IsEditing}" Margin="0,0,8,8"/>
+      <kit:Button Content="Collapse details" Variant="Text" Click="OnCollapse" IsVisible="{Binding IsDetails}" Margin="0,0,8,8"/>
+    </WrapPanel>
+    <WrapPanel IsVisible="{Binding IsPinning}">
+      <ComboBox ItemsSource="{Binding ColumnNames}" SelectedItem="{Binding SelectedColumnName}" MinWidth="145" Margin="0,0,8,8"/>
+      <kit:Button Content="Pin left" Variant="Outlined" Click="OnPinLeft" Margin="0,0,8,8"/>
+      <kit:Button Content="Pin right" Variant="Outlined" Click="OnPinRight" Margin="0,0,8,8"/>
+      <kit:Button Content="Unpin" Variant="Text" Click="OnUnpin" Margin="0,0,8,8"/>
+      <kit:Button Content="Show / hide" Variant="Text" Click="OnToggleColumn" Margin="0,0,8,8"/>
+    </WrapPanel>
+    <WrapPanel IsVisible="{Binding IsGrouping}">
+      <kit:TextField Text="{Binding FilterText}" Watermark="Search orders" Width="250" Margin="0,0,18,8"/>
+      <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,8">
+        <TextBlock Text="Page size (0 = all)" VerticalAlignment="Center"/>
+        <ComboBox ItemsSource="{Binding PageSizes}" SelectedItem="{Binding PageSize}" MinWidth="70"/>
+      </StackPanel>
+      <TextBlock Text="Headers stay fixed while the body scrolls." IsVisible="{Binding IsWorkbench}" VerticalAlignment="Center" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
+    </WrapPanel>
+    <kit:DataGrid Name="DepthGrid" ItemsSource="{Binding Orders}" Height="{Binding GridHeight}" MaxWidth="{Binding GridMaxWidth}" HorizontalAlignment="Left"
+                  SelectionMode="{Binding RowSelectionMode}" IsStriped="True" GridLines="All"
+                  FilterText="{Binding FilterText}" PageSize="{Binding PageSize}" ShowGroupFooters="{Binding GroupFooters}"
+                  CanUserEdit="{Binding CanEdit}" CommitEditOnLostFocus="{Binding CommitOnBlur}">
+      <kit:DataGrid.RowDetailsTemplate>
+        <DataTemplate x:DataType="vm:GridDepthRow">
+          <StackPanel Spacing="10">
+            <TextBlock Text="{Binding Id, StringFormat='Order details: {0}'}" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding Customer}"/>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+              <TextBlock Text="Notify customer" VerticalAlignment="Center"/>
+              <kit:Switch IsChecked="{Binding NotifyCustomer, Mode=TwoWay}"/>
+            </StackPanel>
+            <TextBlock Text="Changes to the notification setting are saved immediately." TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
+          </StackPanel>
+        </DataTemplate>
+      </kit:DataGrid.RowDetailsTemplate>
+      <kit:DataGridColumn Header="" Width="48" MinWidth="40" IsRowExpander="True" IsResizable="False" IsSortable="False"/>
+      <kit:DataGridColumn Header="Select" Width="58" MinWidth="40" SelectionControl="CheckBox" IsResizable="False" IsSortable="False"/>
+      <kit:DataGridColumn Header="Order" Binding="{Binding Id}" Width="110" Aggregate="Count" AggregateFormat="{}{0} orders"/>
+      <kit:DataGridColumn Header="Customer" Binding="{Binding Customer}" Width="250" IsReadOnly="False"/>
+      <kit:DataGridColumn Header="Total" Binding="{Binding Total}" Width="160" Format="N2" IsReadOnly="False" Aggregate="Sum" Alignment="Right">
+        <kit:DataGridColumn.EditTemplate>
+          <DataTemplate x:DataType="kit:DataGridEditContext">
+            <kit:NumericField Minimum="0" Maximum="10000" FormatString="N2" DecimalPlaces="2" Value="{Binding Value, Mode=TwoWay}" ErrorText="{Binding ErrorText}"/>
+          </DataTemplate>
+        </kit:DataGridColumn.EditTemplate>
+      </kit:DataGridColumn>
+      <kit:DataGridColumn Header="Approved" Binding="{Binding Approved}" Width="110">
+        <kit:DataGridColumn.CellTemplate>
+          <DataTemplate x:DataType="vm:GridDepthRow">
+            <kit:CheckBox IsChecked="{Binding Approved, Mode=TwoWay}" IsEnabled="{Binding #DepthGrid.CanUserEdit}"/>
+          </DataTemplate>
+        </kit:DataGridColumn.CellTemplate>
+      </kit:DataGridColumn>
+      <kit:DataGridColumn Header="Status" Binding="{Binding Status}" Width="155" IsReadOnly="False">
+        <kit:DataGridColumn.EditTemplate>
+          <DataTemplate x:DataType="kit:DataGridEditContext">
+            <ComboBox SelectedItem="{Binding Value, Mode=TwoWay}" HorizontalAlignment="Stretch">
+              <x:String>Pending</x:String><x:String>Paid</x:String><x:String>Shipped</x:String>
+            </ComboBox>
+          </DataTemplate>
+        </kit:DataGridColumn.EditTemplate>
+      </kit:DataGridColumn>
+    </kit:DataGrid>
+    <TextBlock Text="{Binding Feedback}" IsVisible="{Binding HasFeedback}" TextWrapping="Wrap"/>
+    <TextBlock Text="Approved checkboxes edit model values; selection checkboxes/radios select rows. Ctrl/Command+header adds a secondary sort." IsVisible="{Binding IsWorkbench}" TextWrapping="Wrap" Foreground="{DynamicResource KitBrushForegroundMuted}"/>
+  </StackPanel>
+</UserControl>

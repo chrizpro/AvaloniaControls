@@ -1,5 +1,5 @@
 <!--
-    Non-colour tokens: spacing, radii, sizing and typography. These do not vary by theme
+    Non-color tokens: spacing, radii, sizing and typography. These do not vary by theme
     variant, so they live outside ThemeDictionaries and can be overridden by a consumer with a
     plain resource of the same key.
 -->

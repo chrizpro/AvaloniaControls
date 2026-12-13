@@ -1,0 +1,262 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:kit="https://schemas.avaloniacontrols.dev/kit"
+             xmlns:docs="using:AvaloniaControls.Docs"
+             xmlns:vm="clr-namespace:AvaloniaControls.ViewModels.Docs"
+             x:Class="AvaloniaControls.Views.Docs.MorePageView"
+             x:DataType="vm:MorePageViewModel">
+  <UserControl.Styles>
+    <Style Selector="Border.surface">
+      <Setter Property="Padding" Value="24"/>
+      <Setter Property="Margin" Value="0,0,16,16"/>
+      <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceRaised}"/>
+      <Setter Property="CornerRadius" Value="12"/>
+      <Setter Property="VerticalAlignment" Value="Top"/>
+    </Style>
+    <Style Selector="TextBlock.muted">
+      <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}"/>
+      <Setter Property="TextWrapping" Value="Wrap"/>
+    </Style>
+  </UserControl.Styles>
+
+  <StackPanel Margin="24" Spacing="16">
+    <TextBlock Text="{Binding Heading}" FontSize="28" FontWeight="SemiBold"/>
+    <TextBlock Classes="muted" Text="{Binding LastAction}"/>
+    <WrapPanel>
+
+      <Border Classes="surface" Width="420" IsVisible="{Binding ShowAccordion}">
+        <StackPanel Spacing="12">
+          <TextBlock Text="Frequently asked questions" FontSize="18" FontWeight="SemiBold" />
+          <kit:Accordion AllowMultiple="{Binding AllowMultiple}" ItemSpacing="{Binding AccordionSpacing}" ExpandedIndex="{Binding ExpandedIndex}">
+            <kit:AccordionItem Header="What is included?" Subtitle="The essentials" IsExpanded="True">
+              <TextBlock Classes="muted" Text="Every plan includes desktop, mobile and browser support." />
+            </kit:AccordionItem>
+            <kit:AccordionItem Header="Can I change plans?">
+              <TextBlock Classes="muted" Text="Yes. Changes take effect at the next billing cycle." />
+            </kit:AccordionItem>
+            <kit:AccordionItem Header="Where is my data stored?">
+              <TextBlock Classes="muted" Text="Choose your region when you create a workspace." />
+            </kit:AccordionItem>
+          </kit:Accordion>
+          <CheckBox Content="Allow multiple open panels" IsChecked="{Binding AllowMultiple}" />
+          <TextBlock Text="Panel spacing" /><Slider Minimum="0" Maximum="24" Value="{Binding AccordionSpacing}" />
+          <TextBlock Text="Expanded index (-1 closes all)" /><kit:NumericField ShowStepButtons="True" IsTextEditable="False" Minimum="-1" Maximum="2" Value="{Binding ExpandedIndex}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="420" IsVisible="{Binding ShowAccordionItem}">
+        <StackPanel Spacing="12">
+        <kit:AccordionItem Header="Advanced settings" Subtitle="Optional controls" IsExpanded="{Binding PanelIsExpanded}"
+                            IsHeaderEnabled="{Binding PanelHeaderEnabled}" ShowDivider="{Binding PanelShowDivider}"
+                            ShowExpandIcon="{Binding PanelShowIndicator}" HeaderPadding="{Binding PanelHeaderPadding}" ContentPadding="{Binding PanelContentPadding}">
+          <StackPanel Spacing="10">
+            <kit:Switch Content="Use compact spacing" />
+            <kit:Switch Content="Show helper text" IsChecked="True" />
+          </StackPanel>
+        </kit:AccordionItem>
+        <CheckBox Content="Header enabled" IsChecked="{Binding PanelHeaderEnabled}" />
+        <CheckBox Content="Show divider" IsChecked="{Binding PanelShowDivider}" />
+        <CheckBox Content="Show indicator" IsChecked="{Binding PanelShowIndicator}" />
+        <CheckBox Content="Compact padding" IsChecked="{Binding PanelCompact}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="360" IsVisible="{Binding ShowEmptyState}">
+        <kit:EmptyState Icon="▤" Title="No projects yet" Description="Create a project to organize your work.">
+          <kit:Button Content="Create project" />
+        </kit:EmptyState>
+      </Border>
+
+      <Border Classes="surface" Width="400" IsVisible="{Binding ShowList}">
+        <StackPanel Spacing="12">
+        <kit:List Height="240" Header="Recent documents" IsDense="{Binding ListDense}" DisableGutters="{Binding ListDisableGutters}" ShowDividers="{Binding ListShowDividers}">
+          <kit:ListItem LeadingContent="◉" SupportingText="Ada Lovelace" TrailingContent="Today">Design review</kit:ListItem>
+          <kit:ListItem LeadingContent="▤" SupportingText="Grace Hopper" TrailingContent="Yesterday">Release notes</kit:ListItem>
+          <kit:ListItem LeadingContent="✎" SupportingText="Alan Turing" TrailingContent="Monday">Project brief</kit:ListItem>
+        </kit:List>
+        <CheckBox Content="Dense rows" IsChecked="{Binding ListDense}" />
+        <CheckBox Content="Remove horizontal gutters" IsChecked="{Binding ListDisableGutters}" />
+        <CheckBox Content="Show dividers" IsChecked="{Binding ListShowDividers}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="300" IsVisible="{Binding ShowPageIndicator}">
+        <StackPanel Spacing="16" HorizontalAlignment="Center">
+          <TextBlock Text="Page 2 of 5" HorizontalAlignment="Center" />
+          <kit:PageIndicator Count="5" SelectedIndex="{Binding PageIndex}" />
+          <TextBlock Classes="muted" Text="Press a dot to select a page." />
+        </StackPanel>
+      </Border>
+
+
+      <Border Classes="surface" IsVisible="{Binding ShowSplitButton}">
+        <StackPanel Orientation="Horizontal" Spacing="16">
+          <kit:SplitButton Name="Save" Content="Save">
+            <kit:SplitButton.Flyout>
+              <kit:MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <kit:MenuItem Header="Save as…" InputGesture="Ctrl+Shift+S"/>
+                <kit:MenuItem Header="Save a copy"/>
+                <kit:MenuItem Header="Save as template"/>
+              </kit:MenuFlyout>
+            </kit:SplitButton.Flyout>
+          </kit:SplitButton>
+          <kit:SplitButton Content="Share" Variant="Tonal">
+            <kit:SplitButton.Flyout>
+              <kit:MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <kit:MenuItem Header="Copy link"/>
+                <kit:MenuItem Header="Email"/>
+              </kit:MenuFlyout>
+            </kit:SplitButton.Flyout>
+          </kit:SplitButton>
+          <kit:SplitButton Content="Export" Variant="Outlined" Icon="⇩">
+            <kit:SplitButton.Flyout>
+              <kit:MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <kit:MenuItem Header="PDF"/>
+                <kit:MenuItem Header="CSV"/>
+              </kit:MenuFlyout>
+            </kit:SplitButton.Flyout>
+          </kit:SplitButton>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" IsVisible="{Binding ShowContextMenu}">
+        <Border Width="360" Height="160" CornerRadius="10" BorderThickness="1.5" BorderBrush="{DynamicResource KitBrushOutlineStrong}" Background="{DynamicResource KitBrushSurface}">
+          <Border.ContextMenu>
+            <kit:ContextMenu>
+              <kit:MenuItem Header="Cut" Icon="✂" InputGesture="Ctrl+X"/>
+              <kit:MenuItem Header="Copy" Icon="⧉" InputGesture="Ctrl+C"/>
+              <kit:MenuItem Header="Paste" Icon="▤" InputGesture="Ctrl+V"/>
+              <kit:MenuItem Header="-"/>
+              <kit:MenuItem Header="Move to" Icon="↗">
+                <kit:MenuItem Header="Archive"/>
+                <kit:MenuItem Header="Trash"/>
+              </kit:MenuItem>
+              <kit:MenuItem Header="-"/>
+              <kit:MenuItem Header="Delete" Icon="✕" IsDestructive="True"/>
+            </kit:ContextMenu>
+          </Border.ContextMenu>
+          <TextBlock Classes="muted" Text="Right-click, or press and hold, anywhere in here." HorizontalAlignment="Center" VerticalAlignment="Center"/>
+        </Border>
+      </Border>
+
+      <Border Classes="surface" IsVisible="{Binding ShowSpeedDial}">
+        <Border Width="300" Height="360" CornerRadius="22" BorderThickness="1" BorderBrush="{DynamicResource KitBrushOutline}" Background="{DynamicResource KitBrushSurface}">
+          <kit:SpeedDial Margin="20">
+            <kit:SpeedDialAction Icon="▣" Content="Photo"/>
+            <kit:SpeedDialAction Icon="▤" Content="Document"/>
+            <kit:SpeedDialAction Icon="▭" Content="Folder"/>
+          </kit:SpeedDial>
+        </Border>
+      </Border>
+
+      <Border Classes="surface" IsVisible="{Binding ShowBreadcrumb}">
+        <StackPanel Spacing="18">
+          <kit:Breadcrumb Name="Crumbs" ItemsSource="{Binding Path}" MaxItems="4"/>
+          <kit:Breadcrumb ItemsSource="{Binding Path}" Separator="›"/>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="720" IsVisible="{Binding ShowSteps}">
+        <StackPanel Spacing="16">
+          <kit:Steps Name="Wizard">
+            <kit:StepItem Header="Account" Description="Name and email">
+              <TextBlock Classes="muted" Text="Steps ahead of the furthest one reached are locked: Continue is the way forward."/>
+            </kit:StepItem>
+            <kit:StepItem Header="Plan" Description="Seats and billing">
+              <TextBlock Classes="muted" Text="Press Account to go back; its marker shows it is complete."/>
+            </kit:StepItem>
+            <kit:StepItem Header="Payment" Description="Card details">
+              <TextBlock Classes="muted" Text="Card number and expiry."/>
+            </kit:StepItem>
+            <kit:StepItem Header="Confirm">
+              <TextBlock Classes="muted" Text="All done."/>
+            </kit:StepItem>
+          </kit:Steps>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <kit:Button Name="WizardBack" Content="Back" Variant="Text"/>
+            <kit:Button Name="WizardNext" Content="Continue"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="620" IsVisible="{Binding ShowTimelineStepper}">
+        <StackPanel Spacing="20">
+          <kit:Timeline Mode="Stepper"
+                        Orientation="{Binding StepHorizontal, Converter={x:Static docs:DocsConverters.HorizontalWhenTrue}}"
+                        CurrentIndex="{Binding StepCurrent, Mode=TwoWay}"
+                        IsInteractive="{Binding StepInteractive}"
+                        ItemSpacing="14">
+            <kit:TimelineItem Header="Cart">Review your items.</kit:TimelineItem>
+            <kit:TimelineItem Header="Shipping">Where should it go?</kit:TimelineItem>
+            <kit:TimelineItem Header="Payment">Card or invoice.</kit:TimelineItem>
+            <kit:TimelineItem Header="Confirm">One last look.</kit:TimelineItem>
+          </kit:Timeline>
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <kit:Button Content="Back" Variant="Outlined" Command="{Binding StepBackCommand}" />
+            <kit:Button Content="Next" Command="{Binding StepNextCommand}" />
+          </StackPanel>
+          <CheckBox Content="Across the page" IsChecked="{Binding StepHorizontal}" />
+          <CheckBox Content="Press a step to go to it" IsChecked="{Binding StepInteractive}" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="420" IsVisible="{Binding ShowTimeline}">
+        <kit:Timeline>
+          <kit:TimelineItem Header="Ordered" Time="Mon 09:41" Variant="Success">Two items, paid by card.</kit:TimelineItem>
+          <kit:TimelineItem Header="Packed" Time="Mon 15:02" Variant="Success">Left the Leeds warehouse.</kit:TimelineItem>
+          <kit:TimelineItem Header="Out for delivery" Time="Today">Expected before 18:00.</kit:TimelineItem>
+          <kit:TimelineItem Header="Delivered" Variant="Neutral">Not yet.</kit:TimelineItem>
+        </kit:Timeline>
+      </Border>
+
+      <Border Classes="surface" Width="360" IsVisible="{Binding ShowTree}">
+        <StackPanel Spacing="12">
+          <StackPanel Orientation="Horizontal" Spacing="8">
+            <kit:Button Name="ExpandAll" Content="Expand all" Variant="Outlined" Size="Small"/>
+            <kit:Button Name="CollapseAll" Content="Collapse all" Variant="Text" Size="Small"/>
+          </StackPanel>
+          <kit:Tree Name="Files">
+            <kit:TreeNode Header="src" Icon="▭" IsExpanded="True">
+              <kit:TreeNode Header="components" Icon="▭">
+                <kit:TreeNode Header="Button.cs" Icon="▤"/>
+                <kit:TreeNode Header="Card.cs" Icon="▤"/>
+              </kit:TreeNode>
+              <kit:TreeNode Header="Program.cs" Icon="▤"/>
+            </kit:TreeNode>
+            <kit:TreeNode Header="tests" Icon="▭">
+              <kit:TreeNode Header="ButtonTests.cs" Icon="▤"/>
+            </kit:TreeNode>
+            <kit:TreeNode Header="README.md" Icon="▤"/>
+          </kit:Tree>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="surface" Width="720" IsVisible="{Binding ShowPickList}">
+        <kit:PickList Height="280" SourceHeader="Available columns" TargetHeader="In the report"
+                      SourceItems="{Binding AvailableColumns}" TargetItems="{Binding ChosenColumns}"/>
+      </Border>
+
+      <Border Classes="surface" Width="420" IsVisible="{Binding ShowFileUpload}">
+        <kit:FileUpload Name="Upload" Accept=".png, .jpg, .pdf" MaxFileSize="10485760"/>
+      </Border>
+
+      <Border Classes="surface" Width="420" IsVisible="{Binding ShowSkeleton}">
+        <StackPanel Spacing="16">
+          <kit:Switch Content="Loading" IsChecked="{Binding IsLoading}" HorizontalAlignment="Stretch"/>
+          <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsLoading}">
+            <kit:Skeleton Width="44" Height="44" CornerRadius="22"/>
+            <StackPanel Spacing="8">
+              <kit:Skeleton Width="200" Height="14" HorizontalAlignment="Left"/>
+              <kit:Skeleton Width="130" Height="12" HorizontalAlignment="Left"/>
+            </StackPanel>
+          </StackPanel>
+          <StackPanel Spacing="2" IsVisible="{Binding !IsLoading}">
+            <TextBlock Text="Ada Lovelace" FontWeight="SemiBold"/>
+            <TextBlock Classes="muted" Text="Analytical Engine"/>
+          </StackPanel>
+        </StackPanel>
+      </Border>
+
+    </WrapPanel>
+  </StackPanel>
+</UserControl>

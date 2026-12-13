@@ -26,12 +26,12 @@ public class ButtonSnapshots
     public void Emphasis(string theme)
     {
         SnapshotHarness.CaptureFigure($"button-emphasis-{theme.ToLowerInvariant()}", theme, 575, 170, Stack(
-            Labelled("Highest emphasis",
+            Labeled("Highest emphasis",
                 new KitButton { Content = "Save changes", Variant = ButtonVariant.Filled },
                 new KitButton { Content = "Save changes", Variant = ButtonVariant.Tonal },
                 new KitButton { Content = "Save changes", Variant = ButtonVariant.Outlined },
                 new KitButton { Content = "Save changes", Variant = ButtonVariant.Text }),
-            Labelled("Destructive",
+            Labeled("Destructive",
                 new KitButton { Content = "Delete", Variant = ButtonVariant.Danger },
                 new KitButton { Content = "Delete", Variant = ButtonVariant.DangerOutlined })));
     }
@@ -42,15 +42,15 @@ public class ButtonSnapshots
     public void Sizing(string theme)
     {
         SnapshotHarness.CaptureFigure($"button-sizing-{theme.ToLowerInvariant()}", theme, 470, 270, Stack(
-            Labelled("Size — 30, 38 and 46px",
+            Labeled("Size — 30, 38 and 46px",
                 new KitButton { Content = "Small", Size = ControlSize.Small },
                 new KitButton { Content = "Medium", Size = ControlSize.Medium },
                 new KitButton { Content = "Large", Size = ControlSize.Large }),
-            Labelled("Shape",
+            Labeled("Shape",
                 new KitButton { Content = "Rounded", Variant = ButtonVariant.Tonal },
                 new KitButton { Content = "Pill", Variant = ButtonVariant.Tonal, Shape = ButtonShape.Pill },
                 new KitButton { Content = "Square", Variant = ButtonVariant.Tonal, Shape = ButtonShape.Square }),
-            Labelled("IsFullWidth — stretches to whatever it is placed in",
+            Labeled("IsFullWidth — stretches to whatever it is placed in",
                 new Border
                 {
                     Width = 320,
@@ -64,7 +64,7 @@ public class ButtonSnapshots
     public void Icons(string theme)
     {
         SnapshotHarness.CaptureFigure($"button-icons-{theme.ToLowerInvariant()}", theme, 430, 170, Stack(
-            Labelled("Placement",
+            Labeled("Placement",
                 new KitButton { Content = "Confirm", Icon = "✓" },
                 new KitButton
                 {
@@ -73,7 +73,7 @@ public class ButtonSnapshots
                     IconPlacement = IconPlacement.Right,
                     Variant = ButtonVariant.Outlined,
                 }),
-            Labelled("Icon only — no Content",
+            Labeled("Icon only — no Content",
                 new KitButton { Icon = "✓", Variant = ButtonVariant.Filled },
                 new KitButton { Icon = "★", Variant = ButtonVariant.Tonal },
                 new KitButton { Icon = "↗", Variant = ButtonVariant.Outlined, Shape = ButtonShape.Pill })));
@@ -85,14 +85,29 @@ public class ButtonSnapshots
     public void States(string theme)
     {
         SnapshotHarness.CaptureFigure($"button-states-{theme.ToLowerInvariant()}", theme, 415, 170, Stack(
-            Labelled("Loading — the ring replaces the icon, and activation is swallowed",
+            Labeled("Loading — the ring replaces the icon, and activation is swallowed",
                 new KitButton { Content = "Submit", IsLoading = true },
                 new KitButton { Content = "Submit", IsLoading = true, Variant = ButtonVariant.Outlined },
                 new KitButton { Content = "Submit", IsLoading = true, Variant = ButtonVariant.Text }),
-            Labelled("Disabled — one appearance for every variant",
+            Labeled("Disabled — one appearance for every variant",
                 new KitButton { Content = "Filled", IsEnabled = false },
                 new KitButton { Content = "Outlined", IsEnabled = false, Variant = ButtonVariant.Outlined },
                 new KitButton { Content = "Danger", IsEnabled = false, Variant = ButtonVariant.Danger })));
+    }
+
+    [AvaloniaTheory, InlineData("Light"), InlineData("Dark")]
+    public void Feedback(string theme)
+    {
+        SnapshotHarness.CaptureFigure($"button-feedback-{theme.ToLowerInvariant()}", theme, 520, 220, Stack(
+            Labeled("Elevation — flat through raised",
+                new KitButton { Content = "Flat" },
+                new KitButton { Content = "Low", Elevation = 1 },
+                new KitButton { Content = "Raised", Elevation = 2 },
+                new KitButton { Content = "High", Elevation = 4 }),
+            Labeled("Feedback and a custom loading slot",
+                new KitButton { Content = "Click me", IsRippleEnabled = true, Elevation = 2 },
+                new KitButton { Content = "Save", IsLoading = true, LoadingContent = "…" },
+                new KitButton { Content = "No motion", IsAnimationEnabled = false })));
     }
 
     private static StackPanel Stack(params Control[] groups)
@@ -108,7 +123,7 @@ public class ButtonSnapshots
     }
 
     /// <summary>A caption over a row, so a figure can carry more than one idea without ambiguity.</summary>
-    private static StackPanel Labelled(string caption, params Control[] items)
+    private static StackPanel Labeled(string caption, params Control[] items)
     {
         var row = new StackPanel
         {

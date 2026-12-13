@@ -11,7 +11,7 @@ using Xunit;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>Behaviour of the sheet, including the drag that dismisses it.</summary>
+/// <summary>Behavior of the sheet, including the drag that dismisses it.</summary>
 public class SheetTests
 {
     [AvaloniaFact]
@@ -103,6 +103,25 @@ public class SheetTests
         sheet.Close();
 
         Assert.False(sheet.IsOpen);
+    }
+
+    [AvaloniaFact]
+    public void Close_reports_its_reason_and_can_be_canceled()
+    {
+        var sheet = new Sheet { Content = new TextBlock() };
+        Show(sheet);
+        Assert.True(sheet.Open());
+        Settle();
+
+        sheet.Closing += (_, e) => e.Cancel = e.Reason == SheetCloseReason.EscapeKey;
+        Assert.False(sheet.Close(SheetCloseReason.EscapeKey));
+        Assert.True(sheet.IsOpen);
+
+        SheetCloseReason? reason = null;
+        sheet.ClosedDetailed += (_, e) => reason = e.Reason;
+        Assert.True(sheet.Close(SheetCloseReason.Programmatic));
+        Settle();
+        Assert.Equal(SheetCloseReason.Programmatic, reason);
     }
 
     [AvaloniaTheory]

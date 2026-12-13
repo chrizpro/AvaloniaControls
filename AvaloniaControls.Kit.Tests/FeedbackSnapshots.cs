@@ -8,7 +8,7 @@ using Xunit;
 
 namespace AvaloniaControls.Kit.Tests;
 
-/// <summary>Published visual coverage for rating, avatar and alert themes.</summary>
+/// <summary>Review-only render (the published figure is drawn by <see cref="DocsFigures"/>). Published visual coverage for rating, avatar and alert themes.</summary>
 public class FeedbackSnapshots
 {
     [AvaloniaTheory]
@@ -16,7 +16,7 @@ public class FeedbackSnapshots
     [InlineData("Dark")]
     public void Components(string theme)
     {
-        SnapshotHarness.CaptureFigure($"feedback-components-{theme.ToLowerInvariant()}", theme, 620, 360,
+        SnapshotHarness.Capture($"feedback-components-{theme.ToLowerInvariant()}", theme, 620, 360,
             new StackPanel
             {
                 Margin = new Thickness(24), Spacing = 18,
@@ -35,7 +35,7 @@ public class FeedbackSnapshots
     [InlineData("Dark")]
     public void List_and_feedback(string theme)
     {
-        SnapshotHarness.CaptureFigure($"list-feedback-{theme.ToLowerInvariant()}", theme, 620, 460,
+        SnapshotHarness.Capture($"list-feedback-{theme.ToLowerInvariant()}", theme, 620, 460,
             new StackPanel
             {
                 Margin = new Thickness(24), Spacing = 14,
@@ -43,10 +43,10 @@ public class FeedbackSnapshots
                 {
                     new ListItem { LeadingContent = "●", Content = "Notifications", SupportingText = "Manage alerts and notification preferences.", TrailingContent = "›" },
                     new Divider(),
-                    new SettingsRow { Content = "Appearance", SupportingText = "Use your device preference.", Value = "System" },
+                    new ListItem { Content = "Appearance", SupportingText = "Use your device preference.", Value = "System" },
                     new StackPanel { Orientation = Orientation.Horizontal, Spacing = 12, Children = { new TextBlock { Text = "Messages" }, new Badge { Content = "3" }, new Badge { IsDot = true } } },
-                    new LinearProgress { Value = 65 },
-                    new Snackbar { IsOpen = true, Content = "Message archived", ActionText = "Undo" },
+                    new Progress { Value = 65 },
+                    new Alert { Presentation = AlertPresentation.Snackbar, Content = "Message archived", ActionText = "Undo" },
                     new Tooltip { Content = "Helpful context", HorizontalAlignment = HorizontalAlignment.Left },
                 },
             });

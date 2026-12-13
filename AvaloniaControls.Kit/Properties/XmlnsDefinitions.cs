@@ -7,6 +7,7 @@ using Avalonia.Metadata;
 [assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Adaptive")]
 [assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Converters")]
 [assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Themes")]
+[assembly: XmlnsDefinition(KitXmlns.Uri, "AvaloniaControls.Kit.Validation")]
 [assembly: XmlnsPrefix(KitXmlns.Uri, "kit")]
 
 /// <summary>The XAML namespace URI exposed by AvaloniaControls.Kit.</summary>

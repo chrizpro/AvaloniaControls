@@ -1,0 +1,10 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+  <ControlTheme x:Key="{x:Type kit:Sparkline}" TargetType="kit:Sparkline">
+    <Setter Property="Stroke" Value="{DynamicResource KitBrushPrimary}" />
+    <Setter Property="Fill" Value="{DynamicResource KitBrushPrimarySubtle}" />
+    <Setter Property="Width" Value="128" />
+    <Setter Property="Height" Value="40" />
+  </ControlTheme>
+</ResourceDictionary>

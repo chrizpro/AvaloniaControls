@@ -13,7 +13,7 @@ using KitButton = AvaloniaControls.Kit.Controls.Button;
 namespace AvaloniaControls.Kit.Tests;
 
 /// <summary>
-/// The form-factor and input-mode axis, and the behaviour that hangs off it.
+/// The form-factor and input-mode axis, and the behavior that hangs off it.
 /// </summary>
 /// <remarks>
 /// These are the tests that matter most for the documentation site: the device frame there renders

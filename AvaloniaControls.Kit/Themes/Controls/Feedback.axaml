@@ -1,28 +1,206 @@
-<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+<ResourceDictionary xmlns="https://github.com/avaloniaui" xmlns:shapes="clr-namespace:Avalonia.Controls.Shapes;assembly=Avalonia.Controls" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
   <ControlTheme x:Key="{x:Type kit:Divider}" TargetType="kit:Divider">
     <Setter Property="Background" Value="{DynamicResource KitBrushOutline}" />
-    <Setter Property="Height" Value="1" />
+    <Setter Property="Height" Value="{Binding LineThickness, RelativeSource={RelativeSource Self}}" />
     <Setter Property="HorizontalAlignment" Value="Stretch" />
     <Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" /></ControlTemplate></Setter>
-    <Style Selector="^:vertical"><Setter Property="Width" Value="1" /><Setter Property="VerticalAlignment" Value="Stretch" /></Style>
+    <Style Selector="^:vertical"><Setter Property="Width" Value="{Binding LineThickness, RelativeSource={RelativeSource Self}}" /><Setter Property="Height" Value="NaN" /><Setter Property="VerticalAlignment" Value="Stretch" /></Style>
+    <Style Selector="^:has-label">
+      <Setter Property="Height" Value="NaN" />
+      <Setter Property="Template">
+        <ControlTemplate>
+          <Grid Name="PART_LabelGrid" ColumnDefinitions="*,Auto,*" ColumnSpacing="12">
+            <Border Height="{TemplateBinding LineThickness}" Background="{TemplateBinding Background}" VerticalAlignment="Center" />
+            <TextBlock Grid.Column="1" Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" VerticalAlignment="Center" />
+            <Border Grid.Column="2" Height="{TemplateBinding LineThickness}" Background="{TemplateBinding Background}" VerticalAlignment="Center" />
+          </Grid>
+        </ControlTemplate>
+      </Setter>
+    </Style>
   </ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:ListItem}" TargetType="kit:ListItem">
-    <Setter Property="Padding" Value="16,12" /><Setter Property="MinHeight" Value="56" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
-    <Setter Property="Template"><ControlTemplate><Border Name="PART_Root" Background="Transparent" CornerRadius="{DynamicResource KitRadiusMd}" Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}"><Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12"><ContentPresenter Name="PART_Leading" Content="{TemplateBinding LeadingContent}" VerticalAlignment="Center" IsVisible="False" /><StackPanel Grid.Column="1" Spacing="2" VerticalAlignment="Center"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" /><TextBlock Name="PART_Supporting" Text="{TemplateBinding SupportingText}" Foreground="{DynamicResource KitBrushForegroundMuted}" FontSize="{DynamicResource KitFontSizeSm}" IsVisible="False" /></StackPanel><ContentPresenter Name="PART_Trailing" Grid.Column="2" Content="{TemplateBinding TrailingContent}" VerticalAlignment="Center" IsVisible="False" /></Grid></Border></ControlTemplate></Setter>
-    <Style Selector="^:has-leading /template/ ContentPresenter#PART_Leading, ^:has-trailing /template/ ContentPresenter#PART_Trailing, ^:has-supporting /template/ TextBlock#PART_Supporting"><Setter Property="IsVisible" Value="True" /></Style>
-    <Style Selector="^:selected /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /></Style>
-    <Style Selector="^:pointerover /template/ Border#PART_Root"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /></Style>
+  <ControlTheme x:Key="{x:Type kit:Badge}" TargetType="kit:Badge"><Setter Property="Background" Value="{DynamicResource KitBrushDanger}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeXs}" /><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Padding" Value="6,1" /><Setter Property="MinWidth" Value="18" /><Setter Property="MinHeight" Value="18" /><Setter Property="HorizontalAlignment" Value="Left" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="99" Padding="{TemplateBinding Padding}" MinWidth="{TemplateBinding MinWidth}"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Center" VerticalContentAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" /></Border></ControlTemplate></Setter><Style Selector="^:dot"><Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" /><Setter Property="MinWidth" Value="8" /><Setter Property="MinHeight" Value="8" /><Setter Property="Padding" Value="0" /></Style><Style Selector="^:primary"><Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" /></Style><Style Selector="^:success"><Setter Property="Background" Value="{DynamicResource KitBrushSuccess}" /></Style><Style Selector="^:warning"><Setter Property="Background" Value="{DynamicResource KitBrushWarning}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style><Style Selector="^:neutral"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style><!-- Appearance: subtle tints with the color in the text, outline draws only a border. A dot stays solid. -->
+    <Style Selector="^:subtle"><Setter Property="Background" Value="{DynamicResource KitBrushDangerSubtle}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+    <Style Selector="^:subtle:primary"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" /></Style>
+    <Style Selector="^:subtle:success"><Setter Property="Background" Value="{DynamicResource KitBrushSuccessSubtle}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushSuccess}" /></Style>
+    <Style Selector="^:subtle:warning"><Setter Property="Background" Value="{DynamicResource KitBrushWarningSubtle}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style>
+    <Style Selector="^:subtle:neutral"><Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" /></Style>
+    <Style Selector="^:outline"><Setter Property="Background" Value="Transparent" /><Setter Property="BorderThickness" Value="1" /><Setter Property="BorderBrush" Value="{DynamicResource KitBrushDanger}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+    <Style Selector="^:outline:primary"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushPrimary}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" /></Style>
+    <Style Selector="^:outline:success"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushSuccess}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushSuccess}" /></Style>
+    <Style Selector="^:outline:warning"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushWarning}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" /></Style>
+    <Style Selector="^:outline:neutral"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundMuted}" /></Style><Style Selector="^:hidden"><Setter Property="IsVisible" Value="False" /></Style></ControlTheme>
+  <!-- Progress: one template with a part for each variant. The control sets :linear, :circular, :gauge or
+       :segmented, and the matching part is the only one shown. -->
+  <!-- Diagonal stripes, drawn white and faint so they work over any fill color. -->
+  <DrawingBrush x:Key="KitProgressStripes" TileMode="Tile" DestinationRect="0,0,16,16" SourceRect="0,0,16,16">
+    <DrawingBrush.Drawing>
+      <GeometryDrawing Brush="#33FFFFFF" Geometry="M8,0 L16,0 L0,16 L0,8 Z M16,8 L16,16 L8,16 Z" />
+    </DrawingBrush.Drawing>
+  </DrawingBrush>
+  <ControlTheme x:Key="{x:Type kit:Progress}" TargetType="kit:Progress">
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimary}" />
+    <Setter Property="MinHeight" Value="4" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <StackPanel Spacing="6">
+          <Grid Name="PART_Header" ColumnDefinitions="*,Auto" IsVisible="False">
+            <TextBlock Text="{TemplateBinding Label}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" Foreground="{DynamicResource KitBrushForegroundMuted}" />
+            <TextBlock Grid.Column="1" Text="{TemplateBinding ValueText}" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushForegroundMuted}" IsVisible="{TemplateBinding ShowValue}" />
+          </Grid>
+
+          <Border Name="PART_Track" Background="{DynamicResource KitBrushSurfaceVariant}" CornerRadius="99" Height="{TemplateBinding MinHeight}" ClipToBounds="True" IsVisible="False">
+            <Panel>
+              <Border Name="PART_Buffer" Background="{TemplateBinding BufferBrush}" CornerRadius="99" HorizontalAlignment="Left" Opacity="0.35" IsVisible="False" />
+              <Border Name="PART_Value" Background="{TemplateBinding Foreground}" CornerRadius="99" HorizontalAlignment="Left" ClipToBounds="True">
+                <Border Name="PART_Stripes" Background="{DynamicResource KitProgressStripes}" CornerRadius="99" IsVisible="False" IsHitTestVisible="False" />
+              </Border>
+            </Panel>
+          </Border>
+
+          <ItemsControl Name="PART_Segments" ItemsSource="{TemplateBinding Segments}" Height="{TemplateBinding MinHeight}" IsVisible="False">
+            <ItemsControl.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Rows="1" /></ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.Styles>
+              <Style Selector="Border.segment">
+                <Setter Property="Background" Value="{DynamicResource KitBrushSurfaceVariant}" />
+                <Setter Property="CornerRadius" Value="99" />
+                <Setter Property="Margin" Value="2,0" />
+              </Style>
+              <Style Selector="Border.segment.filled">
+                <Setter Property="Background" Value="{Binding $parent[kit:Progress].Foreground}" />
+              </Style>
+            </ItemsControl.Styles>
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="kit:ProgressSegment">
+                <Border Classes="segment" Classes.filled="{Binding IsFilled}" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+
+          <Panel Name="PART_Arc" Width="{TemplateBinding Diameter}" Height="{TemplateBinding Diameter}" IsVisible="False">
+            <shapes:Arc Name="PART_ArcTrack"
+                        StartAngle="{TemplateBinding ArcStartAngle}"
+                        SweepAngle="{TemplateBinding ArcTrackSweep}"
+                        Stroke="{TemplateBinding Foreground}"
+                        StrokeThickness="{TemplateBinding EffectiveStrokeThickness}"
+                        StrokeLineCap="Round"
+                        Opacity="0.22"
+                        IsVisible="{TemplateBinding ShowTrack}"
+                        Margin="{TemplateBinding EffectiveStrokeThickness, Converter={x:Static kit:ProgressConverters.HalfStrokeToMargin}}" />
+            <shapes:Arc Name="PART_ArcFill"
+                        StartAngle="{TemplateBinding ArcStartAngle}"
+                        SweepAngle="{TemplateBinding SweepAngle}"
+                        Stroke="{TemplateBinding Foreground}"
+                        StrokeThickness="{TemplateBinding EffectiveStrokeThickness}"
+                        StrokeLineCap="Round"
+                        Margin="{TemplateBinding EffectiveStrokeThickness, Converter={x:Static kit:ProgressConverters.HalfStrokeToMargin}}"
+                        RenderTransform="rotate(0deg)" />
+            <TextBlock Name="PART_Center" Text="{TemplateBinding ValueText}" FontSize="{TemplateBinding CenterFontSize}" FontWeight="SemiBold"
+                       Foreground="{DynamicResource KitBrushForeground}" HorizontalAlignment="Center" VerticalAlignment="Center" IsVisible="False" />
+          </Panel>
+        </StackPanel>
+      </ControlTemplate>
+    </Setter>
+
+    <Style Selector="^:has-header /template/ Grid#PART_Header"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:linear /template/ Border#PART_Track"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:segmented /template/ ItemsControl#PART_Segments"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:circular /template/ Panel#PART_Arc"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:gauge /template/ Panel#PART_Arc"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:show-center /template/ TextBlock#PART_Center"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:circular"><Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+    <Style Selector="^:gauge"><Setter Property="HorizontalAlignment" Value="Center" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+
+    <!-- A track brush set by the application replaces the theme default. -->
+    <Style Selector="^:custom-track /template/ Border#PART_Track"><Setter Property="Background" Value="{Binding $parent[kit:Progress].TrackBrush}" /></Style>
+    <Style Selector="^:custom-track /template/ shapes|Arc#PART_ArcTrack"><Setter Property="Stroke" Value="{Binding $parent[kit:Progress].TrackBrush}" /><Setter Property="Opacity" Value="1" /></Style>
+
+    <!-- Indeterminate bar: a segment sweeping the track, translated rather than resized, which is cheap and
+         reliable on every backend, as the skeleton shimmer is. -->
+    <Style Selector="^:linear:indeterminate /template/ Border#PART_Value"><Setter Property="Width" Value="96" /></Style>
+    <Style Selector="^:linear:indeterminate:animated /template/ Border#PART_Value">
+      <Setter Property="Width" Value="96" />
+      <Style.Animations>
+        <Animation Duration="0:0:1.3" IterationCount="Infinite" Easing="CubicEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="TranslateTransform.X" Value="-100" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="TranslateTransform.X" Value="720" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <!-- Indeterminate ring: the arc turns. -->
+    <Style Selector="^:spinning /template/ shapes|Arc#PART_ArcFill">
+      <Style.Animations>
+        <Animation Duration="0:0:0.9" IterationCount="Infinite" Easing="LinearEasing">
+          <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <!-- Indeterminate segments: the whole row breathes. -->
+    <Style Selector="^:segmented:indeterminate:animated /template/ ItemsControl#PART_Segments">
+      <Style.Animations>
+        <Animation Duration="0:0:1.2" IterationCount="Infinite" Easing="SineEaseInOut">
+          <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+          <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.35" /></KeyFrame>
+          <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+        </Animation>
+      </Style.Animations>
+    </Style>
+    <!-- Stripes and corners of the linear bar. -->
+    <Style Selector="^:striped /template/ Border#PART_Stripes"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:shape-rounded /template/ Border#PART_Track, ^:shape-rounded /template/ Border#PART_Value, ^:shape-rounded /template/ Border#PART_Buffer, ^:shape-rounded /template/ Border#PART_Stripes"><Setter Property="CornerRadius" Value="4" /></Style>
+    <Style Selector="^:shape-square /template/ Border#PART_Track, ^:shape-square /template/ Border#PART_Value, ^:shape-square /template/ Border#PART_Buffer, ^:shape-square /template/ Border#PART_Stripes"><Setter Property="CornerRadius" Value="0" /></Style>
   </ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:SettingsRow}" TargetType="kit:SettingsRow" BasedOn="{StaticResource {x:Type kit:ListItem}}">
-    <Setter Property="Template"><ControlTemplate><Border Background="Transparent" CornerRadius="{DynamicResource KitRadiusMd}" Padding="{TemplateBinding Padding}" MinHeight="{TemplateBinding MinHeight}"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="12"><StackPanel Spacing="2" VerticalAlignment="Center"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" /><TextBlock Text="{TemplateBinding SupportingText}" Foreground="{DynamicResource KitBrushForegroundMuted}" FontSize="{DynamicResource KitFontSizeSm}" /></StackPanel><TextBlock Grid.Column="1" Text="{TemplateBinding Value}" Foreground="{DynamicResource KitBrushForegroundMuted}" VerticalAlignment="Center" /></Grid></Border></ControlTemplate></Setter>
+  <ControlTheme x:Key="{x:Type kit:Dialog}" TargetType="kit:Dialog">
+    <Setter Property="IsVisible" Value="False" />
+    <Setter Property="Focusable" Value="True" />
+    <Setter Property="ScrimBrush" Value="{DynamicResource KitBrushScrim}" />
+    <Setter Property="Template">
+      <ControlTemplate>
+        <Border Name="PART_Scrim" Background="{TemplateBinding ScrimBrush}" Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch">
+          <Border Name="PART_Surface" Background="{DynamicResource KitBrushSurface}" CornerRadius="{DynamicResource KitRadiusLg}" Padding="{TemplateBinding SurfacePadding}" MaxWidth="{TemplateBinding EffectiveSurfaceMaxWidth}" MaxHeight="{TemplateBinding SurfaceMaxHeight}" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <Grid RowDefinitions="Auto,Auto,*,Auto" ColumnDefinitions="*,Auto">
+              <TextBlock Name="PART_Title" Text="{TemplateBinding Title}" FontWeight="SemiBold" FontSize="{DynamicResource KitFontSizeLg}" IsVisible="False" />
+              <Button Name="PART_CloseButton" Grid.Column="1" Content="×" IsVisible="False" />
+              <ContentPresenter Name="PART_Header" Grid.Row="1" Grid.ColumnSpan="2" Margin="0,12,0,0" Content="{TemplateBinding Header}" ContentTemplate="{TemplateBinding HeaderTemplate}" IsVisible="False" />
+              <ScrollViewer Name="PART_BodyScroll" Grid.Row="2" Grid.ColumnSpan="2" Margin="0,16,0,0" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" />
+              </ScrollViewer>
+              <ContentPresenter Name="PART_Footer" Grid.Row="3" Grid.ColumnSpan="2" Margin="0,20,0,0" Content="{TemplateBinding Footer}" ContentTemplate="{TemplateBinding FooterTemplate}" IsVisible="False" />
+            </Grid>
+          </Border>
+        </Border>
+      </ControlTemplate>
+    </Setter>
+    <Style Selector="^:open"><Setter Property="IsVisible" Value="True" /></Style>
+    <Style Selector="^:full-width /template/ Border#PART_Surface"><Setter Property="HorizontalAlignment" Value="Stretch" /></Style>
+    <Style Selector="^:top /template/ Border#PART_Surface"><Setter Property="VerticalAlignment" Value="Top" /></Style>
+    <Style Selector="^:bottom /template/ Border#PART_Surface"><Setter Property="VerticalAlignment" Value="Bottom" /></Style>
+    <Style Selector="^:full-screen /template/ Border#PART_Scrim"><Setter Property="Padding" Value="0" /></Style>
+    <Style Selector="^:full-screen /template/ Border#PART_Surface">
+      <Setter Property="HorizontalAlignment" Value="Stretch" />
+      <Setter Property="VerticalAlignment" Value="Stretch" />
+      <Setter Property="MaxWidth" Value="Infinity" />
+      <Setter Property="MaxHeight" Value="Infinity" />
+      <Setter Property="CornerRadius" Value="0" />
+    </Style>
+    <Style Selector="^:has-title /template/ TextBlock#PART_Title, ^:has-header /template/ ContentPresenter#PART_Header, ^:has-footer /template/ ContentPresenter#PART_Footer, ^:dismissible /template/ Button#PART_CloseButton"><Setter Property="IsVisible" Value="True" /></Style>
   </ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:Badge}" TargetType="kit:Badge"><Setter Property="Background" Value="{DynamicResource KitBrushDanger}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" /><Setter Property="Padding" Value="6,1" /><Setter Property="MinWidth" Value="18" /><Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" CornerRadius="99" Padding="{TemplateBinding Padding}" MinWidth="{TemplateBinding MinWidth}"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" HorizontalContentAlignment="Center" TextElement.Foreground="{TemplateBinding Foreground}" /></Border></ControlTemplate></Setter><Style Selector="^:dot"><Setter Property="Width" Value="8" /><Setter Property="Height" Value="8" /><Setter Property="Padding" Value="0" /></Style></ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:LinearProgress}" TargetType="kit:LinearProgress"><Setter Property="Height" Value="4" /><Setter Property="Template"><ControlTemplate><Border Background="{DynamicResource KitBrushSurfaceVariant}" CornerRadius="99" Height="{TemplateBinding Height}"><Border Name="PART_Value" Background="{DynamicResource KitBrushPrimary}" CornerRadius="99" Width="{TemplateBinding Value}" HorizontalAlignment="Left" /></Border></ControlTemplate></Setter><Style Selector="^:indeterminate /template/ Border#PART_Value"><Setter Property="Width" Value="40" /></Style></ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:Snackbar}" TargetType="kit:Snackbar"><Setter Property="IsVisible" Value="False" /><Setter Property="Template"><ControlTemplate><Border Background="{DynamicResource KitBrushForeground}" CornerRadius="{DynamicResource KitRadiusMd}" Padding="16,12" HorizontalAlignment="Center"><Grid ColumnDefinitions="*,Auto" ColumnSpacing="16"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{DynamicResource KitBrushSurface}" /><Button Name="PART_ActionButton" Grid.Column="1" Content="{TemplateBinding ActionText}" IsVisible="False" /></Grid></Border></ControlTemplate></Setter><Style Selector="^:open"><Setter Property="IsVisible" Value="True" /></Style><Style Selector="^:has-action /template/ Button#PART_ActionButton"><Setter Property="IsVisible" Value="True" /></Style></ControlTheme>
-  <ControlTheme x:Key="{x:Type kit:Dialog}" TargetType="kit:Dialog"><Setter Property="IsVisible" Value="False" /><Setter Property="Template"><ControlTemplate><Border Background="{DynamicResource KitBrushScrim}" Padding="24" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"><Border Background="{DynamicResource KitBrushSurface}" CornerRadius="{DynamicResource KitRadiusLg}" Padding="24" MaxWidth="480" HorizontalAlignment="Center" VerticalAlignment="Center"><Grid RowDefinitions="Auto,*" ColumnDefinitions="*,Auto"><TextBlock Name="PART_Title" Text="{TemplateBinding Title}" FontWeight="SemiBold" FontSize="{DynamicResource KitFontSizeLg}" IsVisible="False" /><Button Name="PART_CloseButton" Grid.Column="1" Content="×" IsVisible="False" /><ContentPresenter Grid.Row="1" Grid.ColumnSpan="2" Margin="0,16,0,0" Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" /></Grid></Border></Border></ControlTemplate></Setter><Style Selector="^:open"><Setter Property="IsVisible" Value="True" /></Style><Style Selector="^:has-title /template/ TextBlock#PART_Title, ^:dismissible /template/ Button#PART_CloseButton"><Setter Property="IsVisible" Value="True" /></Style></ControlTheme>
   <ControlTheme x:Key="{x:Type kit:AlertDialog}" TargetType="kit:AlertDialog" BasedOn="{StaticResource {x:Type kit:Dialog}}" />
-  <ControlTheme x:Key="{x:Type kit:Tooltip}" TargetType="kit:Tooltip"><Setter Property="Background" Value="{DynamicResource KitBrushForeground}" /><Setter Property="Foreground" Value="{DynamicResource KitBrushSurface}" /><Setter Property="Padding" Value="8,4" /><Setter Property="Template"><ControlTemplate><Border Background="{TemplateBinding Background}" CornerRadius="{DynamicResource KitRadiusSm}" Padding="{TemplateBinding Padding}"><ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" /></Border></ControlTemplate></Setter></ControlTheme>
+  <ControlTheme x:Key="{x:Type kit:Tooltip}" TargetType="kit:Tooltip">
+    <Setter Property="Background" Value="{DynamicResource KitBrushForeground}" />
+    <Setter Property="Foreground" Value="{DynamicResource KitBrushSurface}" />
+    <Setter Property="Padding" Value="8,4" />
+    <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusSm}" />
+    <Setter Property="Template"><ControlTemplate>
+      <StackPanel>
+        <Border Background="{TemplateBinding Background}" CornerRadius="{TemplateBinding CornerRadius}" Padding="{TemplateBinding Padding}">
+          <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" TextElement.Foreground="{TemplateBinding Foreground}" TextWrapping="Wrap" />
+        </Border>
+        <Path Name="PART_Arrow" Data="M 0,0 L 12,0 L 6,6 Z" Fill="{TemplateBinding Background}" Width="12" Height="6" Stretch="Fill" HorizontalAlignment="Center" IsVisible="False" />
+      </StackPanel>
+    </ControlTemplate></Setter>
+    <Style Selector="^:arrow /template/ Path#PART_Arrow"><Setter Property="IsVisible" Value="True" /></Style>
+  </ControlTheme>
 </ResourceDictionary>
-
-
-

@@ -1,0 +1,328 @@
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:kit="clr-namespace:AvaloniaControls.Kit.Controls">
+
+    <!-- SplitButton -->
+    <ControlTheme x:Key="KitSplitButtonPart" TargetType="Button">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                    <ContentPresenter Content="{TemplateBinding Content}"
+                                      ContentTemplate="{TemplateBinding ContentTemplate}"
+                                      Foreground="{TemplateBinding Foreground}"
+                                      HorizontalAlignment="Center"
+                                      VerticalAlignment="Center" />
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushHover}" />
+        </Style>
+        <Style Selector="^:pressed /template/ Border#PART_Root">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPressed}" />
+        </Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:SplitButton}" TargetType="kit:SplitButton">
+        <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="MinHeight" Value="{DynamicResource KitControlHeightMd}" />
+        <Setter Property="Padding" Value="16,0" />
+        <Setter Property="HorizontalAlignment" Value="Left" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_FocusRing" Margin="-3" BorderThickness="2" BorderBrush="Transparent" CornerRadius="{TemplateBinding CornerRadius}" />
+                    <!-- One rounded, clipped frame around both halves: each half stays square and the
+                         outer corners come from the clip, so neither needs a corner converter. -->
+                    <Border Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            MinHeight="{TemplateBinding MinHeight}"
+                            ClipToBounds="True">
+                        <Grid ColumnDefinitions="*,Auto,Auto">
+                            <Button Name="PART_PrimaryButton"
+                                    Theme="{StaticResource KitSplitButtonPart}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Padding="{TemplateBinding Padding}"
+                                    Command="{TemplateBinding Command}"
+                                    CommandParameter="{TemplateBinding CommandParameter}"
+                                    HorizontalAlignment="Stretch"
+                                    VerticalAlignment="Stretch"
+                                    Focusable="False">
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <ContentPresenter Name="PART_Icon" Content="{TemplateBinding Icon}" VerticalAlignment="Center" IsVisible="False" />
+                                    <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" VerticalAlignment="Center" />
+                                </StackPanel>
+                            </Button>
+                            <Border Name="PART_Separator" Grid.Column="1" Width="1" Margin="0,8" Background="{DynamicResource KitBrushPrimaryHover}" />
+                            <Button Name="PART_SecondaryButton"
+                                    Grid.Column="2"
+                                    Theme="{StaticResource KitSplitButtonPart}"
+                                    Foreground="{TemplateBinding Foreground}"
+                                    Width="36"
+                                    VerticalAlignment="Stretch"
+                                    Focusable="False">
+                                <Path Name="PART_Chevron" Data="M 0,0 L 5,5 L 10,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeLineCap="Round" StrokeJoin="Round" RenderTransformOrigin="50%,50%" />
+                            </Button>
+                        </Grid>
+                    </Border>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:has-icon /template/ ContentPresenter#PART_Icon"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:tonal">
+            <Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtle}" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushPrimaryText}" />
+        </Style>
+        <Style Selector="^:tonal /template/ Border#PART_Separator"><Setter Property="Background" Value="{DynamicResource KitBrushPrimarySubtlePressed}" /></Style>
+        <Style Selector="^:outlined">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource KitBrushOutlineStrong}" />
+        </Style>
+        <Style Selector="^:outlined /template/ Border#PART_Separator"><Setter Property="Background" Value="{DynamicResource KitBrushOutlineStrong}" /><Setter Property="Margin" Value="0" /></Style>
+        <Style Selector="^:small"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightSm}" /><Setter Property="Padding" Value="12,0" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeSm}" /></Style>
+        <Style Selector="^:large"><Setter Property="MinHeight" Value="{DynamicResource KitControlHeightLg}" /><Setter Property="Padding" Value="20,0" /><Setter Property="FontSize" Value="{DynamicResource KitFontSizeLg}" /></Style>
+        <Style Selector="^:flyout-open /template/ Path#PART_Chevron"><Setter Property="RenderTransform" Value="rotate(180deg)" /></Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_FocusRing"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /></Style>
+        <Style Selector="^:disabled"><Setter Property="Opacity" Value="0.5" /></Style>
+    </ControlTheme>
+
+    <!-- ContextMenu / MenuFlyoutPresenter / MenuItem -->
+    <ControlTheme x:Key="{x:Type kit:ContextMenu}" TargetType="kit:ContextMenu">
+        <Setter Property="Background" Value="{DynamicResource KitBrushPopupBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPopupBorder}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="Focusable" Value="True" />
+        <Setter Property="WindowManagerAddShadowHint" Value="False" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        MinWidth="{TemplateBinding MinWidth}"
+                        BoxShadow="{DynamicResource KitShadow3}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" KeyboardNavigation.TabNavigation="Continue" Grid.IsSharedSizeScope="True" />
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:MenuFlyoutPresenter}" TargetType="kit:MenuFlyoutPresenter">
+        <Setter Property="Background" Value="{DynamicResource KitBrushPopupBackground}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource KitBrushPopupBorder}" />
+        <Setter Property="BorderThickness" Value="{DynamicResource KitBorderThin}" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusMd}" />
+        <Setter Property="Padding" Value="4" />
+        <Setter Property="MinWidth" Value="180" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Background="{TemplateBinding Background}"
+                        BorderBrush="{TemplateBinding BorderBrush}"
+                        BorderThickness="{TemplateBinding BorderThickness}"
+                        CornerRadius="{TemplateBinding CornerRadius}"
+                        Padding="{TemplateBinding Padding}"
+                        MinWidth="{TemplateBinding MinWidth}"
+                        BoxShadow="{DynamicResource KitShadow3}">
+                    <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                        <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" KeyboardNavigation.TabNavigation="Continue" Grid.IsSharedSizeScope="True" />
+                    </ScrollViewer>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:MenuItem}" TargetType="kit:MenuItem">
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="FontSize" Value="{DynamicResource KitFontSizeMd}" />
+        <Setter Property="Padding" Value="10,0" />
+        <Setter Property="MinHeight" Value="36" />
+        <Setter Property="CornerRadius" Value="{DynamicResource KitRadiusSm}" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Panel>
+                    <Border Name="PART_LayoutRoot"
+                            Background="{TemplateBinding Background}"
+                            CornerRadius="{TemplateBinding CornerRadius}"
+                            Padding="{TemplateBinding Padding}"
+                            MinHeight="{TemplateBinding MinHeight}">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="KitMenuToggle" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="KitMenuIcon" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="KitMenuGesture" />
+                                <ColumnDefinition Width="Auto" SharedSizeGroup="KitMenuChevron" />
+                            </Grid.ColumnDefinitions>
+                            <Panel Name="PART_Toggle" Width="16" Margin="0,0,8,0" IsVisible="False">
+                                <Path Name="PART_Check" Data="M 1,5 L 5,9 L 13,1" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.8" StrokeLineCap="Round" StrokeJoin="Round" VerticalAlignment="Center" IsVisible="False" />
+                                <Ellipse Name="PART_Dot" Width="7" Height="7" Fill="{TemplateBinding Foreground}" IsVisible="False" />
+                            </Panel>
+                            <ContentPresenter Name="PART_IconPresenter" Grid.Column="1" Content="{TemplateBinding Icon}" Width="18" Margin="0,0,10,0" VerticalAlignment="Center" HorizontalContentAlignment="Center" IsVisible="False" />
+                            <ContentPresenter Name="PART_HeaderPresenter"
+                                              Grid.Column="2"
+                                              Content="{TemplateBinding Header}"
+                                              ContentTemplate="{TemplateBinding HeaderTemplate}"
+                                              RecognizesAccessKey="True"
+                                              VerticalAlignment="Center" />
+                            <TextBlock Grid.Column="3" Text="{TemplateBinding GestureText}" Margin="24,0,0,0" FontSize="{DynamicResource KitFontSizeSm}" Foreground="{DynamicResource KitBrushForegroundSubtle}" VerticalAlignment="Center" />
+                            <Path Name="PART_Chevron" Grid.Column="4" Data="M 0,0 L 4,4 L 0,8" Stroke="{DynamicResource KitBrushForegroundMuted}" StrokeThickness="1.6" Margin="12,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                    </Border>
+                    <Popup Name="PART_Popup"
+                           Placement="RightEdgeAlignedTop"
+                           HorizontalOffset="4"
+                           IsLightDismissEnabled="False"
+                           WindowManagerAddShadowHint="False"
+                           IsOpen="{TemplateBinding IsSubMenuOpen, Mode=TwoWay}">
+                        <Border Background="{DynamicResource KitBrushPopupBackground}"
+                                BorderBrush="{DynamicResource KitBrushPopupBorder}"
+                                BorderThickness="{DynamicResource KitBorderThin}"
+                                CornerRadius="{DynamicResource KitRadiusMd}"
+                                Padding="4"
+                                MinWidth="180"
+                                BoxShadow="{DynamicResource KitShadow3}">
+                            <ScrollViewer HorizontalScrollBarVisibility="Disabled">
+                                <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" Grid.IsSharedSizeScope="True" />
+                            </ScrollViewer>
+                        </Border>
+                    </Popup>
+                </Panel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:icon /template/ ContentPresenter#PART_IconPresenter"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:empty /template/ Path#PART_Chevron"><Setter Property="IsVisible" Value="False" /></Style>
+        <Style Selector="^:toggle /template/ Panel#PART_Toggle, ^:radio /template/ Panel#PART_Toggle"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:toggle:checked /template/ Path#PART_Check"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:radio:checked /template/ Ellipse#PART_Dot"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:selected /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+        <Style Selector="^:pressed /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource KitBrushPressed}" /></Style>
+        <Style Selector="^:open /template/ Border#PART_LayoutRoot"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+        <Style Selector="^:destructive"><Setter Property="Foreground" Value="{DynamicResource KitBrushDangerText}" /></Style>
+        <Style Selector="^:disabled"><Setter Property="Foreground" Value="{DynamicResource KitBrushDisabledForeground}" /></Style>
+        <Style Selector="^:separator">
+            <Setter Property="Focusable" Value="False" />
+            <Setter Property="Template">
+                <ControlTemplate>
+                    <Border Height="1" Margin="8,4" Background="{DynamicResource KitBrushOutline}" />
+                </ControlTemplate>
+            </Setter>
+        </Style>
+    </ControlTheme>
+
+    <!-- SpeedDial -->
+    <ControlTheme x:Key="KitSpeedDialTrigger" TargetType="Button">
+        <Setter Property="Width" Value="56" />
+        <Setter Property="Height" Value="56" />
+        <Setter Property="Background" Value="{DynamicResource KitBrushPrimary}" />
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForegroundOnAccent}" />
+        <Setter Property="FontSize" Value="26" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="RenderTransformOrigin" Value="50%,50%" />
+        <Setter Property="Transitions">
+            <Transitions>
+                <TransformOperationsTransition Property="RenderTransform" Duration="0:0:0.18" Easing="CubicEaseOut" />
+            </Transitions>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <Border Name="PART_Root" Background="{TemplateBinding Background}" CornerRadius="28" BoxShadow="{DynamicResource KitShadow3}">
+                    <Panel>
+                        <Border Name="PART_State" CornerRadius="28" Background="Transparent" />
+                        <ContentPresenter Content="{TemplateBinding Content}" Foreground="{TemplateBinding Foreground}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Panel>
+                </Border>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:pointerover /template/ Border#PART_State"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+        <Style Selector="^:pressed /template/ Border#PART_State"><Setter Property="Background" Value="{DynamicResource KitBrushPressed}" /></Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Root"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:SpeedDial}" TargetType="kit:SpeedDial">
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="VerticalAlignment" Value="Bottom" />
+        <Setter Property="ItemsPanel">
+            <ItemsPanelTemplate>
+                <StackPanel Spacing="12" />
+            </ItemsPanelTemplate>
+        </Setter>
+        <Setter Property="Template">
+            <ControlTemplate>
+                <DockPanel>
+                    <Button Name="PART_Trigger" DockPanel.Dock="Bottom" Theme="{StaticResource KitSpeedDialTrigger}" Content="{TemplateBinding Icon}" HorizontalAlignment="Right" />
+                    <ItemsPresenter Name="PART_ItemsPresenter" ItemsPanel="{TemplateBinding ItemsPanel}" Margin="0,0,8,14" HorizontalAlignment="Right" IsVisible="False" />
+                </DockPanel>
+            </ControlTemplate>
+        </Setter>
+
+        <Style Selector="^:open /template/ ItemsPresenter#PART_ItemsPresenter"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:open /template/ Button#PART_Trigger"><Setter Property="RenderTransform" Value="rotate(45deg)" /></Style>
+        <Style Selector="^:down /template/ Button#PART_Trigger"><Setter Property="DockPanel.Dock" Value="Top" /></Style>
+        <Style Selector="^:down /template/ ItemsPresenter#PART_ItemsPresenter"><Setter Property="Margin" Value="0,14,8,0" /></Style>
+        <Style Selector="^:horizontal">
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="12" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="^:left /template/ Button#PART_Trigger"><Setter Property="DockPanel.Dock" Value="Right" /></Style>
+        <Style Selector="^:left /template/ ItemsPresenter#PART_ItemsPresenter"><Setter Property="Margin" Value="0,0,14,0" /><Setter Property="VerticalAlignment" Value="Center" /></Style>
+        <Style Selector="^:right /template/ Button#PART_Trigger"><Setter Property="DockPanel.Dock" Value="Left" /></Style>
+        <Style Selector="^:right /template/ ItemsPresenter#PART_ItemsPresenter"><Setter Property="Margin" Value="14,0,0,0" /><Setter Property="VerticalAlignment" Value="Center" /><Setter Property="HorizontalAlignment" Value="Left" /></Style>
+    </ControlTheme>
+
+    <ControlTheme x:Key="{x:Type kit:SpeedDialAction}" TargetType="kit:SpeedDialAction">
+        <Setter Property="Foreground" Value="{DynamicResource KitBrushForeground}" />
+        <Setter Property="HorizontalAlignment" Value="Right" />
+        <Setter Property="Cursor" Value="Hand" />
+        <Setter Property="Template">
+            <ControlTemplate>
+                <StackPanel Orientation="Horizontal" Spacing="12" Background="Transparent">
+                    <Border Name="PART_Label"
+                            Background="{DynamicResource KitBrushSurfaceRaised}"
+                            CornerRadius="{DynamicResource KitRadiusSm}"
+                            Padding="10,5"
+                            VerticalAlignment="Center"
+                            BoxShadow="{DynamicResource KitShadow1}"
+                            IsVisible="False">
+                        <ContentPresenter Content="{TemplateBinding Content}" ContentTemplate="{TemplateBinding ContentTemplate}" FontSize="{DynamicResource KitFontSizeSm}" FontWeight="SemiBold" />
+                    </Border>
+                    <Border Name="PART_Round" Width="40" Height="40" CornerRadius="20" Background="{DynamicResource KitBrushSurfaceRaised}" BoxShadow="{DynamicResource KitShadow2}">
+                        <Panel>
+                            <Border Name="PART_State" CornerRadius="20" Background="Transparent" />
+                            <ContentPresenter Content="{TemplateBinding Icon}" FontSize="17" Foreground="{DynamicResource KitBrushPrimaryText}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                        </Panel>
+                    </Border>
+                </StackPanel>
+            </ControlTemplate>
+        </Setter>
+        <Style Selector="^:labeled /template/ Border#PART_Label"><Setter Property="IsVisible" Value="True" /></Style>
+        <Style Selector="^:pointerover /template/ Border#PART_State"><Setter Property="Background" Value="{DynamicResource KitBrushHover}" /></Style>
+        <Style Selector="^:pressed /template/ Border#PART_State"><Setter Property="Background" Value="{DynamicResource KitBrushPressed}" /></Style>
+        <Style Selector="^:focus-visible /template/ Border#PART_Round"><Setter Property="BorderBrush" Value="{DynamicResource KitBrushFocusRing}" /><Setter Property="BorderThickness" Value="2" /></Style>
+    </ControlTheme>
+
+</ResourceDictionary>

@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Windows.Input;
 using Avalonia;
 using Avalonia.Controls;
@@ -16,7 +17,7 @@ namespace AvaloniaControls.Kit.Controls;
 /// <summary>
 /// A surface that groups related content. Beyond the usual content slot it offers a header with
 /// title/subtitle/icon, a media slot, a footer, an action strip, three surface variants with an
-/// elevation ramp, optional click and selection behaviour, an expandable region, and loading,
+/// elevation ramp, optional click and selection behavior, an expandable region, and loading,
 /// busy and empty states.
 /// </summary>
 /// <remarks>
@@ -25,7 +26,7 @@ namespace AvaloniaControls.Kit.Controls;
 /// </remarks>
 [TemplatePart("PART_ExpandHost", typeof(Border))]
 [TemplatePart("PART_ExpandToggle", typeof(Avalonia.Controls.Button))]
-[PseudoClasses(":elevated", ":outlined", ":filled",
+[PseudoClasses(":small", ":large", ":elevated", ":outlined", ":filled",
     ":elev-0", ":elev-1", ":elev-2", ":elev-3", ":elev-4",
     ":clickable", ":selectable", ":selected",
     ":expandable", ":expanded",
@@ -40,6 +41,13 @@ public class Card : ContentControl
     /// <summary>Defines the <see cref="Variant"/> property.</summary>
     public static readonly StyledProperty<CardVariant> VariantProperty =
         AvaloniaProperty.Register<Card, CardVariant>(nameof(Variant));
+
+    /// <summary>Defines the <see cref="Size"/> property.</summary>
+    public static readonly StyledProperty<ControlSize> SizeProperty =
+        AvaloniaProperty.Register<Card, ControlSize>(nameof(Size), ControlSize.Medium);
+
+    /// <summary>How much room there is inside the card: tight for a dense list of cards, roomy for a hero. Medium is the default.</summary>
+    public ControlSize Size { get => GetValue(SizeProperty); set => SetValue(SizeProperty, value); }
 
     /// <summary>Defines the <see cref="Elevation"/> property.</summary>
     public static readonly StyledProperty<int> ElevationProperty =
@@ -177,6 +185,8 @@ public class Card : ContentControl
 
     private Border? _expandHost;
     private DispatcherTimer? _expandTimer;
+    private bool _knownExpanded;
+    private bool _changingExpanded;
 
     /// <summary>Surface treatment. Defaults to <see cref="CardVariant.Elevated"/>.</summary>
     public CardVariant Variant
@@ -435,6 +445,12 @@ public class Card : ContentControl
         remove => RemoveHandler(CollapsedEvent, value);
     }
 
+    /// <summary>Raised before the expandable region opens. Set Cancel to reject the transition.</summary>
+    public event EventHandler<CancelEventArgs>? Expanding;
+
+    /// <summary>Raised before the expandable region closes. Set Cancel to reject the transition.</summary>
+    public event EventHandler<CancelEventArgs>? Collapsing;
+
     /// <summary>Tracks window width and input modality so the template can respond to both.</summary>
     private readonly AdaptiveWatcher _adaptive;
 
@@ -448,6 +464,39 @@ public class Card : ContentControl
         UpdatePseudoClasses();
         UpdateFocusability();
     }
+
+    /// <summary>Activates the card exactly as pointer or keyboard input would.</summary>
+    public bool Activate()
+    {
+        if (!IsInteractive) return false;
+
+        if (IsSelectable) SetCurrentValue(IsSelectedProperty, !IsSelected);
+        if (IsClickable)
+        {
+            OnActivated();
+            if (Command?.CanExecute(CommandParameter) == true) Command.Execute(CommandParameter);
+        }
+
+        return true;
+    }
+
+    /// <summary>Opens the expandable region.</summary>
+    public bool Expand() { if (!IsExpandable || IsExpanded) return false; SetCurrentValue(IsExpandedProperty, true); return IsExpanded; }
+
+    /// <summary>Closes the expandable region.</summary>
+    public bool Collapse() { if (!IsExpanded) return false; SetCurrentValue(IsExpandedProperty, false); return !IsExpanded; }
+
+    /// <summary>Toggles the expandable region.</summary>
+    public bool ToggleExpansion() => IsExpanded ? Collapse() : Expand();
+
+    /// <summary>Raises the clickable card event. Override to add reusable activation behavior.</summary>
+    protected virtual void OnActivated() => RaiseEvent(new RoutedEventArgs(ClickEvent));
+
+    /// <summary>Raises <see cref="Expanding"/>.</summary>
+    protected virtual void OnExpanding(CancelEventArgs e) => Expanding?.Invoke(this, e);
+
+    /// <summary>Raises <see cref="Collapsing"/>.</summary>
+    protected virtual void OnCollapsing(CancelEventArgs e) => Collapsing?.Invoke(this, e);
 
     /// <inheritdoc />
     protected override void OnAttachedToVisualTree(VisualTreeAttachmentEventArgs e)
@@ -479,7 +528,7 @@ public class Card : ContentControl
             // command every time someone opened the chevron.
             toggle.Click += (_, args) =>
             {
-                IsExpanded = !IsExpanded;
+                ToggleExpansion();
                 args.Handled = true;
             };
         }
@@ -545,7 +594,8 @@ public class Card : ContentControl
             change.Property == MediaProperty ||
             change.Property == FooterProperty ||
             change.Property == ActionsProperty ||
-            change.Property == ContentProperty)
+            change.Property == ContentProperty ||
+            change.Property == SizeProperty)
         {
             UpdatePseudoClasses();
         }
@@ -557,6 +607,7 @@ public class Card : ContentControl
 
         if (change.Property == IsExpandedProperty)
         {
+            if (!ApproveExpandedState()) return;
             PseudoClasses.Set(":expanded", IsExpanded);
             ApplyExpandState(animate: true);
             RaiseEvent(new RoutedEventArgs(IsExpanded ? ExpandedEvent : CollapsedEvent));
@@ -564,29 +615,6 @@ public class Card : ContentControl
     }
 
     private bool IsInteractive => (IsClickable || IsSelectable) && IsEffectivelyEnabled && !IsBusy;
-
-    private void Activate()
-    {
-        if (!IsInteractive)
-        {
-            return;
-        }
-
-        if (IsSelectable)
-        {
-            IsSelected = !IsSelected;
-        }
-
-        if (IsClickable)
-        {
-            RaiseEvent(new RoutedEventArgs(ClickEvent));
-
-            if (Command?.CanExecute(CommandParameter) == true)
-            {
-                Command.Execute(CommandParameter);
-            }
-        }
-    }
 
     /// <summary>
     /// Whether a visual belongs to the card's own chrome rather than to content someone placed in a
@@ -612,6 +640,23 @@ public class Card : ContentControl
         var interactive = IsClickable || IsSelectable;
         Focusable = interactive;
         IsTabStop = interactive;
+    }
+
+    private bool ApproveExpandedState()
+    {
+        if (_changingExpanded || IsExpanded == _knownExpanded) return true;
+        var args = new CancelEventArgs();
+        if (IsExpanded) OnExpanding(args); else OnCollapsing(args);
+        if (args.Cancel)
+        {
+            _changingExpanded = true;
+            SetCurrentValue(IsExpandedProperty, _knownExpanded);
+            _changingExpanded = false;
+            return false;
+        }
+
+        _knownExpanded = IsExpanded;
+        return true;
     }
 
     /// <summary>
@@ -687,6 +732,8 @@ public class Card : ContentControl
 
         PseudoClasses.Set(":touch", _adaptive.IsTouch);
         PseudoClasses.Set(":pointer", !_adaptive.IsTouch);
+        PseudoClasses.Set(":small", Size == ControlSize.Small);
+        PseudoClasses.Set(":large", Size == ControlSize.Large);
         PseudoClasses.Set(":elevated", Variant == CardVariant.Elevated);
         PseudoClasses.Set(":outlined", Variant == CardVariant.Outlined);
         PseudoClasses.Set(":filled", Variant == CardVariant.Filled);
